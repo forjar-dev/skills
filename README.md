@@ -6,7 +6,7 @@ Language-agnostic engineering skills for coding agents: architecture, domain mod
 
 They follow the [Agent Skills](https://skills.sh) format and work with Claude Code, Codex, Cursor and any agent the `skills` CLI supports.
 
-These skills are part of [Forjar](https://forjar.dev/en/?ref=github), where your agents work and you approve every change with its proof in front of you. Not usable yet: the waitlist is open.
+These skills are part of [Forjar](https://forjar.dev/en/?ref=github), where your agents work and you decide on the proof in front of you. Not usable yet: the waitlist is open.
 
 ## Install
 
