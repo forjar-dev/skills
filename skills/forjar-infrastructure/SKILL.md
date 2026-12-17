@@ -1,6 +1,6 @@
 ---
 name: forjar-infrastructure
-description: "Load before any question or change about persistence, transactions, the event bus or a broker, retries, duplicate messages or webhooks, cache, projections or schema changes, even for a one-line question. Its answers often differ from common practice."
+description: "Load before any question or change about persistence, transactions, the event bus or a broker, retries, duplicate messages or webhooks, cache, projections or schema migrations, even for a one-line question. Its answers often differ from common practice."
 ---
 
 # Infrastructure
@@ -11,7 +11,7 @@ Warning: it is easy to implement these patterns in a way that does not deliver t
 
 ## Adapters
 
-- The port is declared in `domain` by role (`UserRepository`, `EventBus`, `EmailSender`, `Cache`, `Clock`). The adapter lives in `infrastructure` with the technology as a prefix (`PostgresUserRepository`, `RabbitMqEventBus`, `RedisCache`, `InMemory*`, or `InProcess*` for an adapter that calls another context inside the monolith, never `Application*`).
+- The port is declared in `domain` by role (`UserRepository`, `EventBus`, `EmailSender`, `Cache`, `Clock`). The adapter lives in `infrastructure` with the technology as a prefix (`PostgresUserRepository`, `RabbitMqEventBus`, `RedisCache`, `InMemory*`). `infrastructure/` holds external technology only: a call to another context inside the monolith is wired in the composition root, not adapted here (see `forjar-hexagonal-architecture`).
 - The aggregate crosses the boundary, the persistence model does not. The adapter translates explicitly with `toPrimitives()` / `fromPrimitives()` or with a mapping that lives in `infrastructure` (mapping files, custom types). The domain carries no ORM annotations.
 - Plain SQL or a query builder is a valid and common option. Use an ORM where it fits, always outside the domain.
 - A repository persists whole aggregates. Bulk updates that bypass the aggregate and reports with aggregations go in a separate read class that returns DTOs, not in the aggregate's repository.
@@ -93,7 +93,7 @@ Do not add a broker before you need it.
 ## Projections and state transfer
 
 - Projections are built by subscribers that write to a read store owned by the context. Eventual consistency by default.
-- Each context owns its tables (one schema per context). Data from another context is copied through events, not read across schemas. The event carries the primitives of the fact, so the subscriber never calls back (see `forjar-architecture`).
+- Each context owns its tables (one schema per context). Data from another context is copied through events, not read across schemas. The event carries the primitives of the fact, so the subscriber never calls back (see `forjar-hexagonal-architecture`).
 - Events when the consumer needs to react or know the history. Snapshots of current state (compacted topic keyed by aggregate id, delete = null value) or change data capture (CDC) when it only needs the latest state.
 - Read models inside the database: a plain view does not scale by itself, a materialized view works if the refresh cost is acceptable, and triggers keep consistency but hide logic outside the code and the tests.
 - Counters and derived values in projections: beware of read-modify-write under concurrency.
@@ -101,7 +101,7 @@ Do not add a broker before you need it.
 ## Database schema
 
 - The schema lives in versioned SQL files in the repository. If the project has no migration tool, reapply it with a reset command.
-- Evolution in production: expand (new nullable column), backfill, contract (`NOT NULL` at the end). Backfills are idempotent and batched.
+- Evolution follows `Stage` (see `forjar-workflow`). `prototype`: reset the database. `pre-users`: a direct migration with accepted downtime, no expand-migrate-contract and no compatibility columns. `live`: expand (new nullable column), backfill, contract (`NOT NULL` at the end), with a rollback step. Backfills are idempotent and batched.
 - `NOT NULL` by default unless there is a specific reason. `TEXT` with `CHECK` instead of arbitrary lengths. Timestamps with time zone. Simple rules also as `CHECK` (safety net).
 - Plural table names for entities. Relationship tables are `singular_plural` (`user_products`). An index on every foreign key that is queried.
 - Delete semantics are decided on purpose: cascade for children that belong to the parent, no cascade (and with a data copy) for history.
@@ -109,7 +109,7 @@ Do not add a broker before you need it.
 
 ## Service boundaries
 
-- Synchronous calls only at the edge. Contexts talk to each other through events (or through consumer-owned ports inside a monolith).
+- Synchronous calls only at the edge. Contexts talk to each other through events (or through consumer-owned ports wired in the composition root inside a monolith).
 - Gateway at the entry: it validates the token once, a single identity service owns the keys, and migration from the monolith happens endpoint by endpoint.
 - Observability is an adapter: metrics decorators over the ports, structured logs collected by agents, dashboards and alerts as code.
 

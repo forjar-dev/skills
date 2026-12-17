@@ -1,6 +1,6 @@
 ---
 name: forjar-frontend
-description: "Load before any question or change about a component, a screen, loading and error state, client data fetching, styles or accessibility, even for a one-line question. Also decides how much architecture a client needs, often none. Any framework."
+description: "Load before any question or change about a component, screen, loading or error state, client data fetching, styles or accessibility, even for a one-line question. Also decides how much architecture a client needs by degree, often none. Any framework."
 ---
 
 # Frontend
@@ -9,15 +9,15 @@ React/TypeScript notation is only an illustration. If the project already has sc
 
 ## First decision: how much architecture
 
-"You may not need hexagonal architecture." On the frontend it is applied in degrees:
+"You may not need hexagonal architecture." The degrees use the pattern names of `forjar-architecture`; the profile's `Architecture:` is the backend, the client picks its own degree:
 
-| Situation | Structure |
-|---|---|
-| Screens that show data and submit forms, with the rules in the backend | By feature: `sections/<feature>/`, with types and validators next to the feature. No ports or layers. |
-| Framework with server rendering and server actions | The view calls the backend from the server. Thin pages. Hexagonal only in the backend. |
-| Real business rules on the client, several data sources, or a core shared between applications | `modules/<module>/{domain,application,infrastructure}` + `sections/` for the interface. |
+| Degree | Situation | Structure |
+|---|---|---|
+| 1 · `feature-crud` | Screens that show data and submit forms, with the rules in the backend | By feature: `sections/<feature>/`, with types and validators next to it. No ports or layers. |
+| 2 · thin client over server rendering | Server rendering and server actions | The view calls the backend from the server. Thin pages. `hexagonal` only in the backend. |
+| 3 · `hexagonal` on the client | Real business rules on the client, several data sources, or a core shared between applications | `modules/<module>/{domain,application,infrastructure}` + `sections/` for the interface. See `forjar-hexagonal-architecture`. |
 
-Pick the simplest one that works. Move up when the client domain justifies it.
+Pick the lowest degree that works and climb when the client domain justifies it. In `pre-users`, moving a degree is a clean cut: migrate the screens and delete the old structure in the same PR, with no adapter between the two.
 
 ## Structure
 
@@ -71,7 +71,8 @@ src/
 - Data with Object Mothers, with named variants built from the domain constants (`ProductMother.createWithTooLongTitle()`).
 - The network is replaced at the boundary, not inside the components.
 - Accessibility is checked automatically in component tests.
-- End-to-end browser tests only for the critical happy path, if at all.
+- End-to-end browser tests only for the critical happy path, if at all. What to test per degree: `forjar-testing`.
+- A visible change carries before/after evidence of the same screen and state (screenshot or recording), prepared with `forjar-evaluate`.
 
 ## CSS
 
