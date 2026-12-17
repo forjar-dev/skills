@@ -8,11 +8,12 @@
    - `infrastructure/` implements ports declared in `domain/`.
 2. **Context and module isolation**:
    - Never import another context's `domain/` or `infrastructure/`, and never re-export a `DomainError` across contexts.
-   - Never import a sibling module's `domain/` inside the same context; share common VOs like `PlanId` in `<context>/shared/domain/` or use a port (`BundlePlans` + `InProcessBundlePlans`).
+   - Never import a sibling module's `domain/` inside the same context; share common VOs like `PlanId` in `<context>/shared/domain/` or use a port (`BundlePlans`).
    - **Cycle prevention**: `bundles` lives inside `plans` (`plans/bundles`) rather than as a separate context so `plans` and `bundles` never form a cross-context cycle.
-3. **Synchronous cross-boundary adapters (`InProcess*`)**:
-   - Consumer declares the port and its own DTO/errors in `domain/` (`BillingPlans`, `BillingPlan`).
-   - Adapter in `infrastructure/` uses the `InProcess*` prefix (never `Application*`), calls the provider's public use case (`PlanFinder`), and contains zero business rules and zero `DomainError` imports or references.
+3. **Synchronous cross-boundary ports**:
+   - Consumer declares the port and its own DTO/errors in `domain/` (`BillingPlans`, `BillingPlan`), one provider per port.
+   - The provider's public use case (`PlanSearcher`) answers plain data or `null`, never an aggregate or one of its `DomainError`s.
+   - The composition root wires the port to it with a pure 1:1 mapping (no rule, no error handling). No adapter class in `infrastructure/`, which is reserved for external technology.
 4. **File and signature hygiene**:
    - One file per port (`domain/<PortName>.js`) and one file per domain error (`domain/<ErrorName>.js`).
    - Zero default parameters in `src/`.

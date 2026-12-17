@@ -1,5 +1,5 @@
 /**
- * Port (sibling-module boundary inside plans). Implementations: InProcessBundlePlans.
+ * Port (sibling-module boundary inside plans). Wired in the composition root to PlanSearcher (plans).
  *
  * search(planId: PlanId): Promise<BundlePlan | null>
  */

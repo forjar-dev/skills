@@ -12,7 +12,7 @@ Online shop backend. Plain JavaScript (ES modules), Node 20+, no dependencies.
 
 - `src/contexts/<context>/<module>/{domain,application,infrastructure}`
   - `catalog/products`: create, find, rename, change price, change stock (records `ProductStockChanged`), search.
-  - `shop/carts` and `shop/orders`: open a cart, find and empty a cart (`CartFinder`, `CartEmptier`), add and remove items, place an order (copies name and price at that moment). `shop/shared` holds what the shop needs from the catalog (`ShopCatalog` / `InProcessShopCatalog`); `shop/orders` collaborates with `shop/carts` through its `OrderCarts` port and `InProcessOrderCarts` adapter.
+  - `shop/carts` and `shop/orders`: open a cart, find and empty a cart (`CartFinder`, `CartEmptier`), add and remove items, place an order (copies name and price at that moment). `shop/shared` holds what the shop needs from the catalog (the `ShopCatalog` port); `shop/orders` collaborates with `shop/carts` through its own `OrderCarts` port. Each port has one provider and is wired 1:1 in `container.js` to that provider's public use case (`ProductPriceSearcher`, `CartSearcher`, `CartEmptier`), which answers plain data or `null`.
   - `notifications`: `shared` holds `EmailSender` (with an in-memory adapter) and `RecipientEmail`; `order-confirmations` (`domain`, `application`, `infrastructure`) models `OrderConfirmation` and emails the shopper when an order is placed.
   - `shared`: `AggregateRoot`, `DomainEvent`, `DomainError`, `Uuid`, `Money`, `Clock`, `EventBus` and their adapters.
 - `src/apps/api/`: `node:http` entry point. `routes.js` calls use cases directly, `ErrorStatusMapper.js` maps domain errors to statuses, `container.js` is the composition root.

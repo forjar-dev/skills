@@ -179,14 +179,14 @@ class TestTier1FeatureCoverage(unittest.TestCase):
         self.assertIsNotNone(total_match, f"Missing total line in:\n{all_proc.stdout}")
         total = int(total_match.group(1))
         self.assertEqual(total, len(discovered_names))
-        self.assertGreaterEqual(total, 102)
+        self.assertGreaterEqual(total, 118)
 
         layer_minimums = {
-            "trigger-*": 44,
-            "knowledge-*": 31,
-            "plan-*": 8,
-            "repo-*": 13,
-            "code-*": 6,
+            "trigger-*": 45,
+            "knowledge-*": 38,
+            "plan-*": 10,
+            "repo-*": 18,
+            "code-*": 7,
         }
         for pattern, minimum in layer_minimums.items():
             with self.subTest(layer=pattern):
@@ -403,7 +403,7 @@ class TestTier2BoundaryAndPlantedIntegrity(unittest.TestCase):
                         )
         self.assertEqual(violations, [], "\n".join(violations))
 
-    def test_boundary_no_application_adapters_and_in_process_prefix(self) -> None:
+    def test_boundary_no_application_adapters_and_no_cross_context_bridges(self) -> None:
         violations: list[str] = []
         for fix in _clean_hexagonal_fixtures():
             for js_file in sorted((fix / "src").rglob("*.js")):
@@ -417,7 +417,6 @@ class TestTier2BoundaryAndPlantedIntegrity(unittest.TestCase):
                 if not src_cls or src_cls[2] != "infrastructure":
                     continue
                 src_ctx = src_cls[0]
-                cross_app_imports = []
                 for spec in _extract_esm_specifiers(raw):
                     tgt_rel, tgt_cls = _resolve_import(js_file, spec, fix)
                     if (
@@ -425,15 +424,9 @@ class TestTier2BoundaryAndPlantedIntegrity(unittest.TestCase):
                         and tgt_cls[0] not in ("shared", "apps", src_ctx)
                         and tgt_cls[2] == "application"
                     ):
-                        cross_app_imports.append(tgt_rel)
-                if cross_app_imports:
-                    if not js_file.name.startswith("InProcess"):
                         violations.append(
-                            f"{fix.name}/{rel}: cross-context adapter must use InProcess* prefix"
-                        )
-                    if re.search(r"\bDomainError\b", masked):
-                        violations.append(
-                            f"{fix.name}/{rel}: InProcess* adapter must not reference DomainError"
+                            f"{fix.name}/{rel}: infrastructure imports another context's application "
+                            f"({tgt_rel}); wire the port in the composition root instead of a bridge class"
                         )
         self.assertEqual(violations, [], "\n".join(violations))
 
@@ -511,7 +504,7 @@ class TestTier3EvalSchemaAndGraders(unittest.TestCase):
 
     def test_tier3_all_cases_metadata_and_score_py_compatibility(self) -> None:
         cases = codex_eval.discover_cases(["*"])
-        self.assertGreaterEqual(len(cases), 102)
+        self.assertGreaterEqual(len(cases), 118)
 
         for case in cases:
             with self.subTest(case=case.name):
@@ -815,7 +808,7 @@ if schema:
         Path(out_file).write_text(raw, encoding="utf-8")
     print(raw)
 else:
-    skill_path = os.path.join(home, ".agents/skills/forjar-architecture/SKILL.md")
+    skill_path = os.path.join(home, ".agents/skills/forjar-hexagonal-architecture/SKILL.md")
     if os.path.exists(skill_path):
         print(json.dumps({
             "type": "item.completed",
@@ -827,7 +820,7 @@ else:
                 "exit_code": 0,
             },
         }))
-    msg = "Declare consumer port in runs/domain with InProcess* adapter in runs/infrastructure."
+    msg = "Declare a narrow consumer port in runs/domain and wire it 1:1 to the provider public use case in compose.ts."
     print(json.dumps({"type": "item.completed", "item": {"id": "msg-1", "type": "agent_message", "text": msg}}))
     print(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 12, "output_tokens": 8}}))
     if out_file:

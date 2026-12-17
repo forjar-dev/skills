@@ -2,16 +2,17 @@ import { InMemoryEventBus } from "../../contexts/shared/infrastructure/InMemoryE
 import { InMemoryPlanRepository } from "../../contexts/plans/plans/infrastructure/InMemoryPlanRepository.js";
 import { PlanCreator } from "../../contexts/plans/plans/application/create/PlanCreator.js";
 import { PlanFinder } from "../../contexts/plans/plans/application/find/PlanFinder.js";
+import { PlanSearcher } from "../../contexts/plans/plans/application/search-one/PlanSearcher.js";
 import { PlansSearcher } from "../../contexts/plans/plans/application/search/PlansSearcher.js";
 import { PlanRepricer } from "../../contexts/plans/plans/application/reprice/PlanRepricer.js";
 import { PlanArchiver } from "../../contexts/plans/plans/application/archive/PlanArchiver.js";
 import { InMemoryPlanBundleRepository } from "../../contexts/plans/bundles/infrastructure/InMemoryPlanBundleRepository.js";
-import { InProcessBundlePlans } from "../../contexts/plans/bundles/infrastructure/InProcessBundlePlans.js";
+import { BundlePlan } from "../../contexts/plans/bundles/domain/BundlePlan.js";
 import { PlanBundleCreator } from "../../contexts/plans/bundles/application/create/PlanBundleCreator.js";
 import { PlanBundleFinder } from "../../contexts/plans/bundles/application/find/PlanBundleFinder.js";
 import { BundlePlanArchiveReflector } from "../../contexts/plans/bundles/application/reflect-plan-archive/BundlePlanArchiveReflector.js";
 import { MarkBundlePlanArchivedOnPlanArchived } from "../../contexts/plans/bundles/infrastructure/MarkBundlePlanArchivedOnPlanArchived.js";
-import { InProcessBillingPlans } from "../../contexts/billing/shared/infrastructure/InProcessBillingPlans.js";
+import { BillingPlan } from "../../contexts/billing/shared/domain/BillingPlan.js";
 import { InMemorySubscriptionRepository } from "../../contexts/billing/subscriptions/infrastructure/InMemorySubscriptionRepository.js";
 import { SubscriptionActivator } from "../../contexts/billing/subscriptions/application/activate/SubscriptionActivator.js";
 import { SubscriptionPlanUpgrader } from "../../contexts/billing/subscriptions/application/upgrade/SubscriptionPlanUpgrader.js";
@@ -35,10 +36,25 @@ export function buildContainer() {
   const planFinder = new PlanFinder(planRepository);
 
   const bundleRepository = new InMemoryPlanBundleRepository();
-  const bundlePlans = new InProcessBundlePlans(planFinder);
+  // Each consumer port has one provider and is wired 1:1 to its public use case.
+  const planSearcher = new PlanSearcher(planRepository);
+  const bundlePlans = {
+    search: async (planId) => {
+      const plan = await planSearcher.search(planId.value);
+      return plan && BundlePlan.create(plan.id, plan.name, plan.priceCents, plan.currency, plan.status === "active");
+    },
+  };
   const bundlePlanArchiveReflector = new BundlePlanArchiveReflector(bundleRepository);
 
-  const billingPlans = new InProcessBillingPlans(planFinder);
+  const billingPlans = {
+    search: async (planId) => {
+      const plan = await planSearcher.search(planId.value);
+      return (
+        plan &&
+        BillingPlan.create(plan.id, plan.name, plan.priceCents, plan.currency, plan.status === "active", plan.billingInterval)
+      );
+    },
+  };
   const subscriptionRepository = new InMemorySubscriptionRepository();
 
   const activationRecorder = new AccountSubscriptionActivationRecorder(accountSummaryRepository);

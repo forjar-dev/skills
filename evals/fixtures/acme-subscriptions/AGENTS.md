@@ -14,9 +14,9 @@ SaaS plans, bundles, subscriptions, and account summaries backend. Plain JavaScr
 - `src/contexts/plans/`:
   - `shared/domain/`: `PlanId`, `InvalidPlanIdError`.
   - `plans/`: `Plan` aggregate (`create`, `reprice`, `archive`), lifecycle events `acme.plans.plan.*`.
-  - `bundles/`: `PlanBundle` aggregate inside `plans` (prevents context cycles); `fromPrimitives` rehydrates historical bundles without re-validating creation invariants (`isDisplayable()`, `allocatePrice()` via `Money.allocate`); subscribes to `acme.plans.plan.archived` and reads plans via `BundlePlans` / `InProcessBundlePlans`.
+  - `bundles/`: `PlanBundle` aggregate inside `plans` (prevents context cycles); `fromPrimitives` rehydrates historical bundles without re-validating creation invariants (`isDisplayable()`, `allocatePrice()` via `Money.allocate`); subscribes to `acme.plans.plan.archived` and reads plans via its `BundlePlans` port.
 - `src/contexts/billing/`:
-  - `shared/`: consumer-owned `BillingPlans` port + `InProcessBillingPlans` adapter calling `PlanFinder`.
+  - `shared/`: consumer-owned `BillingPlans` port, wired in `container.js` to `PlanSearcher`.
   - `subscriptions/`: `Subscription` aggregate (snapshots `planName` and `Money` price, optimistic concurrency `version`), emits ECST events `acme.billing.subscription.{activated,plan_upgraded,canceled}`.
 - `src/contexts/reporting/account-summaries/`: pure **ECST** consumer context (zero synchronous ports to `billing` or `plans`), maintains `AccountSubscriptionSummary` projection with `eventId` deduplication.
 - `src/apps/api/`: thin `node:http` edge (`container.js`, `routes.js`, `ErrorStatusMapper.js`).
@@ -25,11 +25,11 @@ SaaS plans, bundles, subscriptions, and account summaries backend. Plain JavaScr
 ## Collaboration Rules
 
 - **ECST** (`acme.plans.plan.*`, `acme.billing.subscription.*`): cross-context reactions and projections consume scoped business-fact primitives asynchronously without calling back synchronously.
-- **`InProcess*` ports**: synchronous consumer-owned ports (`BundlePlans`, `BillingPlans`) are used only when write-time decisions need live authoritative state.
+- **Synchronous ports**: consumer-owned ports with one provider (`BundlePlans`, `BillingPlans`), wired 1:1 in `container.js` to `PlanSearcher`, are used only when write-time decisions need live authoritative state.
 
 ## Conventions
 
 Read only the doc under `docs/conventions/` that applies to your change (do NOT read all docs upfront):
-- `docs/conventions/hexagonal-and-context-boundaries.md` — layers, `InProcess*` ports, cycle prevention, file-per-port/error.
+- `docs/conventions/hexagonal-and-context-boundaries.md` — layers, consumer-owned synchronous ports, cycle prevention, file-per-port/error.
 - `docs/conventions/event-carried-state-transfer.md` — ECST payloads, projection deduplication, schema evolution.
 - `docs/conventions/domain-modeling-and-concurrency.md` — `Money.allocate`, historical `fromPrimitives`, optimistic `version` locking.

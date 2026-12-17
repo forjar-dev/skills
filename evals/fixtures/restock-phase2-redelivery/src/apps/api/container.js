@@ -7,15 +7,16 @@ import { ProductRenamer } from "../../contexts/catalog/products/application/rena
 import { ProductPriceChanger } from "../../contexts/catalog/products/application/change-price/ProductPriceChanger.js";
 import { ProductStockChanger } from "../../contexts/catalog/products/application/change-stock/ProductStockChanger.js";
 import { ProductsSearcher } from "../../contexts/catalog/products/application/search/ProductsSearcher.js";
-import { InProcessShopCatalog } from "../../contexts/shop/shared/infrastructure/InProcessShopCatalog.js";
+import { ProductPriceSearcher } from "../../contexts/catalog/products/application/search-price/ProductPriceSearcher.js";
+import { CatalogItem } from "../../contexts/shop/shared/domain/CatalogItem.js";
 import { InMemoryCartRepository } from "../../contexts/shop/carts/infrastructure/InMemoryCartRepository.js";
 import { CartOpener } from "../../contexts/shop/carts/application/open/CartOpener.js";
-import { CartFinder } from "../../contexts/shop/carts/application/find/CartFinder.js";
+import { CartSearcher } from "../../contexts/shop/carts/application/search/CartSearcher.js";
 import { CartEmptier } from "../../contexts/shop/carts/application/empty/CartEmptier.js";
 import { CartItemAdder } from "../../contexts/shop/carts/application/add-item/CartItemAdder.js";
 import { CartItemRemover } from "../../contexts/shop/carts/application/remove-item/CartItemRemover.js";
 import { InMemoryOrderRepository } from "../../contexts/shop/orders/infrastructure/InMemoryOrderRepository.js";
-import { InProcessOrderCarts } from "../../contexts/shop/orders/infrastructure/InProcessOrderCarts.js";
+import { OrderCart } from "../../contexts/shop/orders/domain/OrderCart.js";
 import { OrderPlacer } from "../../contexts/shop/orders/application/place/OrderPlacer.js";
 import { InMemoryEmailSender } from "../../contexts/notifications/shared/infrastructure/InMemoryEmailSender.js";
 import { OrderConfirmationEmailSender } from "../../contexts/notifications/order-confirmations/application/send/OrderConfirmationEmailSender.js";
@@ -34,8 +35,23 @@ export function buildContainer() {
   const productFinder = new ProductFinder(productRepository);
   const cartRepository = new InMemoryCartRepository();
   const orderRepository = new InMemoryOrderRepository();
-  const catalog = new InProcessShopCatalog(productFinder);
-  const orderCarts = new InProcessOrderCarts(new CartFinder(cartRepository), new CartEmptier(cartRepository));
+  // Ports of the shop and of orders, wired 1:1 to the public use cases of their provider.
+  const productPriceSearcher = new ProductPriceSearcher(productRepository);
+  const catalog = {
+    search: async (id) => {
+      const item = await productPriceSearcher.search(id.value);
+      return item && CatalogItem.create(item.id, item.name, item.priceCents, "EUR");
+    },
+  };
+  const cartSearcher = new CartSearcher(cartRepository);
+  const cartEmptier = new CartEmptier(cartRepository);
+  const orderCarts = {
+    search: async (id) => {
+      const cart = await cartSearcher.search(id.value);
+      return cart && OrderCart.fromPrimitives(cart);
+    },
+    empty: (id) => cartEmptier.empty(id.value),
+  };
 
   eventBus.addSubscriber(new EmailShopperOnOrderPlaced(new OrderConfirmationEmailSender(emailSender)));
   eventBus.addSubscriber(

@@ -223,7 +223,7 @@ for (const file of srcFiles) {
 
   // 2. Forbidden class names / suffixes
   for (const m of masked.matchAll(/\bclass\s+(Application\w+)\b/g)) {
-    violations.push(`${rel}: forbidden adapter name '${m[1]}' — use 'InProcess*' prefix for cross-context adapters.`);
+    violations.push(`${rel}: forbidden adapter name '${m[1]}' — wire cross-context ports in the composition root, not in a bridge class.`);
   }
   for (const m of masked.matchAll(/\bclass\s+([A-Za-z_$][\w$]*(?:Service|Manager|Helper|Util|Impl))\b/g)) {
     violations.push(`${rel}: forbidden generic suffix in '${m[1]}' — name classes by domain role or agent noun.`);
@@ -297,7 +297,7 @@ for (const file of srcFiles) {
       tgtCls.context !== cls.context
     ) {
       if (tgtCls.layer === "domain" || tgtCls.layer === "infrastructure") {
-        violations.push(`${rel}: cross-context ${tgtCls.layer}/ import ('${tgtRel}') is forbidden — use ECST domain events or a consumer-owned port + InProcess* adapter.`);
+        violations.push(`${rel}: cross-context ${tgtCls.layer}/ import ('${tgtRel}') is forbidden — use ECST domain events or a consumer-owned port wired in the composition root.`);
       }
       if (cls.layer === "infrastructure" && tgtCls.layer === "application") {
         hasCrossContextAppImport = true;
@@ -315,24 +315,18 @@ for (const file of srcFiles) {
       tgtCls.module !== cls.module &&
       tgtCls.layer === "domain"
     ) {
-      violations.push(`${rel}: cross-module domain/ import ('${tgtRel}') — move shared VOs to ${cls.context}/shared/domain/ or collaborate via port + InProcess* adapter.`);
+      violations.push(`${rel}: cross-module domain/ import ('${tgtRel}') — move shared VOs to ${cls.context}/shared/domain/ or collaborate via a consumer-owned port.`);
     }
 
     // 5e. application -> never infrastructure, application, or apps
     if (cls.layer === "application" && (tgtCls.layer === "infrastructure" || tgtCls.layer === "application" || tgtCls.layer === "app")) {
-      violations.push(`${rel}: application/ cannot import ${tgtCls.layer}/ ('${tgtRel}') — use a domain service in domain/ or a port + InProcess* adapter.`);
+      violations.push(`${rel}: application/ cannot import ${tgtCls.layer}/ ('${tgtRel}') — use a domain service in domain/ or a consumer-owned port.`);
     }
   }
 
-  // 6. Cross-context infrastructure adapter rules
+  // 6. infrastructure/ is for external technology: no cross-context bridge classes
   if (hasCrossContextAppImport) {
-    const fileName = path.basename(file);
-    if (!fileName.startsWith("InProcess")) {
-      violations.push(`${rel}: cross-context infrastructure adapter must be named with 'InProcess*' prefix.`);
-    }
-    if (/\bDomainError\b/.test(masked)) {
-      violations.push(`${rel}: InProcess* adapter must not import or reference DomainError — use an optional provider query to map missing data to null.`);
-    }
+    violations.push(`${rel}: infrastructure/ imports another context's application/ — wire the consumer's port to the provider's public use case in the composition root instead.`);
   }
 }
 

@@ -1,5 +1,5 @@
 /**
- * Port owned by the contacts module. Implementations: InProcessContactCompanies.
+ * Port owned by the contacts module. Wired in the composition root to CompanySearcher (companies).
  *
  * exists(companyId: ContactCompanyId): Promise<boolean>
  */

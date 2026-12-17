@@ -1,5 +1,5 @@
 /**
- * Consumer-owned port in billing. Implementations: InProcessBillingPlans.
+ * Consumer-owned port in billing. Wired in the composition root to PlanSearcher (plans).
  *
  * search(planId: BillingPlanId): Promise<BillingPlan | null>
  */
