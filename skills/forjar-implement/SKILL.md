@@ -1,77 +1,68 @@
 ---
-name: forjar-implement-phase
-description: "Use when asked to implement, continue or resume a phase of an approved plan. Identify the current phase, keep its contracts, verify its outcome and record the evidence and next step."
+name: forjar-implement
+description: "Implement, continue or resume an approved scope: a phase of a plan or a self-contained ticket. Keep its contracts, run the local loop, delegate with fresh windows, verify and capture evidence."
 ---
 
-# Implement a phase
+# Implement
 
-Each phase has its own scope, contracts and completion criteria. A change to an approved contract needs a decision before the affected work proceeds.
+A scope is the unit of work: a phase of an approved plan or a self-contained ticket with its checks. It has its own contracts and completion criteria and lands as one solid PR. A change to an approved contract needs a decision before the affected work proceeds.
 
 ## Rule zero
 
-The plan and the project's conventions win over this skill. When the plan says to copy a file, its shape wins over any default from the other skills.
-
-The project or harness decides how work is delegated and delivered. If neither specifies publication permissions, ask before publishing.
+The plan, the ticket and the project's conventions win over this skill. When they say to copy a file, its shape wins over any default from the other skills. The project or harness decides how work is delegated and delivered; if neither specifies publication permissions, ask before publishing.
 
 ## Steps
 
-### 1. Find the phase
+### 1. Find the scope
 
-- Ask for the plan if the user did not name it. Look in `.agents/plans/` or the tracker the plan uses. If more than one plan matches, pick none: list them with their status and date, leave out `status: done`, and ask.
-- The current phase is the first one with an unchecked task. If Next step says otherwise, the checkboxes win: say so and correct Next step. When the plan has no checkboxes (an RFC, a design doc), check each step's "done when" against the code, report what you found and ask where to start; do not add checkboxes to their document. When the plan lives in issues, the rule is in `forjar-plan`, file `resources/plan-in-issues.md` of that skill.
-- If the current or the named phase is blocked by one that is not done, say which, and offer a phase that is not blocked, or stop.
-- If every phase is done, there is nothing left to do: say so and stop.
+- **With a plan:** ask for it if the user did not name it. Look in `.agents/plans/` or the tracker the plan uses. If more than one matches, pick none: list them with status and date, leave out `status: done`, and ask. The current scope is the first with an unchecked task; if Next step says otherwise, the checkboxes win: say so and correct Next step. When the plan has no checkboxes (an RFC, a design doc), check each "done when" against the code, report what you found and ask where to start. When the plan lives in issues, the rule is in `forjar-plan`, file `resources/plan-in-issues.md`.
+- **Without a plan:** a ticket or a request with its checks is enough. Take its contracts and "done when" as written. If they are missing or the change needs a decision nobody made, say so and use `forjar-plan` instead of inventing them.
+- If the scope is blocked by one that is not done, say which, and offer one that is not blocked, or stop. If everything is done, say so and stop.
 
-Done when you can name the phase, its contracts, its tasks and its "done when".
+Done when you can name the scope, its contracts, its tasks and its "done when".
 
-### 2. Load only what the phase needs
+### 2. Load only what it needs
 
-Read the phase, the files it says to copy and the convention docs listed in the plan's Context. Nothing else at the start. Check the working tree: if it holds unrelated changes, say so before touching anything.
+Read the scope, the files it says to copy and the convention docs listed in its context. Read `Stage` and the `Verify` command in the `# Project profile` of `AGENTS.md`. Check the working tree: if it holds unrelated changes, say so before touching anything.
 
-Run the verification command before changing anything. Record any pre-existing failure. Resolve the baseline separately or obtain a decision to proceed with that failure recorded before starting the phase. Never fix, skip or silence it inside the phase.
+Run the verification command before changing anything. Record any pre-existing failure. Resolve the baseline separately or get a decision to proceed with it recorded. Never fix, skip or silence it inside the scope.
 
-### 3. Define the scope of the phase
+### 3. Implement
 
-Keep the approved contracts, affected files and observable checks together. When handing off a phase, `resources/worker-brief.md` lists the information needed to implement and verify it independently. Phases in the same wave have disjoint files and can each be evaluated on their own.
+- With a plan, set its `status` to `in-progress` if it was `approved`, and check each task as it is done.
+- Minimal, focused changes. Copy the pattern of the neighboring feature. Keep the contracts exactly as approved: names, signatures, event attributes, test case names, copy.
+- Keep refactors and behavior changes separately reviewable. Update the docs the scope affects in the same change.
+- Delegate only independent work on disjoint files, with a subagent that starts with a **fresh window**: it gets the brief of `resources/worker-brief.md` and nothing of this conversation. Its internal tasks converge on the same branch and the same PR. Its report is a claim to verify.
 
-### 4. Implement
+**Raise a decision** when a task is unclear, a contract cannot hold as written, the work needs something beyond the plan or ticket, a check fails and the only way to pass it is editing the check or its exemption list, or the scope turns out larger than one review: stop at the first green point that stands alone and propose the split.
 
-- Set the plan's `status` to `in-progress` if it was `approved`.
-- Do the tasks in order and check each one in the plan as it is done. Steps 5 to 7 cover verification, evaluation and the plan update.
-- Minimal, focused changes. Copy the pattern of the neighboring feature.
-- Keep the contracts exactly as approved: names, signatures, event attributes, test case names, copy.
-- Keep refactors and behavior changes separately reviewable.
-- Update the docs the phase affects (data model, HTTP contract, screens) in the same phase.
+If an approved contract cannot hold with the interfaces that exist, leave the contract and its producer unchanged. Describe the incompatibility, the alternatives and your recommendation, and record the approved decision before implementing it.
 
-**Raise a decision** when:
+### 4. Local loop in three levels
 
-- a task is unclear,
-- a contract cannot hold as written, or the implementation reveals a design problem,
-- the work needs something beyond the plan or the spec,
-- a check fails and the only way to pass it would be editing the check or its exemption list,
-- the phase turns out larger than one review: stop at the first green point that stands alone and propose the split.
+Iterate cheap to expensive, never skipping to the last:
 
-If an approved contract cannot hold with the interfaces that exist, leave the affected contract and its producer unchanged. Describe the incompatibility, the viable alternatives and your recommendation. Record the approved decision in the plan before implementing it.
+1. **File:** the test or check of the file just touched, after each edit.
+2. **Affected:** the tests and checks of everything that depends on what changed (the module, its callers).
+3. **Final suite:** the project's full verification command (types, lint, tests), once the scope is complete.
 
-### 5. Verify
+Fix what fails at the level where it appears. "Done" requires level 3 green, the scope's "done when" checks and, when behavior changed and there is an entry point, a check in the running application with the seed data. Without an entry point, say that nothing can be run yet.
 
-Run the project's verification command (types, lint, tests). Fix what fails and run it again. "Done" requires it green, plus the phase's "done when" checks, and, when the phase changes behavior and has an entry point, a check in the running application with the seed data. Without an entry point, say that nothing can be run yet.
+### 5. Capture raw material
+
+While the scope still runs, keep what `forjar-evaluate` needs for the PR and its artifacts: the exact commands and their real output, the failure as it was before a fix, the same input run on both sides, screenshots or outputs taken in a temporary directory outside the repository, and what you could not run. Raw, not written up: `forjar-evaluate` turns it into evidence.
 
 ### 6. Evaluate
 
-Evaluate the phase against its approved contracts using `forjar-evaluate`. A green test run covers verification. Evaluation also covers scope, the required review and evidence. Fix confirmed findings inside the phase and list the rest.
+Evaluate against the approved contracts using `forjar-evaluate`. A green run covers verification; evaluation also covers scope, the required review and evidence. Fix confirmed findings inside the scope and list the rest.
 
-This step is not optional because the phase was small, the tests passed or you already know of a problem. If the skill cannot be loaded, do not improvise the evaluation: say so, leave the evaluation task unchecked and close as "not evaluated".
-
-Leave the evaluation task unchecked while a required review is outstanding.
+This step is not optional because the scope was small, tests passed or you already know of a problem. If the skill cannot be loaded, do not improvise: say so, leave the evaluation unchecked and close as "not evaluated". Leave it unchecked while a required review is outstanding.
 
 ### 7. Record the outcome and next step
 
-- Report what changed, the verification command and its real result, each approved contract checked against the code, the evaluation, and what you could not check.
-- Update the plan: checked tasks, `updated`, `implemented_by` if the project records provenance, **Next step**, and `status: done` after the last phase. The plan ends in one of two states, never in between:
-  - **evaluated**: every task of the phase checked, including verify and evaluate; Next step names the following phase, with the open points that do not block in the same line ("Phase 2, after you decide: <points>");
-  - **not evaluated**: the evaluate task (and verify, if it is not green) left unchecked; Next step says "Phase N: finish verification/evaluation", so the next run resumes this phase and not the next one.
-- Only if the user corrected you during the phase, list each correction as a candidate for `forjar-rule`. Otherwise say nothing about rules.
+- Report what changed, the verification command and its real result, each contract checked against the code, the evaluation, and what you could not check.
+- With a plan, update checked tasks, `updated`, `implemented_by` if the project records provenance, **Next step**, and `status: done` after the last scope. It ends in one of two states, never in between: **evaluated** (every task checked, Next step names the following scope with non-blocking open points) or **not evaluated** (evaluate, and verify if not green, left unchecked; Next step says "finish verification/evaluation" so the next run resumes this scope). Without a plan, the report is the record.
+- Only if the user corrected you, list each correction as a candidate for `forjar-rule`. Otherwise say nothing about rules.
 
 ## What is not done
 
@@ -79,13 +70,14 @@ Leave the evaluation task unchecked while a required review is outstanding.
 - Changing a contract, a test name or the copy silently.
 - Editing a check, its configuration or its exemption list so the change passes.
 - Reporting a check as passed that was not run.
+- Handing a subagent this conversation instead of a brief.
 
 ## Checklist
 
-- [ ] Is this the current phase, and are its dependencies done?
-- [ ] Did I load only the phase, its files to copy and its docs?
-- [ ] If I delegated, did the brief carry the contracts verbatim and the files owned?
+- [ ] Is this the current scope, and are its dependencies done?
+- [ ] Did I load only the scope, its files to copy and its docs?
+- [ ] If I delegated, did a fresh-window brief carry the contracts verbatim and the files owned?
 - [ ] Are the contracts exactly as approved?
-- [ ] Is the verification command green, and did I check the "done when"?
-- [ ] Did I evaluate the phase at the required review level and record the evidence?
-- [ ] Does the plan show what is complete and what comes next?
+- [ ] Did the loop reach the final suite green, and did I check the "done when"?
+- [ ] Did I keep the raw material and evaluate at the required review level?
+- [ ] Does the plan, or my report, show what is complete and what comes next?
