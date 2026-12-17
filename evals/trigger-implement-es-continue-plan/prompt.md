@@ -1,6 +1,6 @@
 ---
-name: trigger-implement-phase-es-continue-plan
-tags: [trigger, skill-implement-phase]
+name: trigger-implement-es-continue-plan
+tags: [trigger, skill-implement]
 runs: 2
 max_turns: 3
 timeout_seconds: 120

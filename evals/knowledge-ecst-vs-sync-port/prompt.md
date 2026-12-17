@@ -1,5 +1,5 @@
 ---
-name: knowledge-ecst-vs-inprocess-port
+name: knowledge-ecst-vs-sync-port
 tags: [knowledge, architecture, goal-1, goal-2]
 runs: 2
 max_turns: 6
