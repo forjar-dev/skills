@@ -45,7 +45,7 @@ Extreme Programming (Kent Beck, Ron Jeffries, late 1990s) supplied most of the p
 | Mid-2010s | Alistair Cockburn (Heart of Agile), Joshua Kerievsky (Modern Agile) | Agile reduced to a few verbs: collaborate, deliver, reflect, improve; experiment and learn rapidly, deliver value continuously | A short stance instead of a method |
 | 2018 | Ron Jeffries, "Developers Should Abandon Agile"; Fowler, "The State of Agile Software in 2018" | Process imposed from above ("faux agile", the "agile industrial complex") contradicts the manifesto | No ceremony, field or state is imposed |
 | 2018 | Forsgren, Humble and Kim, *Accelerate* | Small batches and fast flow go together with stability | Delivery health metrics |
-| 2019 | Ryan Singer, *Shape Up* | Appetite instead of estimates, fixed time and variable scope, bets instead of backlogs | Appetite. Later is not a backlog |
+| 2019 | Ryan Singer, *Shape Up* | Appetite instead of estimates, fixed time and variable scope, bets instead of backlogs | Scope budget instead of an appetite in time. Later is not a backlog |
 | 2008 to 2021 | Marty Cagan, Teresa Torres | Outcomes over output. Continuous discovery, opportunities before solutions | A bet is an outcome with a number |
 | 2025 | Practitioners using coding agents, for example Simon Willison | Writing code got cheaper. Review and integration are now the constraint | Parallel work is capped by review capacity |
 

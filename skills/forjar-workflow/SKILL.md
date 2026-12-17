@@ -38,7 +38,7 @@ Without the block, deduce `Stage` and `Architecture` from the code and context, 
 |---|---|
 | What to build, how small, in what order | `forjar-roadmap` |
 | Agree how a non-trivial task is done | `forjar-plan` |
-| Implement an approved phase | `forjar-implement-phase` |
+| Implement an approved scope or phase | `forjar-implement` |
 | Judge a finished change, prepare the PR | `forjar-evaluate` |
 | Turn a repeated correction into a check | `forjar-rule` |
 | Choose the pattern and boundaries | `forjar-architecture`, then `forjar-hexagonal-architecture` if `hexagonal` |

@@ -11,7 +11,7 @@ Reference tables for steps 3, 4 and the roadmap section of `forjar-roadmap`. Rea
 | Business rules | The most common rule | Each variation |
 | Data variations | One type, format or currency | The rest |
 | Interfaces | One channel or entry method | Other channels, bulk import |
-| Operations | Create and read | Update, delete, manage |
+| Operations (only when they are different jobs) | The operation the user needs first | The others. Sibling operations of one flow stay in one scope |
 | Major effort | The option that carries most of the cost | Its cheap siblings |
 | Quality attributes | Correct | Fast, polished, scalable, once measured |
 | Spike (last resort) | A timeboxed question that ends in a decision | The slices it unblocks |
@@ -21,8 +21,8 @@ Reference tables for steps 3, 4 and the roadmap section of `forjar-roadmap`. Rea
 | Dependency | How to loosen it |
 |---|---|
 | The consumer waits for the producer | Agree the contract first (signature, payload, schema) as the smallest slice. Both sides build against it, the consumer with a fake. |
-| Unfinished work cannot be merged | A feature flag. Deploying is not releasing. |
-| A breaking change in a schema or an API | Expand, migrate, contract: add the new shape, move the consumers, remove the old one. |
+| Unfinished work cannot be merged | `live`: a feature flag, since deploying is not releasing. `pre-users`: only when it unblocks parallel work. `prototype`: none. |
+| A breaking change in a schema or an API | `live`: expand, migrate, contract. Without external consumers (`pre-users`): change it directly, move every caller and delete the old shape in the same scope. |
 | A large replacement blocks everyone | Branch by abstraction or a strangler: the new grows beside the old behind one seam. |
 | Two slices touch the same files | Sequence them, or extract the shared change as an earlier slice. |
 | A decision or another team | Ask today. Meanwhile build behind a port with the assumed answer and write the assumption in the ticket. |

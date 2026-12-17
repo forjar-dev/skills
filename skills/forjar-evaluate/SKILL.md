@@ -1,121 +1,97 @@
 ---
 name: forjar-evaluate
-description: "Review a completed change or phase. Use for a readiness verdict, review findings, before/after evidence or a PR description based on the diff. Requests to write new tests belong to forjar-testing."
+description: "Evaluate a finished change on three separate axes (contracts, architecture and standards, adversarial testing), capture evidence and write a PR readable in 60 seconds with PR Artifacts. Writing new tests belongs to forjar-testing."
 ---
 
 # Evaluate
 
-Evaluate a change on the evidence that it meets its contracts. Report the scope of the checks and review so the delivery decision can be made from their results.
+Judge a change on the evidence that it meets its contracts, and prepare it so a human decides in one sitting. Report what was checked and what was not.
 
 ## Rule zero
 
-The project's checks, PR template and review rules win. If the repository has a PR template, fill that one. If it defines review levels, use them.
+The project's checks, PR template and review rules win. If the repository has a PR template, fill that one. If it defines review levels, use them. `Stage` and `PR Artifacts` come from the `# Project profile` of `AGENTS.md` (`forjar-workflow`).
 
 ## Mechanical changes
 
-A change with no behavior in it (docs, configuration, a rename) takes a short path: run the checks, confirm nothing still uses the old name, and report in about five lines: the verdict, the check result and what you could not see. The verdict is "Ready." unless something in this change is wrong, or "Ready, with open points" when a check could not run. A problem you notice in code the change did not touch is one line at the end, not an open point.
+A change with no behavior (docs, configuration, a rename) takes a short path: run the checks, confirm nothing still uses the old name, and report in about five lines: the verdict, the check result and what you could not see. The verdict is "Ready." unless something in the change is wrong, or "Ready, with open points" when a check could not run. A problem in code the change did not touch is one line at the end.
 
 ## Steps
 
 ### 1. Gather what the change promised
 
-- The plan phase: its contracts and its "done when". Without a plan, the task as the user stated it.
-- The diff of this change only. While nothing is committed: the working tree against `HEAD`, new files included. When the change was committed on its own branch: against the commit where it started. Never against an older base that mixes in earlier phases. If a comparison is unavailable, review the supplied diff or available files and leave Git metadata alone.
+- The scope's contracts and "done when" (a plan phase or a ticket). Without either, the task as the user stated it.
+- The diff of this change only: the working tree against `HEAD` while uncommitted (new files included), or against the commit where it started once committed on its own branch. Never against an older base that mixes in earlier work. If a comparison is unavailable, review the supplied diff and leave Git metadata alone.
 - The verification command, from `AGENTS.md` or the project configuration.
 
 Done when you can state what the change was supposed to do, in one sentence, and against which base.
 
 ### 2. Run the checks
 
-Run the verification command. Record the exact command and its real result. Fix what fails and run it again, or stop and report.
+Run the verification command and record the exact command and its real result. Fix what fails and run again, or stop and report. Only a green check counts as verified. For a missing prerequisite, try the relevant read-only check once when permitted; record the command, its diagnostic and the coverage lost. A prohibited command is unrun: quote the restriction. An environment limitation is an open point.
 
-A green check is the only thing that counts as verified. For a missing prerequisite, try the relevant read-only check once when permitted. Record the command (for example, `git diff HEAD`), its actual diagnostic, and the coverage lost in the report and any requested PR text. If the command is prohibited, record it as unrun and quote the restriction. An environment limitation is an open point.
+### 3. Review on three separate axes
 
-Done when the verification command is green, or the failure is reported as it is.
+Each axis gets its own result and its own verdict. Never blend them in one score.
 
-### 3. Compare with the contracts
+**A. Contracts / Spec.** For each approved contract, confirm in the diff that it exists as agreed: names, signatures, event attributes, test suites and case names, schema, copy. Compare by meaning under the repository's conventions; name the difference without calling it a mismatch. Then the other way: a public contract the plan did not list is scope creep; a listed test missing, renamed or weakened is a finding; behavior the contracts defer is at most an open point; a check, its configuration or its exemptions changed without being asked is a finding.
 
-For each approved contract of this phase, confirm in the diff that it exists exactly as agreed: names, signatures, event attributes, test suites and case names, schema, copy. Compare by meaning under the repository's conventions: an id that every event carries as `aggregateId` is present, not missing. Name the difference without calling it a mismatch. Then look the other way:
+**B. Architecture / Standards.** The knowledge skills that apply (`forjar-architecture`, `forjar-hexagonal-architecture`, `forjar-domain-modeling`, `forjar-infrastructure`, `forjar-testing`, `forjar-clean-code`, `forjar-frontend`) and the `Architecture` of the profile. Look for Fowler's smells in the diff: Shotgun Surgery, Feature Envy, Data Clumps, Primitive Obsession, Speculative Generality, Middle Man, Divergent Change, Long Parameter List. Each finding cites the line of the doc it breaks. Under `pre-users`, compatibility shims and flags are findings.
 
-- a public contract in the diff that the plan did not list is scope creep: report it,
-- a listed test case missing, renamed or weakened is a finding,
-- behavior the phase's contracts leave out or defer to a later phase is not a violation: at most an open point,
-- a check, its configuration or its exemption list changed in the diff is a finding unless the user asked for it.
-
-Done when every contract is marked as present, changed or missing.
+**C. Adversarial, proven.** Try to break it: inputs, states, concurrency, redelivery of an event (an id derived from the event and an atomic check-and-insert before any external effect), partial failure. A finding counts only with its proof beside it: the command you ran and its output, or the file and line you read. Without proof, drop it or list it as unverified. Report **"confirmed N, dropped M"** with the reason for each drop. A finding that argues against a decision recorded in the plan is "challenges decision <X>": the user decides.
 
 ### 4. Get an independent review
 
-The author's reading is anchored on its own intent. Get a second one that is not:
+The author's reading is anchored on its own intent. Get a second that is not. **Level:** the plan's `Review:` line, or decide by what the change touches, never by its size:
 
-- **Level.** Use the one the plan states for the phase (its `Review:` line). Without one, decide by what the change touches, never by its size:
-  - **independent, high risk**: money, personal data (an email or a name is enough), authentication or permissions, concurrency, a migration, or anything that deletes data. The review needs expertise in the specific risk and evidence that covers its failure modes.
-  - **independent**: the first piece of its kind in the project, a public contract (event, endpoint, schema) changed beyond what the plan approved, or a collaboration between contexts that no existing piece already follows.
-  - **self**: a change that copies an existing neighbor inside the approved contracts (another subscriber, endpoint or use case shaped like one already there), and mechanical changes. Identify the precedent or the mechanical nature of the change.
-- An independent review comes from someone who did not author the change and has none of the author's working context. Record a required review as pending until its findings are available.
-- Give it the diff, the approved contracts and the paths of the convention docs. **Not** your reasoning, your summary or your conclusion. Use `resources/review-brief.md`.
-- Ask for findings, each with a file and line, the concrete scenario that fails, and a severity.
-- A finding is confirmed only with its proof beside it: the file and line you read and what it showed, or the command you ran and its output. Without proof, drop it or list it as unverified. Report "confirmed N, dropped M" with the reason for each drop.
-- A finding that argues against a decision recorded in the plan is not a defect of the change: list it as "challenges decision <X>" with its scenario, and let the user decide.
-- For subscribers, webhooks and retries, check what a redelivery does: an id derived from the event and an atomic check-and-insert before any external effect.
+- **independent, high risk**: money, personal data, authentication or permissions, concurrency, a migration, or deleting data. Needs expertise in that risk and evidence of its failure modes.
+- **independent**: the first piece of its kind, a public contract changed beyond the plan, or a new collaboration between contexts.
+- **self**: copies an existing neighbor inside the approved contracts, or is mechanical. Identify the precedent.
 
-At level self, do a separate pass yourself reading only the diff and the contracts, with the checklists of the knowledge skills that apply (`forjar-architecture`, `forjar-domain-modeling`, `forjar-testing`, `forjar-clean-code`).
-
-Size is never what decides the level: a small diff can be the first of its kind. A change at level self that turns out not to follow its neighbor (a different shape, a missing piece, something the neighbor does not do) goes up to independent. Having found problems already is not a reason to skip either: the reviewer is there for the ones you did not find, so run it before you report, not after the fixes. When you skip it, say so and why in one line. The report of a mechanical change stays that short: the verdict, the check result and what you could not check.
+An independent reviewer did not author the change and has none of its working context; give it the diff, the contracts and the convention paths, never your reasoning or conclusion (`resources/review-brief.md`). Record a required review as pending until its findings arrive and verify each as in axis C. At level self, make a separate pass yourself reading only the diff and contracts. A "self" change that does not follow its neighbor goes up to independent. Run the review before reporting, not after the fixes. When skipped, say so and why in one line.
 
 Done when every confirmed finding is fixed or listed for the user.
 
 ### 5. Capture evidence
 
-Evidence lets the user see what the change does without running it. First write the one sentence the evidence must support. Then choose by the kind of change; `resources/evidence.md` has the details of each:
+First write the one sentence the evidence must support. Choose by the kind of change (details in `resources/evidence.md`):
 
 | Change | Evidence |
 |---|---|
-| Visual (pages, components, emails, copy) | Before and after screenshots, same state and viewport |
-| A flow of several steps | A short recording, or the numbered sequence of states |
-| Behavior without a visual (endpoint, CLI, agent tool, job) | The same input on both sides and each side's output, trimmed to what matters |
-| Architecture (calls, routing, dependencies) | Before and after diagrams of the affected part, same node names |
-| Nothing observable outside tests (refactor, config, docs) | None: leave the evidence section out and let the checks speak |
+| Visual | Before and after screenshots, same state and viewport |
+| Multi-step flow | A short recording, or the numbered sequence of states |
+| Behavior without a visual | The same input on both sides and each output, trimmed |
+| Architecture | Before and after diagrams of the affected part, same node names |
+| Nothing observable (refactor, config, docs) | None: let the checks speak |
 
-- A fix needs its failure on record: the error, the wrong output or the broken state as it was before.
-- Support the sentence you wrote, not whatever the change happened to touch.
-- Both sides with the same input and setup, and one line naming what each side ran on.
-- Captures stay out of the repository.
+A fix needs its failure on record. Both sides use the same input and setup. Captures stay out of the repository. Reuse the raw material `forjar-implement` kept.
 
 Done when someone who did not run the code can see the change, or you said why there is nothing to see.
 
-### 6. Write the text
+### 6. Write the PR and publish artifacts
 
-- Use the delivery format the project requests. For a PR description, use the repository's template or `resources/pr-template.md`. List the checks that ran and the coverage still missing.
-- **Verdict**, as the first line of the report, one of three:
-  - **Not ready**: a red check, a contract missing or changed, or a confirmed finding that breaks promised behavior, loses data or opens a security hole.
-  - **Ready, with open points**: everything promised holds and there is at least one open point, including a check that could not run (name it). Confirmed findings about behavior the plan does not specify are decisions for the user, each with your recommendation. They do not block the commit.
-  - **Ready.**
-- When it is not ready, still write the text the user asked for, marked as a draft, with the blocking findings at the top. Every sentence in it is true today: never write what will only be true after the fixes, not even with a note beside it.
-
-Done when the user can decide to commit, merge or send it back from what you wrote, without asking you anything.
+- Use the repository's template or `resources/pr-template.md`: Problem, Summary, **Merge Danger**, Artifacts & Verification. A reader decides in under 60 seconds; logs and long evidence go to artifacts.
+- Publish `research`, `evidence` and `review` artifacts only when they help the reviewer, following `resources/pr-artifacts.md`. Outside GitHub or without the extension, use its fallback.
+- **Verdict**, first line of the report: **Not ready** (a red check, a contract missing or changed, a confirmed finding that breaks promised behavior, loses data or opens a security hole), **Ready, with open points** (everything holds; some point or check is open; findings about unspecified behavior are decisions with your recommendation), or **Ready.**
+- When not ready, still write the text, marked as a draft with blocking findings on top. Every sentence is true today: never write what will be true after the fixes.
 
 ### 7. Report the result
 
-Present the checks, contract comparison, confirmed findings, evidence and requested text. Omit empty sections. The project or harness decides delivery. If publication permissions are unspecified, ask before publishing.
-
-When evaluating a plan phase, its status and next step should reflect this verdict.
-
-If the plan's tasks for this change are still unchecked, say so and offer to check them. Only if the user corrected you during this run, list each correction as a candidate for `forjar-rule`; otherwise say nothing about rules.
+Present the checks, the three axes, confirmed findings, evidence and requested text; omit empty sections. The project or harness decides delivery; if publication permissions are unspecified, ask before publishing (a PR and its artifacts are public). With a plan, its status and next step reflect the verdict; offer to check unchecked tasks. Only if the user corrected you, list each correction as a candidate for `forjar-rule`.
 
 ## What is not done
 
 - Claiming a check, a manual test or a review that did not happen.
-- Giving the reviewer your conclusion, or reporting its findings without verifying them.
+- One blended verdict across the three axes, or findings without proof.
+- Giving the reviewer your conclusion, or reporting its findings unverified.
 - Evidence of a side effect instead of the change, or only the "after" of a fix.
 - Editing a check or a test so the change passes.
-- A description that repeats the commit list instead of stating the problem and the decisions.
+- A PR description that repeats the commit list or pastes logs.
 
 ## Checklist
 
 - [ ] Is the verification command green, with its real output recorded?
-- [ ] Is every approved contract present as agreed, and is there nothing unlisted?
-- [ ] Did an independent reviewer see the diff without my conclusion, and does each confirmed finding carry its proof?
-- [ ] Does the report open with one of the three verdicts?
+- [ ] Does each of the three axes have its own result, with proof beside every confirmed finding?
+- [ ] Did an independent reviewer see the diff without my conclusion, at the required level?
 - [ ] Can the user see the change without running it?
-- [ ] Does the text say what I did not check?
+- [ ] Does the PR carry Merge Danger and an explicit "Did not check"?
+- [ ] Were artifacts published only if useful, at the full HEAD commit?

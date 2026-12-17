@@ -1,17 +1,17 @@
 ---
 name: forjar-plan
-description: "Turn a non-trivial task into an approved plan in vertical phases with public contracts, saved with its state so any agent can resume it, or say that it needs none. Use when the user asks for a plan, or before a change that spans several files, layers or sessions."
+description: "Plan a non-trivial change spanning several files, layers or sessions: validate a short concept, close open decisions, fix public contracts and split it into a few solid vertical phases, or say it needs no plan."
 ---
 
 # Plan
 
-The plan records the decisions, phases and public contracts before implementation. Its state lets someone resume the work without this conversation.
+The plan records the concept, decisions, phases and public contracts before implementation. Its state lets someone resume the work without this conversation.
 
-What to build and in what order across several bets is `forjar-roadmap`. This skill plans one task. Implementing it is `forjar-implement-phase`.
+What to build and in what order across several bets is `forjar-roadmap`. This skill plans one task. Implementing it is `forjar-implement`.
 
 ## Rule zero
 
-The project's convention wins: where plans already live, their shape and language. Look for existing plans before creating one, and copy their shape.
+The project's convention wins: where plans already live, their shape and language. Look for existing plans before creating one, and copy their shape. `Stage` in the `# Project profile` of `AGENTS.md` (`forjar-workflow`) decides how much migration and rollout machinery the plan carries.
 
 ## When not to plan
 
@@ -26,24 +26,29 @@ Done when you can state the goal in one to three sentences and what is out of sc
 ### 2. Research the affected areas
 
 - For each affected area, identify the relevant use cases, entities, ports, adapters and tests. Record paths, conventions, the best file to imitate and anything that contradicts the docs.
-- Compare each implementation with its tests before settling a contract or convention. Name the neighboring suite that demonstrates the project's test runner, doubles and test data.
+- Compare each implementation with its tests before settling a contract or convention. Name the neighboring suite that demonstrates the runner, doubles and test data.
 - Read only the docs the `AGENTS.md` map points to for this task.
-
-Before stating that something does not exist, search for it by name: a truncated listing is not evidence.
+- Before stating that something does not exist, search for it by name: a truncated listing is not evidence.
 
 Done when you know which files the change touches, which existing feature to copy, and which conventions apply.
 
-### 3. Ask once
+### 3. Concept, then interview by frontier
 
-Group the open questions into one round of at most five. Ask one product or architecture decision per question, with a recommended option and a reason. Ask only what changes a contract or a phase and cannot be read from the code or the docs, and nothing the user already decided. Never ask about the plan itself (its language, where it is saved, how fine the phases are): decide that from the project and say what you chose.
+For a large or open change, write the **Concept** first: 3 to 5 lines with the problem, the approach, what the user will see and what is out. Get it validated before any phase or contract. A small or closed change skips it.
 
-While a decision changes a contract or the order of delivery, present the open questions on their own. Propose the affected phases and contracts once those decisions are settled.
+Then ask once, one round of at most five questions, split by who can answer:
+
+- **Facts** (what the code does, what a library supports, what exists) are the agent's job: read, search or run. Never ask a human a fact.
+- **Decisions** (a product or architecture choice, a trade-off, a wording) are the human's: one per question, with a recommended option and a reason. Ask only what changes a contract or a phase, and nothing already decided. Never ask about the plan itself (language, location, granularity): decide that and say what you chose.
+- **Empirical doubts** (will this API accept it, is this fast enough) are neither: run a cheap probe or prototype, throw it away, and record the answer under Decisions.
+
+While a decision changes a contract or the order of delivery, present the open questions on their own, then the phases once they are settled.
 
 Done when nothing that changes a contract or a phase is still open.
 
 ### 4. Propose decisions, phases and contracts
 
-Propose the phases and contracts for approval in the project's format. Show two cuts only when both are reasonable and change what must be reviewed. Give every delivery phase a `Review:` line. Use `independent, high risk` for money, personal data, authentication, concurrency, a migration or deleting data. Name the risk to examine. Use `independent` for the first piece of its kind, a contract change or a new collaboration between contexts, and `self` for a phase that copies a neighbor (name it).
+Propose the phases and contracts for approval in the project's format, after the concept. Show two cuts only when both are reasonable and change what must be reviewed. Give every delivery phase a `Review:` line. Use `independent, high risk` for money, personal data, authentication, concurrency, a migration or deleting data. Name the risk to examine. Use `independent` for the first piece of its kind, a contract change or a new collaboration between contexts, and `self` for a phase that copies a neighbor (name it).
 
 Done when the user has accepted the contracts and the phases explicitly.
 
@@ -64,6 +69,7 @@ Record where the approved plan lives and which phase is ready to implement. The 
 
 ```
 Goal        1 to 3 sentences
+Concept     3 to 5 lines, validated first (large or open changes only)
 Context     files to copy from and convention docs that apply, as links
 Decisions   one line per decision or assumption not requested, with the discarded alternative.
             Then the risks that change a phase or a contract (abuse, privacy, money, data loss,
@@ -75,21 +81,21 @@ Next step   one sentence: which phase comes next
 
 ### Phases
 
-- **Vertical slice.** Each phase delivers something that holds up by itself, even if no later phase is ever built. Bad: the controller in phase 1 and the use case it calls in phase 2. Good: the whole happy path in phase 1 (interface, logic, persistence and their tests), edge cases and validation after. When one step leads to a later one (a request now, a reaction to an event later), each step is a phase: a step the user can take and see working is enough, it does not have to reach the whole goal.
+- **One phase, one solid PR.** Each phase is a vertical slice that holds up by itself and lands as a single PR. Bad: the controller in phase 1 and the use case it calls in phase 2. Good: the whole happy path in phase 1 (interface, logic, persistence and tests). Split only for risk, a hard dependency or a validation gate, never by file, layer, size or sibling operations of one flow. When one step leads to a later one (a request now, a reaction to an event later), each step is a phase the user can take and see working.
 - **Early feedback.** Phase 1 produces something the user can see, use or run, even if rough. When nothing visible changes (a migration, a refactor, a provider swap), that something is a check the user can run that was absent or red before.
 - **Always green.** After any phase, the main branch could take it as it is: build, checks and tests pass.
-- **One responsibility.** New dependencies or tooling get a phase of their own, before the first use case that needs them.
+- **New tooling.** A new dependency gets its own phase only when it carries risk or unblocks parallel phases; otherwise it travels in the first phase that needs it.
 - **Copy the neighbor.** Each task names the existing code to imitate: "copying `RestockAlertRequester`".
 - **Few tests.** Prove each behavior with as few tests as possible, at the lowest level.
 - **Done when.** Each phase ends with observable checks. When the phase changes behavior at a public entry point, name the check that exercises it there and the result it should produce. A command and its result, a screen and what it shows, or a request and its response can be sufficient.
-- **Fixed ending.** Each phase ends with these two tasks, in order. `forjar-implement-phase` runs them as its own closing steps, so they are the last thing done in the phase:
+- **Fixed ending.** Each phase ends with these two tasks, in order. `forjar-implement` runs them as its own closing steps, so they are the last thing done in the phase:
   1. Run the project's verification command (it is in `AGENTS.md`) and fix what fails.
   2. Evaluate the contracts, review and evidence with `forjar-evaluate` at the level stated in the phase. Record the outcome and the next step.
 
 ### Phases that do not fit the mold
 
-- **A change under live data or live consumers** (a column, an event, an API): expand (the new shape exists beside the old one and both are kept in step), migrate (an idempotent backfill in batches, consumers moved), contract (the old shape removed). Every phase ships alone and says how it is rolled back. Only contract cannot be undone, and the plan says so.
-- **An unknown that decides a contract**: a spike before the phases, not a numbered phase. One question, a time limit, code that is thrown away, and the answer and the contract it settles written under Decisions. No contracts, tests, `Review:` line or evaluation for it. The phases that depend on the answer are detailed once it is known, or in one line per possible answer.
+- **A change to stored data, events or a public API**, by `Stage`: `prototype` and `pre-users` change it directly, move every caller and delete the old shape in the same phase, accepting downtime; no shims, no expand-migrate-contract. `live`: expand (the new shape beside the old, kept in step), migrate (an idempotent backfill in batches, consumers moved), contract (the old shape removed). Each phase ships alone and says how it is rolled back; only contract cannot be undone, and the plan says so.
+- **An unknown that decides a contract**: a probe before the phases, not a numbered phase. One question, a bounded effort, code that is thrown away, and the answer and the contract it settles written under Decisions. No contracts, tests, `Review:` line or evaluation for it. The phases that depend on the answer are detailed once it is known, or in one line per possible answer.
 
 ### Public contracts
 
@@ -117,16 +123,17 @@ When two phases do not depend on each other, say so, so they can be delegated in
 ## What is not done
 
 - Writing the plan file before the user accepted phases and contracts.
-- Horizontal phases ("backend", "frontend", "tests"), or a final phase for tests, docs or cleanup.
+- Horizontal or micro phases ("backend", "frontend", "tests", one per file or dependency), or a final phase for tests, docs or cleanup.
+- Expand-migrate-contract, flags or shims outside `live`.
 - Contract types that do not change, listed just to fill the template.
 - Exploring the whole repository "to be safe", or reading every doc.
-- Estimates in hours or points.
+- Time estimates or points.
 
 ## Checklist
 
 - [ ] Do the affected code, tests and conventions support the proposed contracts?
-- [ ] Did I ask everything in one round, with a recommendation each?
-- [ ] Is every phase a vertical slice that stands alone, with phase 1 visible?
+- [ ] Was the concept validated first, and did I ask only decisions, once, with a recommendation each?
+- [ ] Is every phase one solid PR that stands alone, with phase 1 visible?
 - [ ] Does every phase list only the contracts that change, and end in verification and evaluation?
 - [ ] Are independent phases marked as a wave, and dependent ones as such?
 - [ ] Did the user accept before I saved the plan?
