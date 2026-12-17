@@ -1,6 +1,6 @@
 ---
 name: forjar-testing
-description: "Load before writing, changing or reviewing a test, choosing a test level, replacing a dependency or building test data, even for a one-line question. Rigor follows the architecture pattern: plain and CRUD test behavior, hexagonal adds mothers and port doubles."
+description: "Load before writing, changing or reviewing a test, choosing a test level, mocking or replacing a dependency or building test data, even for a one-line question. Rigor follows the architecture pattern: plain and CRUD test behavior, hexagonal adds mothers and port doubles. Differs from common practice."
 ---
 
 # Testing

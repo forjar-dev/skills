@@ -1,6 +1,6 @@
 ---
 name: forjar-domain-modeling
-description: "Load before writing or changing an aggregate, value object, id, event, domain error, repository, finder, money or GLOSSARY.md, and before deciding where a business rule lives or how a state change is published, even for a one-line question."
+description: "Load before writing or changing an aggregate, value object, id, event, domain error, repository, finder, money or GLOSSARY.md, and before deciding where a check or business rule lives or how a state change is published, even for a one-line question. Differs from common practice."
 ---
 
 # Domain modeling

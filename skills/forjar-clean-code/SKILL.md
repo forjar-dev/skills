@@ -1,6 +1,6 @@
 ---
 name: forjar-clean-code
-description: "Load before judging a name, signature, parameter, boolean flag, default value, interface, wrapper or abstraction, or when diagnosing smells, duplication or refactoring steps, in any language. Not for domain modeling, tests, UI state, repo rules or phase evaluation."
+description: "Load before answering whether a name, signature, parameter, boolean flag, default value, interface, wrapper or abstraction is fine, or when diagnosing smells, duplication or refactoring steps, in any language. Not for domain modeling, tests, UI state, repo rules or phase evaluation. Differs from common practice."
 ---
 
 # Clean code
