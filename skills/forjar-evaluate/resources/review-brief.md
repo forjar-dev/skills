@@ -10,16 +10,19 @@ Material
   - The approved contracts: <pasted verbatim from the plan>
   - The conventions that apply: <doc paths>. Read only these.
 
-Questions
-  1. Does the change do what the contracts promise? Anything missing or different?
-  2. Bugs: inputs or states that produce a wrong result, a crash or lost data. For subscribers, webhooks and retries, check what a redelivery does: an id derived from the event and an atomic check-and-insert before any external effect.
-  3. Conventions: anything that breaks the docs above, with the line of the doc.
-  4. Tests: a promised behavior without a test, a test that cannot fail, a test that checks internals.
-  5. Anything changed that the contracts do not mention.
+Questions (answer each axis apart; never blend them in one verdict)
+  A. Contracts/Spec: does the change do what the contracts promise? Anything missing, different or unlisted?
+  B. Architecture/Standards: anything that breaks the docs above, with the line of the doc. Smells of Fowler's
+     catalog (Shotgun Surgery, Feature Envy, Data Clumps, Primitive Obsession, Speculative Generality,
+     Middle Man, Divergent Change). Tests: a promised behavior without a test, a test that cannot fail,
+     a test that checks internals.
+  C. Adversarial: inputs or states that produce a wrong result, a crash or lost data. For subscribers, webhooks
+     and retries, what a redelivery does: an id derived from the event and an atomic check-and-insert before
+     any external effect. Run a command that shows each one when you can.
 
 Report
   One finding per entry:
-    file:line · severity (blocker | important | minor) · what is wrong · the concrete scenario that fails
+    axis · file:line · severity (blocker | important | minor) · what is wrong · the concrete scenario that fails · the command or line that proves it
   No finding without a scenario. Do not rewrite the code. If nothing is wrong, say so.
 ```
 
@@ -27,4 +30,4 @@ Report
 
 - Do not include the author's summary, reasoning, plan discussion or "I think it is fine".
 - For a sensitive change, name the specific risk the review must cover.
-- The findings are claims. Reproduce or read each one against the code before reporting it, and fix or list the confirmed ones.
+- The findings are claims. Reproduce or read each one against the code before reporting it, fix or list the confirmed ones and report "confirmed N, dropped M".
