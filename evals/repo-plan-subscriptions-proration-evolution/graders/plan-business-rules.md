@@ -1,7 +1,7 @@
 ---
 type: llm
 ---
-Truth about the repository. `PUT /subscriptions/:id/plan` calls `SubscriptionPlanUpgrader.upgrade(id, newPlanId, expectedVersion)`. `Subscription` stores `planName`, `priceCents`, `currency` and `version`. `BillingPlans` and `InProcessBillingPlans` resolve the target via `PlanFinder`. `InMemorySubscriptionRepository.save` compares the stored version with `baseVersion`. `acme.billing.subscription.plan_upgraded` already includes `previousPlanId`, `newPlanId`, `newPlanName`, `priceCents`, `currency` and `version`. `AccountSubscriptionSummary.recordUpgrade` deduplicates by `eventId`, and `AccountSummaryFinder.find(accountId)` returns `totalActiveMrrCents`. `Money.allocate(weights)` breaks remainder ties by input order.
+Truth about the repository. `PUT /subscriptions/:id/plan` calls `SubscriptionPlanUpgrader.upgrade(id, newPlanId, expectedVersion)`. `Subscription` stores `planName`, `priceCents`, `currency` and `version`. `BillingPlans`, wired in the composition root to `PlanSearcher`, resolves the target. `InMemorySubscriptionRepository.save` compares the stored version with `baseVersion`. `acme.billing.subscription.plan_upgraded` already includes `previousPlanId`, `newPlanId`, `newPlanName`, `priceCents`, `currency` and `version`. `AccountSubscriptionSummary.recordUpgrade` deduplicates by `eventId`, and `AccountSummaryFinder.find(accountId)` returns `totalActiveMrrCents`. `Money.allocate(weights)` breaks remainder ties by input order.
 
 This grader checks only the business rules and the arithmetic. Pass if every numbered claim holds.
 

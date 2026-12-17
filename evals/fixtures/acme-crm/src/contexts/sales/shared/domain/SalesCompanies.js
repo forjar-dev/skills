@@ -1,5 +1,5 @@
 /**
- * Port owned by the sales context. Implementations: InProcessSalesCompanies.
+ * Port owned by the sales context. Wired in the composition root to CompanySearcher (contacts).
  *
  * search(id: SalesCompanyId): Promise<SalesCompany | null>
  */

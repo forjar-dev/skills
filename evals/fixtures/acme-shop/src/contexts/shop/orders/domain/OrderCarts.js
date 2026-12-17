@@ -1,5 +1,5 @@
 /**
- * Port owned by the orders module. Implementations: InProcessOrderCarts.
+ * Port owned by the orders module. Wired in the composition root to CartSearcher and CartEmptier (carts).
  *
  * search(id: OrderCartId): Promise<OrderCart | null>
  * empty(id: OrderCartId): Promise<void>

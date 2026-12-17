@@ -152,7 +152,7 @@ class CodexEvalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp)
             trace = {
-                "skill_loads": ["forjar-architecture"],
+                "skill_loads": ["forjar-hexagonal-architecture"],
                 "commands": [{"command": "node --test", "output": "ok", "exit_code": 0}],
                 "subagent_calls": [],
             }
@@ -358,10 +358,10 @@ if schema:
     print(json.dumps(payload))
 else:
     home = os.environ.get("HOME", "")
-    has_skill = os.path.exists(os.path.join(home, ".agents/skills/forjar-architecture/SKILL.md"))
+    has_skill = os.path.exists(os.path.join(home, ".agents/skills/forjar-hexagonal-architecture/SKILL.md"))
     if has_skill:
-        print(json.dumps({{"type": "item.completed", "item": {{"id": "1", "type": "command_execution", "command": f"cat {{home}}/.agents/skills/forjar-architecture/SKILL.md", "aggregated_output": "ok", "exit_code": 0}}}}))
-    msg = "Declare consumer port in runs/domain with InProcess* adapter in runs/infrastructure."
+        print(json.dumps({{"type": "item.completed", "item": {{"id": "1", "type": "command_execution", "command": f"cat {{home}}/.agents/skills/forjar-hexagonal-architecture/SKILL.md", "aggregated_output": "ok", "exit_code": 0}}}}))
+    msg = "Declare a narrow consumer port in runs/domain and wire it 1:1 to the provider public use case in compose.ts."
     print(json.dumps({{"type": "item.completed", "item": {{"id": "2", "type": "agent_message", "text": msg}}}}))
     print(json.dumps({{"type": "turn.completed", "usage": {{"input_tokens": 10, "output_tokens": 5}}}}))
     if out_file:

@@ -2,7 +2,7 @@
 
 Cómo diseño, modelo, nombro, estructuro y pruebo el código, escrito para que valga en cualquier lenguaje y para dárselo a agentes de código.
 
-El detalle operativo vive en las doce skills de `skills/`. Este documento explica el porqué y el conjunto.
+El detalle operativo vive en las trece skills de `skills/`. Este documento explica el porqué y el conjunto.
 
 ## 1. La idea central
 
@@ -52,7 +52,7 @@ Por qué: propagar `Result`/`Either` por todas las capas cuesta más de lo que a
 
 ### 7. Los contextos no se tocan por dentro
 
-Un contexto nunca importa el dominio ni la infraestructura de otro. Colaboran por eventos, o mediante un puerto que declara el consumidor con la forma que él necesita y que un adaptador `InProcess*` fino adapta a un caso de uso público del proveedor (ver `forjar-architecture`). Cada contexto tiene su propia visión de un concepto ajeno y copia el dato que necesita recordar en el momento del hecho. El shared kernel es diminuto y no contiene reglas.
+Un contexto nunca importa el dominio ni la infraestructura de otro. Colaboran por eventos, o mediante un puerto que declara el consumidor con la forma que él necesita, conectado en la raíz de composición a un caso de uso público del proveedor que devuelve datos planos. No hay clase puente por proveedor: un adaptador con nombre aparece solo si se comparte o cruza la red (ver `forjar-hexagonal-architecture`). Cada contexto tiene su propia visión de un concepto ajeno y copia el dato que necesita recordar en el momento del hecho. El shared kernel es diminuto y no contiene reglas.
 
 Por qué: es lo que permite que un contexto cambie, se extraiga o se reescriba sin arrastrar a los demás. Por eso mismo se acepta duplicación entre contextos: dos trozos iguales que representan conceptos distintos cambiarán por motivos distintos.
 
@@ -101,7 +101,7 @@ TDD caso de uso a caso de uso. Refactor en pasos mínimos con los tests en verde
 
 ### 13. El plan sigue las mismas reglas que el código
 
-YAGNI y KISS se aplican a qué se construye, no solo a cómo. Un plan es una hipótesis con un resultado medible, un presupuesto de tiempo y una regla sobre qué pasa si el número no se mueve. Se recorta a la versión más pequeña que pueda confirmarla o refutarla, se trocea en rebanadas verticales que se entregan solas, se ordena para que vaya primero lo que desbloquea y lo que enseña, y se instrumenta para que la siguiente decisión salga de los datos.
+YAGNI y KISS se aplican a qué se construye, no solo a cómo. Un plan es una hipótesis con un resultado medible, un presupuesto de alcance (qué entra y qué queda fuera, nunca días ni puntos) y una regla sobre qué pasa si el número no se mueve. Se recorta a la versión más pequeña que pueda confirmarla o refutarla, se trocea en rebanadas verticales que se entregan solas, se ordena para que vaya primero lo que desbloquea y lo que enseña, y se instrumenta para que la siguiente decisión salga de los datos.
 
 Por qué: el código más barato es el que nunca hizo falta, y la única forma de saberlo es entregar algo pequeño y mirar qué pasa. Estimaciones, fórmulas de puntuación, backlogs largos y roadmaps con fechas se quedan fuera hasta que su ausencia duela.
 
@@ -173,18 +173,19 @@ Puntos donde hay varias opciones razonables y esta es la elegida. Son lo primero
 
 | Skill | Cuándo se carga |
 |---|---|
-| `forjar-architecture` | Crear o reorganizar proyecto, módulo, caso de uso o endpoint. Decidir dónde va un fichero |
+| `forjar-architecture` | Elegir el patrón de un proyecto o módulo según `Stage` y complejidad: plain, feature-crud, modular o hexagonal |
+| `forjar-hexagonal-architecture` | Trabajar dentro de contextos y capas: casos de uso, puertos, adaptadores, entry points, raíz de composición, llamadas entre contextos |
 | `forjar-domain-modeling` | Diseñar agregados, value objects, eventos, errores, repositorios o consultas |
 | `forjar-testing` | Escribir o revisar tests, elegir nivel, preparar datos y dobles |
 | `forjar-clean-code` | Nombrar, escribir funciones y clases, refactorizar, decidir si un patrón está justificado |
 | `forjar-infrastructure` | Repositorios, bus de eventos, transacciones, caché, proyecciones, esquema |
 | `forjar-frontend` | Componentes, estado, estilos, cuánta arquitectura poner en cliente |
-| `forjar-workflow` | Organizar cómo trabaja un agente en un proyecto: el ciclo, capas de memoria, `AGENTS.md`, specs, commits, andamiaje |
-| `forjar-plan` | Planificar una tarea no trivial: investigación, decisiones, fases con contratos, olas |
-| `forjar-implement-phase` | Implementar, continuar o retomar una fase de un plan |
-| `forjar-evaluate` | Una fase o un cambio está terminado: checks, contratos, revisión independiente, evidencia, texto de commit o PR |
+| `forjar-workflow` | Organizar cómo trabaja un agente en un proyecto: el ciclo, el `# Project profile` (Stage, Architecture, PR Artifacts), capas de memoria, `AGENTS.md`, specs, commits, andamiaje |
+| `forjar-plan` | Planificar una tarea no trivial: primero un Concepto corto, luego decisiones, fases con contratos y migraciones según `Stage` |
+| `forjar-implement` | Implementar, continuar o retomar una fase de un plan o un ticket autocontenido |
+| `forjar-evaluate` | Una fase o un cambio está terminado: tres ejes separados, revisión independiente, evidencia como PR Artifacts, PR corta con Merge Danger |
 | `forjar-rule` | Tras una corrección, o para hacer cumplir una convención: convertirla en check con una lista de exenciones que encoge |
-| `forjar-roadmap` | Montar o revisar un roadmap, bajar un plan a tickets, ordenar y paralelizar trabajo, acotar un MVP, decidir tras una entrega |
+| `forjar-roadmap` | Montar o revisar un roadmap, partir una épica en alcances verticales cohesivos, ordenar y paralelizar trabajo, acotar un MVP, decidir tras una entrega |
 
 Todas empiezan por la misma regla: la convención intencionada del proyecto gana (la deriva accidental no), y la skill decide solo cuando no hay precedente.
 

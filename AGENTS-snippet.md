@@ -4,8 +4,9 @@ Apply these rules in any language. An intentional convention of the project alwa
 
 ## Core
 
+- **Pattern by `Stage` and complexity** (`# Project profile` in `AGENTS.md`): the lightest of plain, feature-crud, modular or hexagonal that holds today's complexity. The rest of this section applies to hexagonal.
 - **Structure by business**: `context/module/{domain,application,infrastructure}`. The module is named after the aggregate, in plural. One folder per use case.
-- **Dependencies point inward**: `infrastructure → application → domain`. The domain imports no framework, ORM, HTTP or driver. Never import the `domain` or the `infrastructure` of another context: collaborate through events or through your own port in `domain/`, adapted to a public use case of the other by a thin `InProcess*` adapter. Use cases never call other use cases.
+- **Dependencies point inward**: `infrastructure → application → domain`. The domain imports no framework, ORM, HTTP or driver. Never import the `domain` or the `infrastructure` of another context: collaborate through events or through your own narrow port in `domain/`, wired 1:1 in the composition root to a public use case of the other that returns plain data. No bridge class per provider. Use cases never call other use cases.
 - **Use case**: a class with a single public method named after the action (`find`, `register`; never `run` or `execute`), agent name (`UserRegistrar`, `ProductFinder`, `ProductsSearcher`). Ports live in `domain/` and arrive via constructor. Primitives in, primitives or a pure data DTO out. Never `Manager`, `Helper`, `Util`, `Impl` or an `I` prefix.
 - **Thin entry points**: parse, call a use case, serialize, translate errors. No business logic.
 - **Behavior first**: every business rule in the request becomes a test sentence, implemented in this change or asked about before coding.
@@ -25,13 +26,13 @@ Apply these rules in any language. An intentional convention of the project alwa
 - Non-trivial tasks: delegate the exploration to cheaper subagents, then propose a plan in vertical slices with their public contracts (use case signatures, events, test cases, schema, interface texts) and wait for approval. Save it with its state (checkboxes) so any session can resume it.
 - Implement one phase at a time, yourself or through a subagent with a brief that carries the contracts verbatim and the files it owns. End each phase by running the project's verification command (types, lint, tests) and stop for review.
 - Before presenting a change: compare it with the approved contracts, get an independent review (diff and contracts, not your conclusion), show before/after evidence and list what was not checked.
-- Do not commit or push unless asked: propose messages in Conventional Commits format.
+- Do not commit or push unless asked: propose messages in Conventional Commits format. A PR is short: Problem, Summary, Merge Danger; evidence goes in PR Artifacts (`gh pr-artifact`, or inline).
 - Refactor and behavior change go separately. Tests are not changed to make a refactor pass.
 - If a correction reveals a convention, turn it into a check (type, lint rule, architecture test) with an exemption list for old code that only shrinks. A short doc only when no check can be exact. Never edit a check or its exemptions to make a change pass.
 
 ## What to build and in what order
 
-- A plan is a hypothesis: an outcome, a signal with a threshold, a time budget and what happens if it is missed, written before building.
+- A plan is a hypothesis: an outcome, a signal with a threshold, a scope budget (never days or points) and what happens if it is missed, written before building.
 - Start with the smallest version that tests the riskiest assumption: one user, one job, one path, end to end, deployed and measured. Cut scope, never quality.
 - Tickets are vertical slices one person finishes and a human reviews in one sitting, with observable checks and a production signal. No days, points or hours on them, and no "backend" or "QA" tickets.
 - Record only hard dependencies, and first try to remove them with a contract agreed up front, a flag or a reorder. Order in waves: what unblocks, then what teaches, then what costs most to delay. Parallelize only disjoint work, up to review capacity.
@@ -40,4 +41,4 @@ Apply these rules in any language. An intentional convention of the project alwa
 
 ## Skills with the detail
 
-`forjar-architecture` · `forjar-domain-modeling` · `forjar-testing` · `forjar-clean-code` · `forjar-infrastructure` · `forjar-frontend` · `forjar-workflow` · `forjar-plan` · `forjar-implement-phase` · `forjar-evaluate` · `forjar-rule` · `forjar-roadmap`
+`forjar-architecture` · `forjar-hexagonal-architecture` · `forjar-domain-modeling` · `forjar-testing` · `forjar-clean-code` · `forjar-infrastructure` · `forjar-frontend` · `forjar-workflow` · `forjar-plan` · `forjar-implement` · `forjar-evaluate` · `forjar-rule` · `forjar-roadmap`

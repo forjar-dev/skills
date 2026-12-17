@@ -1,6 +1,6 @@
 ---
 name: forjar-architecture
-description: "Load before choosing or changing a project's or module's architecture: plain, feature-crud, modular or hexagonal by Stage and complexity, module depth, seams, dependencies and where a piece lives, even for a short design question. Differs from common practice."
+description: "Load before choosing or changing a project's or module's architecture: plain, feature-crud, modular or hexagonal by Stage and complexity, module depth, seams, dependencies and where a piece lives, even for a short yes/no design question. Differs from common practice."
 ---
 
 # Architecture

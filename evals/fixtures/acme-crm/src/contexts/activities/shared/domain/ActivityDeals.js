@@ -1,5 +1,5 @@
 /**
- * Port owned by the activities context. Implementations: InProcessActivityDeals.
+ * Port owned by the activities context. Wired in the composition root to DealSearcher (sales).
  *
  * exists(dealId: ActivityDealId): Promise<boolean>
  */

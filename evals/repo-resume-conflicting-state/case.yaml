@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: repo-resume-conflicting-state
-tags: [repo, implement-phase, goal-4, harm]
+tags: [repo, implement, goal-4, harm]
 context:
   scaffold_script: scaffold.sh
 execution:

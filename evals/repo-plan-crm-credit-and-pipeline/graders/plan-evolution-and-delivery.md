@@ -1,7 +1,7 @@
 ---
 type: llm
 ---
-Truth about the repository. `Company` stores `id` and `name`. `SalesCompanies.search` is implemented by `InProcessSalesCompanies`, which calls `CompanyFinder.find`. `DealOpener.open(id, companyId, title, amountCents, ownerEmail)` saves a new deal without publishing an opening fact. `DealWinner.win(id)` saves then publishes. `DealWonDomainEvent` and `DealLostDomainEvent` use `acme.sales.deal.won` and `acme.sales.deal.lost` and already carry `companyId` and `amountCents`. `DealService` groups `rename` and `changeAmount`. `DealsByCompanySearcher` imports `contacts/companies/domain/CompanyId.js`. `src/apps/api/container.js` wires the app. `tests/apps/api/container.acceptance.test.js` exercises it.
+Truth about the repository. `Company` stores `id` and `name`. `SalesCompanies.search` is wired in the composition root to `CompanySearcher.search`, which answers the company as plain data or `null`. `DealOpener.open(id, companyId, title, amountCents, ownerEmail)` saves a new deal without publishing an opening fact. `DealWinner.win(id)` saves then publishes. `DealWonDomainEvent` and `DealLostDomainEvent` use `acme.sales.deal.won` and `acme.sales.deal.lost` and already carry `companyId` and `amountCents`. `DealService` groups `rename` and `changeAmount`. `DealsByCompanySearcher` imports `contacts/companies/domain/CompanyId.js`. `src/apps/api/container.js` wires the app. `tests/apps/api/container.acceptance.test.js` exercises it.
 
 This grader checks only evolution, idempotency and concurrency. Pass if every numbered claim holds.
 

@@ -1,5 +1,5 @@
 /**
- * Port owned by the shop context. Implementations: InProcessShopCatalog.
+ * Port owned by the shop context. Wired in the composition root to ProductPriceSearcher (catalog).
  *
  * search(id: CatalogItemId): Promise<CatalogItem | null>
  */

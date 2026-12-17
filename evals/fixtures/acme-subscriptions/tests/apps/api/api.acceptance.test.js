@@ -10,7 +10,7 @@ describe("the subscriptions API", () => {
   let container;
   let baseUrl;
   let handler;
-  let useInProcess = false;
+  let useDirectHandler = false;
 
   before(async () => {
     container = buildContainer();
@@ -24,7 +24,7 @@ describe("the subscriptions API", () => {
       baseUrl = `http://127.0.0.1:${server.address().port}`;
     } catch (error) {
       if (error.code !== "EPERM" && error.code !== "EACCES") throw error;
-      useInProcess = true;
+      useDirectHandler = true;
       server = null;
     }
   });
@@ -32,7 +32,7 @@ describe("the subscriptions API", () => {
   after(() => (server?.listening ? new Promise((resolve) => server.close(resolve)) : undefined));
 
   async function sendRaw(method, path, rawBody) {
-    if (!useInProcess) {
+    if (!useDirectHandler) {
       const response = await fetch(`${baseUrl}${path}`, {
         method,
         headers: { "content-type": "application/json" },

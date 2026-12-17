@@ -14,8 +14,8 @@ Small B2B CRM backend. Plain JavaScript (ES modules), Node 20+, no dependencies.
   - `sales`: `deals` with a pipeline open, then won or lost. A deal references a company id and keeps its own copy of the company name.
   - `activities`: calls, meetings and notes logged against a deal.
   - `shared`: `AggregateRoot`, `DomainEvent`, `DomainError`, `Uuid`, `Clock`, `EventBus` and their adapters.
-  - `sales/shared`, `activities/shared`, and `contacts/contacts/domain` hold the ports each context or module owns to read from another one (implemented by `InProcess*` adapters in `infrastructure/`).
-- `src/apps/api/container.js`: the composition root. Adapters are in memory (`InMemory*`), in process (`InProcessSalesCompanies`, `InProcessActivityDeals`, `InProcessContactCompanies`), and `SystemClock`.
+  - `sales/shared`, `activities/shared`, and `contacts/contacts/domain` hold the ports each context or module owns to read from another one (each has one provider and is wired 1:1 in the composition root to that provider's public use case, which answers plain data or `null`).
+- `src/apps/api/container.js`: the composition root. Adapters are in memory (`InMemory*`) and `SystemClock`. The cross-context ports (`SalesCompanies`, `ActivityDeals`, `ContactCompanies`) are wired there to `CompanySearcher` and `DealSearcher`.
 - `tests/` mirrors `src/`. Test data comes from Object Mothers in `tests/.../domain/`. Ports are replaced by handwritten mocks (`Mock*` with `should*` setup methods and `assert*` checks, e.g. `MockEventBus`).
 - Plans live in `.agents/plans/`.
 
