@@ -1,6 +1,6 @@
 ---
 name: forjar-clean-code
-description: "Load before answering whether a name, signature, parameter, boolean flag, default value, interface, pattern or abstraction is fine, or when diagnosing code smells, duplication or refactoring steps in code (not domain modeling, tests/mocks, UI state, repo rules or phase evaluation). Its answers often differ from common practice. Any language."
+description: "Load before judging a name, signature, parameter, boolean flag, default value, interface, wrapper or abstraction, or when diagnosing smells, duplication or refactoring steps, in any language. Not for domain modeling, tests, UI state, repo rules or phase evaluation."
 ---
 
 # Clean code
@@ -68,6 +68,7 @@ Stopping criterion: the code is good enough when you could come back to it in si
 - Remove literal and structural duplication **of the same concept**.
 - Two identical fragments that represent different concepts (the price calculation of an order and of an invoice, in different contexts) are **not** unified: they will change for different reasons. Do not apply DRY across contexts.
 - YAGNI. Do not create: an interface per class, a factory for a single class, repository methods nobody calls, unused states or enums, "just in case" parameters.
+- **Deletion test** (shared with `forjar-architecture`): imagine deleting the class, wrapper or layer. If the complexity vanishes, it was pass-through: delete it. If it reappears in several callers, it earns its place. A wrapper with one caller and no rule of its own (a class that only forwards to a library, a function that only calls another) fails it.
 - An interface is justified when it crosses an input/output boundary (which is also what tests replace) or when there is real variation. Wanting to replace anything else in a test means the test is at the wrong level.
 - Three real cases before generalizing.
 
@@ -94,12 +95,12 @@ Stopping criterion: the code is good enough when you could come back to it in si
 | Error codes | Named error | `DiscountOverMaxError` |
 | Explanatory comment | Extract a method with that name | `if (isNewUser(user))` |
 | Speculative generality | Delete | Fewer elements |
+| Empty wrapper, one caller, no rule | Inline it (deletion test) | One element less |
 
 ## How to refactor
 
-- Small steps, one per refactoring, with tests green between each step.
-- Tests are the fixed specification: do not change them to make the refactor pass. If they change, it is a behavior change and goes separately.
-- Do not mix refactor and functional change in the same step or in the same commit.
+- Small steps, one refactoring each, tests green between steps.
+- Tests are the fixed specification: do not change them to make the refactor pass. If they change, it is a behavior change and goes in a separate step and commit.
 - If there are no tests, first pin the current behavior with characterization tests.
 
 ## Design patterns
@@ -111,7 +112,6 @@ Use a pattern when the force that justifies it exists:
 - **State**: the allowed operations depend on the state.
 - **Observer / mediator (events)**: decouple a main use case from its side effects.
 - **Decorator**: add cache, transaction or log around a port without touching it.
-- **Singleton**: no.
 
 If the variation does not exist today, neither does the pattern.
 
@@ -125,8 +125,7 @@ If the variation does not exist today, neither does the pattern.
 
 ## Formatting
 
-- Formatting is not debated or fixed by hand: the project's shared formatter and linter decide it. Run them and accept the result.
-- What the linter can check is not written as a prose rule: it is added as a rule.
+- The project's shared formatter and linter decide, not debate. What a linter can check is a rule, not prose (`forjar-rule`).
 
 ## Review checklist
 
