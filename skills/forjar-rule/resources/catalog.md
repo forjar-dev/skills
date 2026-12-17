@@ -9,8 +9,8 @@ A starting point, not a decision: the project's tooling chooses the final mechan
 | No `Manager`, `Helper`, `Util`, `Impl` or `I` prefix in names (`forjar-clean-code`) | 3 | Naming pattern rule on class and type names |
 | No default parameters (`forjar-clean-code`) | 2 or 3 | Built-in rule where it exists, otherwise restricted syntax |
 | No boolean flag parameters (`forjar-clean-code`) | 5 | Custom rule on public signatures with a boolean parameter. Exact only on public methods |
-| Use case: one class, one public method (`forjar-architecture`) | 6 | Architecture test over `application/` |
-| No ports and no use-case-to-use-case calls in `application/` (`forjar-architecture`) | 6 | Architecture test over `application/` |
+| Use case: one class, one public method (`forjar-hexagonal-architecture`) | 6 | Architecture test over `application/` |
+| No ports and no use-case-to-use-case calls in `application/` (`forjar-hexagonal-architecture`) | 6 | Architecture test over `application/` |
 | No setters on aggregates (`forjar-domain-modeling`) | 3 or 6 | Restricted syntax on `set*` methods under `domain/`, or test |
 | Errors are named classes, never a generic error with a message (`forjar-domain-modeling`) | 3 | Restricted syntax: forbid raising the base error type under `domain/` and `application/`. In languages whose idiom is error values, the same rule on the error constructors |
 | `find` fails when nothing is found, `search` may return nothing (`forjar-domain-modeling`) | 1 or prose | With static types: `search` returns an optional type, `find` does not. Without them it stays as prose |
