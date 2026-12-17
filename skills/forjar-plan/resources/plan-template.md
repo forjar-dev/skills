@@ -19,6 +19,10 @@ provenance:                 # only if the project records it
 
 <1 to 3 sentences>
 
+## Concept
+
+<3 to 5 lines: problem, approach, what the user will see, what is out. Large or open changes only; validated before the phases below>
+
 ## Context
 
 - [`<path>`](<path>): <what to copy from it>
@@ -66,7 +70,7 @@ Wave 1, with Phase 4. Blocked by: Phase 2.
 Phase 1: <name>.
 ```
 
-Every delivery phase has a `Review:` line. Use the risk levels in `SKILL.md` and name the risk or the existing neighbor that justifies the level. A spike has none. A phase gets a `Wave` line only when the plan has phases that can run at the same time, and a `Blocked by` line only for a hard dependency. A plan whose phases run one after another has neither.
+Every delivery phase has a `Review:` line. Use the risk levels in `SKILL.md` and name the risk or the existing neighbor that justifies the level. A probe has none. A phase gets a `Wave` line only when the plan has phases that can run at the same time, and a `Blocked by` line only for a hard dependency. A plan whose phases run one after another has neither.
 
 ## Updating it
 
