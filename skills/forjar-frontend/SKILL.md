@@ -17,7 +17,7 @@ React/TypeScript notation is only an illustration. If the project already has sc
 | 2 · thin client over server rendering | Server rendering and server actions | The view calls the backend from the server. Thin pages. `hexagonal` only in the backend. |
 | 3 · `hexagonal` on the client | Real business rules on the client, several data sources, or a core shared between applications | `modules/<module>/{domain,application,infrastructure}` + `sections/` for the interface. See `forjar-hexagonal-architecture`. |
 
-Pick the lowest degree that works and climb when the client domain justifies it. In `pre-users`, moving a degree is a clean cut: migrate the screens and delete the old structure in the same PR, with no adapter between the two.
+Pick the lowest degree that works and climb when the client domain justifies it. Outside `live`, moving a degree is a clean cut: migrate the screens and delete the old structure in the same PR, with no adapter between the two.
 
 ## Structure
 

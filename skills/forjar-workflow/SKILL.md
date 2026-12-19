@@ -36,6 +36,7 @@ Without the block, deduce `Stage` and `Architecture` from the code and context, 
 | Refactors and checks | Only if they block the experiment | High priority: fix bounded violations at once, avoid exemption lists | Incremental; exemption list that only shrinks |
 | Flags, rollout | No | No: reorder, or agree the contract first | Yes, for high-impact changes |
 | Tests and architecture | Minimal | Proportional architecture, tests on key contracts, checks from day one | Full pyramid, concurrency and regression tests |
+| Instrumentation, done | None; done when it runs | One log line or query per scope; done when merged and running | Events per core step, dashboard, guardrail metric; done in production with its signal visible |
 
 ## The skills and when each applies
 

@@ -65,7 +65,7 @@ Done when: the MVP fits the scope budget and removing any part would make the hy
 Title       the outcome, as a behavior sentence
 Why         the bet it belongs to (a link or one line)
 Done when   2 to 5 observable checks with concrete values
-Signal      the event, log or metric that shows it working in production
+Signal      per Stage (forjar-workflow): none in prototype; the event, log or metric that shows it working
 Blocked by  hard dependencies only
 Out         what this scope deliberately leaves for later
 ```
@@ -90,11 +90,11 @@ Done when: wave 0 is small, every scope in the current wave has an owner, and wo
 
 ### 6. Ship and instrument
 
-- Done is in production with its signal visible. Merged is not done (a plan's `status: done` means merged, not this).
-- Instrumentation is part of the scope: one event per core step plus success, errors of the new path, and one dashboard or query linked from the ticket. Name one guardrail metric that must not worsen.
+- Done follows `Stage` (`forjar-workflow`); in `live` it is production with its signal visible. Merged is not done (a plan's `status: done` means merged, not this).
+- In `live`: instrumentation is part of the scope: one event per core step plus success, errors of the new path, and one dashboard or query linked from the ticket. Name one guardrail metric that must not worsen.
 - `live`: release apart from deploy, with a rollback known before. `pre-users`: ship directly. `prototype`: just run it.
 
-Done when: anyone can answer "does it work?" and "is it used?" right after shipping.
+Done when: anyone can answer "does it work?" right after shipping, and in live "is it used?".
 
 ### 7. Measure and decide
 
