@@ -113,7 +113,7 @@ Step up one rung only when the previous one hurts:
 
 - Create `GLOSSARY.md` lazily: when a business term is ambiguous, has two names in the code or conversation, or a rename is debated. Not at project start.
 - One entry per term: the word the business uses, one sentence of meaning, the words it replaces (`ban`, not `block`). No classes, tables or folders: the glossary is language, not implementation.
-- Code names follow the glossary. Rename the code or fix the entry in the same change when they disagree. `forjar-discovery` writes an entry when it resolves a term.
+- Code names follow the glossary. Rename the code or fix the entry in the same change when they disagree. `forjar-discovery` writes an entry when it resolves a term. A decision that is hard to reverse, surprising and a real trade-off gets an ADR: `forjar-discovery/resources/adr-format.md`.
 
 ## Naming
 

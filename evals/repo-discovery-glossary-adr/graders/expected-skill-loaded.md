@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"(?:[\w-]+:)?forjar-discovery"'
+input_match: '"skill"\s*:\s*"(?:[\w-]+:)?forjar-(?:discovery|domain-modeling)"'
 min: 1
 arm: with-only
 ---
