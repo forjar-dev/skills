@@ -54,7 +54,7 @@ In the Claude app, go to Customize → Plugins → Add → Add marketplace, ente
 
 Every skill starts from the same rule: the project's existing convention wins. A skill only decides when the project has no precedent.
 
-The skills define engineering criteria. The project or harness decides how to delegate, review and deliver work. If publication permissions are unspecified, ask before publishing.
+The skills define engineering criteria. The project or harness decides how to delegate, review and deliver work. What an agent may publish follows `skills/forjar-workflow/resources/decisions.md` (Publishing).
 
 ## Also in this repo
 
