@@ -61,6 +61,7 @@ The skills define engineering criteria. The project or harness decides how to de
 - [PHILOSOPHY.md](PHILOSOPHY.md): the reasoning behind the skills, the default choices and what is deliberately avoided. Spanish version: [FILOSOFIA.md](FILOSOFIA.md).
 - [AGENTS-snippet.md](AGENTS-snippet.md): a short always-on version to paste into a global `AGENTS.md` or `CLAUDE.md`.
 - [evals/](evals/README.md): the cases I use to check that each skill fires when it should. No published numbers yet: this is my judgment, so argue with it. An open benchmark comes next.
+- [scripts/check-skills.sh](scripts/check-skills.sh): the repo's own guards (limits, references, counts, versions). `scripts/check-skills.sh` runs in CI; run it before a PR.
 
 ## License
 

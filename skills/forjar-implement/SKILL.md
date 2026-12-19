@@ -15,7 +15,7 @@ The plan, the ticket and the project's conventions win over this skill. When the
 
 ### 1. Find the scope
 
-- **With a plan:** ask for it if the user did not name it. Look in `.agents/plans/` or the tracker the plan uses. If more than one matches, pick none: list them with status and date, leave out `status: done`, and ask. The current scope is the first with an unchecked task; if Next step says otherwise, the checkboxes win: say so and correct Next step. When the plan has no checkboxes (an RFC, a design doc), check each "done when" against the code, report what you found and ask where to start. When the plan lives in issues, the rule is in `forjar-plan`, file `resources/plan-in-issues.md`.
+- **With a plan:** ask for it if the user did not name it. Look in `.agents/plans/` or the tracker the plan uses. If more than one matches, pick none: list them with status and date, leave out `status: done`, and ask. The current scope is the first with an unchecked task; if Next step says otherwise, the checkboxes win: say so and correct Next step. When the plan has no checkboxes (an RFC, a design doc), check each "done when" against the code, report what you found and ask where to start. When the plan lives in issues, the rule is in `forjar-plan/resources/plan-in-issues.md`.
 - **Without a plan:** a ticket or a request with its checks is enough. Take its contracts and "done when" as written. If they are missing or the change needs a decision nobody made, say so and use `forjar-plan` instead of inventing them.
 - If the scope is blocked by one that is not done, say which, and offer one that is not blocked, or stop. If everything is done, say so and stop.
 

@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Deterministic checks for the skills: limits, references, counts and versions.
+# No dependencies, no network. Run it before a PR: bash scripts/check-skills.sh
+# Each failure says what to do; the exit status is 1 if any check fails.
+set -uo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+fails=0
+fail() { echo "FAIL [$1] $2"; fails=$((fails + 1)); }
+
+skills=()
+for d in skills/*/; do skills+=("$(basename "$d")"); done
+n=${#skills[@]}
+
+# Names that start with `forjar-` but are not skills (the plugin and the organization).
+not_skills=" forjar-dev forjar-skills "
+
+# 1. SKILL.md has at most 140 lines.
+for s in "${skills[@]}"; do
+  lines=$(wc -l < "skills/$s/SKILL.md")
+  [ "$lines" -le 140 ] || fail 1 "skills/$s/SKILL.md has $lines lines (max 140): move detail to resources/ or cut prose."
+done
+
+# 2. The description has at most 45 words; 3. name equals the directory.
+for s in "${skills[@]}"; do
+  f="skills/$s/SKILL.md"
+  desc=$(sed -n '2,/^---$/{s/^description: //p}' "$f" | sed 's/^"//; s/"$//')
+  words=$(printf '%s' "$desc" | wc -w)
+  [ "$words" -le 45 ] || fail 2 "$f description has $words words (max 45): shorten it, keeping the trigger words."
+  name=$(sed -n '2,/^---$/{s/^name: //p}' "$f")
+  [ "$name" = "$s" ] || fail 3 "$f has name '$name' but its directory is '$s': make them equal."
+done
+
+# 4. Every resources/<file>.md cited in a skill exists, in its own skill or under its prefix.
+for f in skills/*/SKILL.md skills/*/resources/*.md; do
+  own=$(echo "$f" | cut -d/ -f2)
+  while IFS= read -r ref; do
+    if [[ "$ref" == forjar-*/resources/* ]]; then target="skills/$ref"; else target="skills/$own/$ref"; fi
+    [ -f "$target" ] || fail 4 "$f cites '$ref' but $target does not exist: fix the path or create the file."
+  done < <(grep -oE '(forjar-[a-z-]+/)?resources/[A-Za-z0-9_.-]+\.md' "$f" | sort -u)
+done
+for f in README.md AGENTS-snippet.md PHILOSOPHY.md FILOSOFIA.md; do
+  while IFS= read -r ref; do
+    [ -f "skills/$ref" ] || fail 4 "$f cites '$ref' but skills/$ref does not exist: fix the path or create the file."
+  done < <(grep -oE 'forjar-[a-z-]+/resources/[A-Za-z0-9_.-]+\.md' "$f" | sort -u)
+done
+
+# 5. Every forjar-<name> cited is a skill directory.
+while IFS= read -r hit; do
+  file=${hit%%:*}; name=${hit#*:}
+  name=${name%-}
+  [[ "$not_skills" == *" $name "* ]] && continue
+  [ -d "skills/$name" ] || fail 5 "$file names '$name' but skills/$name does not exist: fix the name or add it to not_skills in this script if it is not a skill."
+done < <(grep -roE 'forjar-[a-z]+(-[a-z]+)*' skills README.md AGENTS-snippet.md PHILOSOPHY.md FILOSOFIA.md | sort -u)
+
+# 6. The number of skills is the same everywhere it is written.
+en=(zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty)
+es=(cero una dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte)
+rows() { grep -c '^| `forjar-' "$1"; }
+for f in README.md PHILOSOPHY.md FILOSOFIA.md; do
+  r=$(rows "$f")
+  [ "$r" -eq "$n" ] || fail 6 "$f has $r skill rows but skills/ has $n: add or remove the row."
+done
+word_en=${en[$n]:-}; word_es=${es[$n]:-}
+[ -n "$word_en" ] || fail 6 "this script has no word for $n skills: extend the en and es lists."
+if [ -n "$word_en" ]; then
+  grep -qiw "$word_en" .claude-plugin/plugin.json || fail 6 ".claude-plugin/plugin.json does not say '$word_en' skills: update its description."
+  grep -qiw "$word_en" .claude-plugin/marketplace.json || fail 6 ".claude-plugin/marketplace.json does not say '$word_en' skills: update its description."
+  sed -n 5p PHILOSOPHY.md | grep -qiw "$word_en" || fail 6 "PHILOSOPHY.md:5 does not say '$word_en': update the count."
+  sed -n 5p FILOSOFIA.md | grep -qiw "$word_es" || fail 6 "FILOSOFIA.md:5 does not say '$word_es': update the count."
+fi
+
+# 7. The same version in both manifests.
+v_plugin=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' .claude-plugin/plugin.json)
+v_market=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' .claude-plugin/marketplace.json)
+[ -n "$v_plugin" ] && [ "$v_plugin" = "$v_market" ] || fail 7 "plugin.json says '$v_plugin' and marketplace.json says '$v_market': set the same version in both."
+
+# 8. PHILOSOPHY.md and FILOSOFIA.md keep the same shape.
+l_en=$(wc -l < PHILOSOPHY.md); l_es=$(wc -l < FILOSOFIA.md)
+[ "$l_en" -eq "$l_es" ] || fail 8 "PHILOSOPHY.md has $l_en lines and FILOSOFIA.md $l_es: make the same change in both."
+h_en=$(grep -oE '^#+ [0-9]+\.' PHILOSOPHY.md | tr '\n' ' '); h_es=$(grep -oE '^#+ [0-9]+\.' FILOSOFIA.md | tr '\n' ' ')
+[ "$h_en" = "$h_es" ] || fail 8 "PHILOSOPHY.md and FILOSOFIA.md have different numbered headings: align them."
+
+# 9. Every skill has a trigger case whose grader expects it to load.
+for s in "${skills[@]}"; do
+  found=0
+  for g in evals/trigger-*/graders/*.md; do
+    grep -q "$s\"" "$g" && ! grep -q '^max:' "$g" && { found=1; break; }
+  done
+  [ "$found" -eq 1 ] || fail 9 "no evals/trigger-* grader expects $s to load: add a case with a tool_used Skill grader for it."
+done
+
+if [ "$fails" -gt 0 ]; then echo "$fails check(s) failed."; exit 1; fi
+echo "ok: $n skills, all checks passed."
