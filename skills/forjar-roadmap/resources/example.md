@@ -24,4 +24,4 @@ Later   SMS · product variants · alert preferences
 
 B and C run in parallel: one lives in the product page, the other in notifications, and both build against the contract that A fixed. Request and email are one scope because they are one flow a shopper completes: splitting them would leave a request nobody can see working.
 
-In `pre-users` the flag disappears: A ships directly, and the fake door is the only gate.
+In `pre-users` the flag disappears: A ships directly, and the fake door is the only test of demand.

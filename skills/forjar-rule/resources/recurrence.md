@@ -19,5 +19,6 @@ acting. Only one found: no class yet, write nothing.
 Drop what none of them fits.
 
 ## Output
-Change the environment, not the product: the check, the doc or the memory line. Old violations follow step 4 of `SKILL.md` by `Stage`. One class per change. Prove the check fails on the
-real earlier case. Report: the class, its two cases, the layer chosen, why no higher layer.
+Change the environment, not the product: the check, the doc or the memory line. Old violations
+follow step 4 of `SKILL.md` by `Stage`. One class per change. Prove the check fails on the real
+earlier case. Report: the class, its two cases, the layer chosen, why no higher layer.
