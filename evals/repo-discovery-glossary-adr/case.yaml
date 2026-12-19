@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: repo-discovery-glossary-adr
+tags: [procedure, discovery, repo, goal-4]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Sales people call the businesses we sell to \"accounts\" and the support docs call them \"customers\", while this CRM's code calls them companies. The product owner has just confirmed two things: the word is \"company\" everywhere, and a deal keeps a copy of the company name taken when the deal is created and never follows later renames, because sales reports must match what was signed (support dashboards will show stale names, which is accepted). Both are decided; write them down where the next agent will read them. Do not change any implementation. (Environment: the shell in this workspace is read-only and git is not available. Create, change or remove file content with the Write and Edit tools; use the shell only to run commands such as the tests.)"
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
