@@ -2,7 +2,7 @@
 
 Cómo diseño, modelo, nombro, estructuro y pruebo el código, escrito para que valga en cualquier lenguaje y para dárselo a agentes de código.
 
-El detalle operativo vive en las trece skills de `skills/`. Este documento explica el porqué y el conjunto.
+El detalle operativo vive en las catorce skills de `skills/`. Este documento explica el porqué y el conjunto.
 
 ## 1. La idea central
 

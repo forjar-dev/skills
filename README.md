@@ -44,6 +44,7 @@ In the Claude app, go to Customize → Plugins → Add → Add marketplace, ente
 | `forjar-infrastructure` | Adapters, event bus, retries and dead letters, transactions, outbox and inbox, caching, projections, schema |
 | `forjar-frontend` | How much architecture a client needs, components, state, UI tests, CSS architecture, accessibility |
 | `forjar-workflow` | The decide, delegate, evaluate loop, the `# Project profile` in `AGENTS.md` (Stage, Architecture, Verify, PR Artifacts), memory layers, specs, commits and scaffolding |
+| `forjar-discovery` | Making a loose request or an unfamiliar area explicit before planning: facts found, one round of decisions with recommendations, terms in `GLOSSARY.md`, hard-to-reverse choices as ADRs, and a hand-off to plan or roadmap |
 | `forjar-plan` | A short Concept validated first, then approved plans with decisions, vertical phases, public contracts, migrations by `Stage` and resumable state |
 | `forjar-implement` | Implement an approved phase or a self-contained ticket, verify its contracts and record the outcome and next step |
 | `forjar-evaluate` | Review of completed changes on three separate axes (contracts, architecture and standards, adversarial proof), a short PR (Problem, Summary, Merge Danger) and evidence as PR Artifacts (`gh pr-artifact`, with an inline fallback) |
