@@ -5,7 +5,7 @@ description: "Load before splitting an epic or backlog into scopes and tickets, 
 
 # Roadmap
 
-YAGNI and KISS applied to the plan. This skill decides what to build, how much enters and in what order. How one scope is planned is `forjar-plan`; how it is implemented is `forjar-implement`.
+YAGNI and KISS applied to the plan. This skill decides what to build, how much enters and in what order. How one scope is planned is `forjar-plan`; how it is implemented is `forjar-implement`. Understanding a loose request or an unfamiliar area first is `forjar-discovery`; its 'do not build' lands here.
 
 ## Rule zero
 
