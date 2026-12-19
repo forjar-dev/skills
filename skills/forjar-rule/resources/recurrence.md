@@ -1,14 +1,14 @@
 # Recurrence mode
 
-Run when the same mistake happens a second time. Not on a schedule, not for a one-off.
+Run when the same class of mistake happens a second time, or an incident was diagnosed. Not
+on a schedule, not for a one-off. A single user correction is the default mode of `SKILL.md`.
 
 ## Triggers
 - The same class of confirmed finding in two evaluations or reviews.
-- The same gate failing twice for the same reason.
+- The same check failing twice for the same reason.
 - A diagnosed incident: one case is enough, it cost something. Take its first-look signal.
-- A user correction: one case is enough.
-Before acting, find the second case in past PRs, reviews, plans and the project's memory.
-No match, no class: write nothing.
+For the first two, find both cases in past PRs, reviews, plans and the project's memory before
+acting. Only one found: no class yet, write nothing.
 
 ## Route each class to the highest layer that works
 1. Remove the cause: one owner for the state; delete the old way an agent would copy.
@@ -19,5 +19,5 @@ No match, no class: write nothing.
 Drop what none of them fits.
 
 ## Output
-Change the environment, not the product. One class per change. Prove the check fails on the
+Change the environment, not the product: the check, the doc or the memory line. Old violations follow step 4 of `SKILL.md` by `Stage`. One class per change. Prove the check fails on the
 real earlier case. Report: the class, its two cases, the layer chosen, why no higher layer.

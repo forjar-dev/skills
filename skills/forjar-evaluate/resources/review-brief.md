@@ -14,7 +14,7 @@ Questions (answer each axis apart; never blend them in one verdict)
   A. Contracts/Spec: does the change do what the contracts promise? Anything missing, different or unlisted?
   B. Architecture/Standards: anything that breaks the docs above, with the line of the doc. Smells of Fowler's
      catalog (Shotgun Surgery, Feature Envy, Data Clumps, Primitive Obsession, Speculative Generality,
-     Middle Man, Divergent Change). Tests: a promised behavior without a test, a test that cannot fail,
+     Middle Man, Divergent Change, Long Parameter List). Tests: a promised behavior without a test, a test that cannot fail,
      a test that checks internals.
   C. Adversarial: inputs or states that produce a wrong result, a crash or lost data. For subscribers, webhooks
      and retries, what a redelivery does: an id derived from the event and an atomic check-and-insert before

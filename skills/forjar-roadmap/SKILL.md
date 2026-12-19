@@ -56,7 +56,7 @@ Done when: the MVP fits the scope budget and removing any part would make the hy
 ### 3. Scope
 
 - **Cohesive vertical scopes.** A scope delivers behavior someone can observe through every layer it needs and lands as **one solid PR**. Bad: "Alerts API", "Alerts UI", "Alerts tests". Good: "A shopper asks for an alert and gets the email when the product is back".
-- **Never split sibling operations of one flow** (create/read from update/delete): split by step, rule or interface only when each part is observable alone. Split a scope only for risk, a hard dependency or a validation gate, never to hit a size.
+- **Never split sibling operations of one flow** (create/read from update/delete): split by step, rule or interface only when each part is observable alone. Split a scope only for risk, a hard dependency or a point where the user must validate before the rest, never to hit a size.
 - **Right-size, not estimate.** A scope fits when one agent session or person can finish it and a human can read its diff in one sitting. That is a filter, never a number on the scope. If the only split is horizontal, keep it whole and say so.
 - One scope, one owner, even across backend, frontend and QA: never a ticket per role. Other ways to cut: `resources/techniques.md`.
 - A technical ticket is allowed only when it unblocks two or more scopes or removes a named risk, and it says which. Otherwise the enabling work travels in the first scope that needs it.

@@ -61,7 +61,7 @@ Do not add a broker before you need it.
 - The domain knows nothing about transactions.
 - A repository-level transaction is not enough when a use case touches several aggregates.
 - Put the transactional boundary outside: a `UnitOfWork` port that the use case invokes (`unitOfWork.run(...)`), a transactional decorator over the use case, or the entry point. Repositories join the current transaction transparently.
-- If there are synchronous in-process subscribers, their effects join the same transaction: events are deferred and published right before commit.
+- If there are synchronous in-process subscribers, their effects join the same transaction: events are deferred and published right before commit. This is the one case where a subscriber's failure aborts the caller: use it only for an effect that must roll back with the aggregate; anything else runs after commit (rung 1) or through rung 2.
 - No distributed transactions or two-phase commit. Between systems: outbox plus idempotent consumers.
 
 ### Outbox

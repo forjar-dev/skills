@@ -21,7 +21,7 @@ A change with no behavior (docs, configuration, a rename) takes a short path: ru
 
 - The scope's contracts and "done when" (a plan phase or a ticket). Without either, the task as the user stated it.
 - The diff of this change only: the working tree against `HEAD` while uncommitted (new files included), or against the commit where it started once committed on its own branch. Never against an older base that mixes in earlier work. If a comparison is unavailable, review the supplied diff and leave Git metadata alone.
-- The verification command, from `AGENTS.md` or the project configuration.
+- The verification command: `CI` in the `# Project profile`, else the project configuration. `Verify` alone does not verify a finished change.
 
 Done when you can state what the change was supposed to do, in one sentence, and against which base.
 
@@ -76,7 +76,7 @@ Done when someone who did not run the code can see the change, or you said why t
 
 ### 7. Report the result
 
-Present the checks, the three axes, confirmed findings, evidence and requested text; omit empty sections. The project or harness decides delivery; if publication permissions are unspecified, ask before publishing (a PR and its artifacts are public). With a plan, its status and next step reflect the verdict; offer to check unchecked tasks. If the user corrected you, or the same class of finding has now appeared twice, list it as a candidate for `forjar-rule` (Recurrence). Otherwise say nothing about rules.
+Present the checks, the three axes, confirmed findings, evidence and requested text; omit empty sections. The project or harness decides delivery; if publication permissions are unspecified, ask before publishing (a PR and its artifacts are public). With a plan, its status and next step reflect the verdict; offer to check unchecked tasks. If the user corrected a convention, list it for `forjar-rule`. If the same class of finding has now appeared twice, or an incident was diagnosed, list it for `forjar-rule` (Recurrence). Otherwise say nothing about rules.
 
 ## What is not done
 

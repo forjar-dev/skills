@@ -1,6 +1,6 @@
 ---
 name: forjar-diagnose
-description: "Load when behavior is wrong and its cause is unknown: an irreproducible bug, a production incident, slowness, a flaky test, a gate that fails again, or a result too good to trust. Finds the cause with evidence before any fix. An obvious bug is forjar-testing."
+description: "Load when behavior is wrong and its cause is unknown: an irreproducible bug, a production incident, slowness, a flaky test, a check that fails again, or a result too good to trust. Finds the cause with evidence before any fix. An obvious bug is forjar-testing."
 ---
 
 # Diagnose

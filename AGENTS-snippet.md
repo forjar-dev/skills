@@ -5,12 +5,13 @@ Apply these rules in any language. An intentional convention of the project alwa
 ## Core
 
 - **Pattern by `Stage` and complexity** (`# Project profile` in `AGENTS.md`): the lightest of plain, feature-crud, modular or hexagonal that holds today's complexity. The rest of this section applies to hexagonal.
+- **No compatibility before users**: in `prototype` and `pre-users`, no shims, flags or expand-migrate-contract; move every caller and delete the old shape in the same PR.
 - **Structure by business**: `context/module/{domain,application,infrastructure}`. The module is named after the aggregate, in plural. One folder per use case.
 - **Dependencies point inward**: `infrastructure → application → domain`. The domain imports no framework, ORM, HTTP or driver. Never import the `domain` or the `infrastructure` of another context: collaborate through events or through your own narrow port in `domain/`, wired 1:1 in the composition root to a public use case of the other that returns plain data. No bridge class per provider. Use cases never call other use cases.
-- **Use case**: a class with a single public method named after the action (`find`, `register`; never `run` or `execute`), agent name (`UserRegistrar`, `ProductFinder`, `ProductsSearcher`). Ports live in `domain/` and arrive via constructor. Primitives in, primitives or a pure data DTO out. Never `Manager`, `Helper`, `Util`, `Impl` or an `I` prefix.
+- **Use case**: a class with a single public method named after the action (`find`, `register`; never `run`, `execute` or `handle`), agent name (`UserRegistrar`, `ProductFinder`, `ProductsSearcher`). Ports live in `domain/` and arrive via constructor. Primitives in, primitives or a pure data DTO out. Never `Manager`, `Helper`, `Util`, `Impl` or an `I` prefix.
 - **Thin entry points**: parse, call a use case, serialize, translate errors. No business logic.
 - **Behavior first**: every business rule in the request becomes a test sentence, implemented in this change or asked about before coding.
-- **Ids**: the client generates them. Creating with an id that already exists never overwrites.
+- **Ids**: the client generates them; a subscriber or job takes them from an id generator, or derives them from the event to avoid duplicates. Creating with an id that already exists never overwrites.
 - **Protected domain**: value objects that validate on construction. Aggregates with a private constructor, `create()` that records the event, `fromPrimitives()` and `toPrimitives()`. No setters: business verbs. Each rule in a single place, as deep inside as possible.
 - **Events**: fact in past tense (`UserRegisteredDomainEvent`, `acme.<context>.<aggregate>.<fact>`), primitives only, recorded in the aggregate and published by the use case after saving. Subscribers `<Action>On<Event>`, idempotent.
 - **Errors**: one named class per business condition. No generic errors, codes or `null` as failure. Translated to protocol only at the edge.
@@ -24,9 +25,10 @@ Apply these rules in any language. An intentional convention of the project alwa
 
 - Read only the documentation relevant to the task.
 - Loose request or unfamiliar area: find facts yourself, ask only decisions, in one batch with a recommendation, and write settled terms and decisions where the next agent reads them. Silence is not approval.
+- Never decide alone what an owner holds: product intent, money, security and permissions, personal data, anything public, deleting data. Ask once, with a recommendation. A reversible choice outside them is a Ruling: record what, why, cost if wrong and how to undo.
 - Unknown cause: count the symptom, get a signal that can go red, keep three to five falsifiable hypotheses and confirm the cause before fixing.
 - Non-trivial tasks: delegate the exploration to cheaper subagents, then propose a plan in vertical slices with their public contracts (use case signatures, events, test cases, schema, interface texts) and wait for approval. Save it with its state (checkboxes) so any session can resume it.
-- Implement one phase at a time, yourself or through a subagent with a brief that carries the contracts verbatim and the files it owns. End each phase by running the project's verification command (types, lint, tests) and stop for review.
+- Implement one phase at a time, yourself or through a subagent with a brief that carries the contracts verbatim and the files it owns. End each phase by running the project's full verification command (`CI` in the profile: types, lint, tests) and stop for review.
 - Before presenting a change: compare it with the approved contracts, get an independent review (diff and contracts, not your conclusion), show before/after evidence and list what was not checked.
 - Do not commit or push unless asked: propose messages in Conventional Commits format. A PR is short: Problem, Summary, Merge Danger; evidence goes in PR Artifacts (`gh pr-artifact`, or inline).
 - Refactor and behavior change go separately. Tests are not changed to make a refactor pass.

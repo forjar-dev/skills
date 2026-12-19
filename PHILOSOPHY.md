@@ -180,14 +180,18 @@ Points where several reasonable options exist and this is the chosen one. They a
 | `forjar-clean-code` | Name things, write functions and classes, refactor, decide whether a pattern is justified |
 | `forjar-infrastructure` | Repositories, event bus, transactions, cache, projections, schema |
 | `forjar-frontend` | Components, state, styles, how much architecture to put in the client |
-| `forjar-workflow` | Organize how an agent works on a project: the loop, the `# Project profile` (Stage, Architecture, PR Artifacts), memory layers, `AGENTS.md`, specs, commits, scaffolding |
+| `forjar-workflow` | Organize how an agent works on a project: the loop, the `# Project profile` (Stage, Architecture, Verify, Run, Observe, Decisions, PR Artifacts, Domain docs), memory layers, `AGENTS.md`, specs, commits, scaffolding |
+| `forjar-discovery` | A loose request, an unfamiliar area or conflicting terms: find the facts, ask only decisions, write down what is settled (glossary, ADRs, product page) |
+| `forjar-diagnose` | Behavior is wrong and the cause is unknown: count the symptom, get a signal, falsify hypotheses, confirm the cause before any fix |
 | `forjar-plan` | Plan a non-trivial task: a short Concept first, then decisions, phases with contracts, migrations by `Stage` |
 | `forjar-implement` | Implement, continue or resume one phase of a plan or a self-contained ticket |
 | `forjar-evaluate` | A phase or change is done: three separate axes, independent review, evidence as PR Artifacts, a short PR with Merge Danger |
-| `forjar-rule` | After a correction, or to enforce a convention: turn it into a check with a shrinking exemption list |
+| `forjar-rule` | After a correction, to enforce a convention, or when the same mistake repeats (Recurrence): turn it into a check with a shrinking exemption list |
 | `forjar-roadmap` | Build or review a roadmap, split an epic into cohesive vertical scopes, order and parallelize work, scope an MVP, decide after a release |
 
 All of them start with the same rule: the project's intentional convention wins (accidental drift does not), and the skill decides only when there is no precedent.
+
+Facts are found by the agent; decisions have owners. `forjar-workflow/resources/decisions.md` says which choices an agent takes alone (a Ruling, recorded with its cost and how to undo it), which it asks once, and what it may publish, in any kind of run.
 
 `AGENTS-snippet.md` contains the core in short format, to paste into an agent's global instructions file.
 

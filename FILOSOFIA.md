@@ -180,14 +180,18 @@ Puntos donde hay varias opciones razonables y esta es la elegida. Son lo primero
 | `forjar-clean-code` | Nombrar, escribir funciones y clases, refactorizar, decidir si un patrón está justificado |
 | `forjar-infrastructure` | Repositorios, bus de eventos, transacciones, caché, proyecciones, esquema |
 | `forjar-frontend` | Componentes, estado, estilos, cuánta arquitectura poner en cliente |
-| `forjar-workflow` | Organizar cómo trabaja un agente en un proyecto: el ciclo, el `# Project profile` (Stage, Architecture, PR Artifacts), capas de memoria, `AGENTS.md`, specs, commits, andamiaje |
+| `forjar-workflow` | Organizar cómo trabaja un agente en un proyecto: el ciclo, el `# Project profile` (Stage, Architecture, Verify, Run, Observe, Decisions, PR Artifacts, Domain docs), capas de memoria, `AGENTS.md`, specs, commits, andamiaje |
+| `forjar-discovery` | Una petición suelta, un área desconocida o términos en conflicto: buscar los hechos, preguntar solo decisiones y dejar escrito lo acordado (glosario, ADR, página de producto) |
+| `forjar-diagnose` | Algo falla y no se sabe por qué: contar el síntoma, conseguir una señal, descartar hipótesis y confirmar la causa antes de arreglar |
 | `forjar-plan` | Planificar una tarea no trivial: primero un Concepto corto, luego decisiones, fases con contratos y migraciones según `Stage` |
 | `forjar-implement` | Implementar, continuar o retomar una fase de un plan o un ticket autocontenido |
 | `forjar-evaluate` | Una fase o un cambio está terminado: tres ejes separados, revisión independiente, evidencia como PR Artifacts, PR corta con Merge Danger |
-| `forjar-rule` | Tras una corrección, o para hacer cumplir una convención: convertirla en check con una lista de exenciones que encoge |
+| `forjar-rule` | Tras una corrección, para hacer cumplir una convención, o cuando el mismo error se repite (Recurrence): convertirla en check con una lista de exenciones que encoge |
 | `forjar-roadmap` | Montar o revisar un roadmap, partir una épica en alcances verticales cohesivos, ordenar y paralelizar trabajo, acotar un MVP, decidir tras una entrega |
 
 Todas empiezan por la misma regla: la convención intencionada del proyecto gana (la deriva accidental no), y la skill decide solo cuando no hay precedente.
+
+El agente busca los hechos; las decisiones tienen dueño. `forjar-workflow/resources/decisions.md` dice qué elige el agente solo (un Ruling, anotado con su coste y cómo deshacerlo), qué pregunta una vez y qué puede publicar, en cualquier tipo de ejecución.
 
 `AGENTS-snippet.md` contiene el núcleo en formato corto, para pegarlo en el fichero de instrucciones global de un agente.
 

@@ -33,7 +33,7 @@ Without the block, deduce `Stage` and `Architecture` from the code and context, 
 | Compatibility, shims | Forbidden | Forbidden: migrate callers and delete the legacy in the same PR | Required where external consumers exist |
 | Schema and event migrations | Reset or direct | Direct, with accepted downtime, no expand-migrate-contract | Expand → migrate → contract, with rollback |
 | Refactors and checks | Only if they block the experiment | High priority: fix bounded violations at once, avoid exemption lists | Incremental; exemption list that only shrinks |
-| Flags, rollout | No | Only to unblock parallel work | Yes, for high-impact changes |
+| Flags, rollout | No | No: reorder, or agree the contract first | Yes, for high-impact changes |
 | Tests and architecture | Minimal | Proportional architecture, tests on key contracts, checks from day one | Full pyramid, concurrency and regression tests |
 
 ## The skills and when each applies
@@ -76,7 +76,7 @@ Each piece of knowledge goes in the cheapest layer that enforces it:
 | Checks: types, lint, architecture tests, hooks | Every rule a machine can verify | The error says what to do instead. Added with `forjar-rule`. |
 | Tests | The behavior | If code and test disagree, the test expresses the intent. |
 | Specs | The promised behavior | Changes are proposed as a delta against the spec. |
-| Decisions | Hard-to-reverse choices and why | `docs/adr/`, only past the three gates of `forjar-discovery`. |
+| Decisions | Hard-to-reverse choices and why | `docs/adr/`, only past the three tests of `forjar-discovery/resources/adr-format.md`. |
 | Product | Users, journeys, decided rules | `docs/product.md`, created lazily. |
 | Plans | The work of one task, with its state | `.agents/plans/` or issues, created with `forjar-plan`. |
 
@@ -93,7 +93,7 @@ Each piece of knowledge goes in the cheapest layer that enforces it:
 ## Commits and PRs
 
 - Conventional Commits, the most specific type (`perf` over `refactor`, `ci` over `build`). Subject in present imperative, lowercase, no period; the body explains the why.
-- A change is reviewable in one sitting. Split by risk, a hard dependency or a validation gate, never by line count or by cutting sibling operations of one flow apart. Refactor and behavior change go separately.
+- A change is reviewable in one sitting. Split by risk, a hard dependency or a point where the user must validate before the rest, never by line count or by cutting sibling operations of one flow apart. Refactor and behavior change go separately.
 - Record provenance (tool, model) where the project requires it. The PR carries evidence and what was not checked, written with `forjar-evaluate`.
 
 ## Security and style

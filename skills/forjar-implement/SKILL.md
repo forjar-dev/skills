@@ -36,7 +36,7 @@ Run the verification command before changing anything. Record any pre-existing f
 
 **Raise a decision** when a task is unclear, a contract cannot hold as written, the work needs something beyond the plan or ticket, a check fails and the only way to pass it is editing the check or its exemption list, or the scope turns out larger than one review: stop at the first green point that stands alone and propose the split. Decide alone only what is reversible, in scope and outside every owner: product intent, money, security and permissions, personal data, anything public or sent to a third party, deleting data. Easy to change is not the test. Anything else is a gate: `forjar-workflow/resources/decisions.md`; a reversible choice outside every owner's area is a Ruling, recorded. Ask each gate once with one recommendation worded so "yes" accepts it, and the safe default that applies until someone answers.
 
-If an approved contract cannot hold with the interfaces that exist, leave the contract and its producer unchanged. Describe the incompatibility, the alternatives and your recommendation, and record the approved decision in the plan's Decisions, or as an ADR when it passes the three gates of `forjar-discovery` before implementing it.
+If an approved contract cannot hold with the interfaces that exist, leave the contract and its producer unchanged. Describe the incompatibility, the alternatives and your recommendation, and record the approved decision in the plan's Decisions, or as an ADR when it passes the three tests of `forjar-discovery/resources/adr-format.md` before implementing it.
 
 ### 4. Local loop in three levels
 
@@ -44,7 +44,7 @@ Iterate cheap to expensive, never skipping to the last:
 
 1. **File:** the test or check of the file just touched, after each edit.
 2. **Affected:** the tests and checks of everything that depends on what changed (the module, its callers).
-3. **Final suite:** the project's full verification command (types, lint, tests), once the scope is complete.
+3. **Final suite:** the `CI` command of the profile (types, lint, tests), once the scope is complete.
 
 Fix what fails at the level where it appears. "Done" requires level 3 green, the scope's "done when" checks and, when behavior changed and there is an entry point, a check in the running application, started with `Run` when the profile has it, with the seed data. Without an entry point, say that nothing can be run yet.
 
@@ -62,7 +62,7 @@ This step is not optional because the scope was small, tests passed or you alrea
 
 - Report what changed, the verification command and its real result, each contract checked against the code, the evaluation, and what you could not check.
 - With a plan, update checked tasks, `updated`, `implemented_by` if the project records provenance, **Next step**, and `status: done` after the last scope. It ends in one of two states, never in between: **evaluated** (every task checked, Next step names the following scope with non-blocking open points) or **not evaluated** (evaluate, and verify if not green, left unchecked; Next step says "finish verification/evaluation" so the next run resumes this scope). Without a plan, the report is the record.
-- If the user corrected you, or the same class of finding has now appeared twice, list it as a candidate for `forjar-rule` (Recurrence). Otherwise say nothing about rules.
+- If the user corrected a convention, list it for `forjar-rule`. If the same class of finding has now appeared twice, or an incident was diagnosed, list it for `forjar-rule` (Recurrence). Otherwise say nothing about rules.
 
 ## What is not done
 

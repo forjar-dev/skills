@@ -54,7 +54,7 @@ class User extends AggregateRoot {
 - Wrap every primitive that has identity, a rule or a unit: ids, email, name, amount, date range, score.
 - Validate in the constructor and throw a named domain error. An invalid value cannot be constructed.
 - Immutable. Equality by value (class and value), never by reference.
-- **`Money`**: an integer in the currency's minor unit (cents) plus a currency, never a float. Rounding and splitting live in one place (`Money` or a single allocator): when splitting or pro-rating, it hands out the leftover units deterministically so the parts add up exactly to the total. Format decimals only at the edge.
+- **`Money`**: an integer in the currency's minor unit (cents) plus a currency, never a float. Rounding and splitting live in one place (`Money` or a single allocator): when splitting or pro-rating, it hands out the leftover units deterministically so the parts add up exactly to the total; which part gets the leftover unit is a money rule its owner decides (`forjar-workflow/resources/decisions.md`). Format decimals only at the edge.
 - Generic bases in the shared kernel (`ValueObject<T>`, `StringValueObject`, `Uuid`/`Identifier`, `Enum`). Concrete subclasses are empty when they only add type and name (`UserId extends Uuid`).
 - Composite value objects validate across fields (`DateRange` requires start before end). Collections with their own rule are their own type, in plural (`Reservations` prevents overlapping dates).
 - Do not wrap by reflex: if the value has no rule, identity or unit and only lives in a read model, a primitive is enough.
