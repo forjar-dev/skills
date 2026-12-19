@@ -14,7 +14,7 @@ Adding instrumentation in production is a gate (`forjar-workflow/resources/decis
 ## Steps
 1. **Count the symptom.** What, where, how often, who is hit, since which change. If people
    are still hurt and a reversible mitigation exists (rollback, flag), it goes first: apply it
-   if `Decisions` in the profile allows it, otherwise ask for it now as a gate and keep
+   if an owner in `Decisions` or the harness already authorizes it, otherwise raise it now as a gate (`forjar-workflow/resources/decisions.md`) and keep
    diagnosing read-only.
 2. **Get a signal**, the cheapest real one: recorded logs, metrics, traces; a failing test or
    script; a replay of captured input; the same input on two versions; a bisect. Split before

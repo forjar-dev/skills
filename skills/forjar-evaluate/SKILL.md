@@ -17,7 +17,7 @@ A change with no behavior (docs, configuration, a rename) takes a short path: ru
 
 ## Review only
 
-When you were asked to review a change you did not write (a PR, a branch, a diff), you are the independent review. Do step 1, then step 3 with the questions and report format of `resources/review-brief.md`, and stop: do not delegate it, fix it, write its PR or publish. Without a plan, rebuild the contracts from the PR and its ticket and mark them `unapproved`. A finding in an owner's area (money, security, personal data, a public contract) leaves the verdict at "Ready, with open points" until that owner confirms.
+When you were asked to review a change you did not write (a PR, a branch, a diff), you are the independent review. Do steps 1 to 3 with the questions of `resources/review-brief.md`, then report with the verdict of step 6 on the first line, and stop: do not delegate it, fix it, write its PR or publish. Without a plan, rebuild the contracts from the PR and its ticket and mark them `unapproved`. A finding in an owner's area (money, security, personal data, a public contract) is never "Ready."; a confirmed defect is "Not ready" whoever owns the fix.
 
 ## Steps
 

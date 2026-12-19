@@ -20,7 +20,7 @@ One block in the root `AGENTS.md` that every skill reads. This is the only templ
 - Verify: <fast local command> · CI: <full verification command>
 - Run: <command that starts the app from an empty state> · ready when <signal> (details: <doc>)
 - Observe: <where logs, metrics and errors live, and the read-only query for one request or error class>
-- Decisions: owners <area → who: product, money, security, data> · ask in <where gates are posted> · may publish <nothing | branch | PR | issues>
+- Decisions: owners <area → who: product, money, security, data, anything public, deleting data> · ask in <where gates are posted> · may publish <nothing | branch | PR | issues>
 - PR Artifacts: github (gh pr-artifact) | inline
 - Domain docs: <optional: GLOSSARY.md, docs/adr/, docs/product.md, docs/architecture.md>
 ```

@@ -9,7 +9,7 @@ A scope is the unit of work: a phase of an approved plan or a self-contained tic
 
 ## Rule zero
 
-The plan, the ticket and the project's conventions win over this skill. When they say to copy a file, its shape wins over any default from the other skills. The project or harness decides how work is delegated; publishing follows `forjar-workflow/resources/decisions.md`.
+The plan, the ticket and the project's conventions win over this skill. When they say to copy a file, its shape wins over any default from the other skills. The project or harness decides how work is delegated; publishing follows `forjar-workflow/resources/decisions.md`. Without `may publish` in `Decisions` or a grant from the harness, an asynchronous or no-channel run publishes nothing and reports what is ready to publish.
 
 ## Steps
 
@@ -23,7 +23,7 @@ Done when you can name the scope, its contracts, its tasks and its "done when".
 
 ### 2. Load only what it needs
 
-Read the scope, the files it says to copy and the convention docs listed in its context. Read `Stage`, `Verify` and `Run` in the `# Project profile` of `AGENTS.md`. Check the working tree: if it holds unrelated changes, say so before touching anything.
+Read the scope, the files it says to copy and the convention docs listed in its context. Read `Stage`, `Verify`, `Run` and `CI` in the `# Project profile` of `AGENTS.md`. Check the working tree: if it holds unrelated changes, say so before touching anything.
 
 Run the verification command before changing anything. Record any pre-existing failure. Resolve the baseline separately or get a decision to proceed with it recorded. Never fix, skip or silence it inside the scope.
 
@@ -34,7 +34,7 @@ Run the verification command before changing anything. Record any pre-existing f
 - Keep refactors and behavior changes separately reviewable. Update the docs the scope affects in the same change.
 - Delegate only independent work on disjoint files, with a subagent that starts with a **fresh window**: it gets the brief of `resources/worker-brief.md` and nothing of this conversation. Its internal tasks converge on the same branch and the same PR. Its report is a claim to verify.
 
-**Raise a decision** when a task is unclear, a contract cannot hold as written, the work needs something beyond the plan or ticket, a check fails and the only way to pass it is editing the check or its exemption list, or the scope turns out larger than one review: stop at the first green point that stands alone and propose the split. Decide alone only what is reversible, in scope and outside every owner: product intent, money, security and permissions, personal data, anything public or sent to a third party, deleting data. Easy to change is not the test. Anything else is a gate: `forjar-workflow/resources/decisions.md`; a reversible choice outside every owner's area is a Ruling, recorded. Ask each gate once with one recommendation worded so "yes" accepts it, and the safe default that applies until someone answers.
+**Raise a decision** when a task is unclear, a contract cannot hold as written, the work needs something beyond the plan or ticket, a check fails and the only way to pass it is editing the check or its exemption list, or the scope turns out larger than one review: stop at the first green point that stands alone and propose the split. Decide alone only what is reversible, in scope and outside every owner: product intent, money, security and permissions, personal data, anything public or sent to a third party, deleting data. Easy to change is not the test. Anything else is a gate: `forjar-workflow/resources/decisions.md`; a reversible choice outside every owner's area is a Ruling, recorded. Ask each gate once with one recommendation worded so "yes" accepts it, and the safe default that applies until someone answers. With no channel, do not ask: put it in the report under `Blocked: decision needed`; a price or a name no fact supports gets no recommendation, only the safe default.
 
 If an approved contract cannot hold with the interfaces that exist, leave the contract and its producer unchanged. Describe the incompatibility, the alternatives and your recommendation, and record the approved decision in the plan's Decisions, or as an ADR when it passes the three tests of `forjar-discovery/resources/adr-format.md` before implementing it.
 

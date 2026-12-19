@@ -27,7 +27,7 @@ Use when a repo has no `# Project profile`, or when starting a project. The goal
 - Verify: npm run check:fast · CI: npm run check
 - Run: docker compose up -d && npm run dev · ready when GET /health returns 200 with seed data loaded (details: README)
 - Observe: docker compose logs api; one request by its id with `docker compose logs api | grep <request-id>`
-- Decisions: product, money, security → maintainers (CODEOWNERS) · ask in the issue · may publish branch, draft PR
+- Decisions: owners product, money, security → maintainers (CODEOWNERS) · ask in the issue · may publish branch, draft PR
 - PR Artifacts: github (gh pr-artifact)
 - Domain docs: GLOSSARY.md, docs/conventions/
 ```

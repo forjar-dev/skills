@@ -28,6 +28,7 @@ The harness says which. If it does not, assume you cannot wait.
 A push, a PR, an issue or a comment is public. Publish only what `Decisions` allows
 (`may publish`), or what the harness grants. If neither says: interactive, ask once;
 asynchronous or no channel, publish nothing and report what is ready to publish.
+Posting a gate's batch where `How to ask` says is asking, not publishing.
 
 ## No answer
 Silence is not approval. Do not take the recommendation and do not start the blocked work.

@@ -30,4 +30,4 @@ Report
 
 - Do not include the author's summary, reasoning, plan discussion or "I think it is fine".
 - For a sensitive change, name the specific risk the review must cover.
-- The findings are claims. Reproduce or read each one against the code before reporting it, fix or list the confirmed ones and report "confirmed N, dropped M".
+- The findings are claims. Reproduce or read each one against the code before reporting it, fix or list the confirmed ones (in review only, list them; never fix) and report "confirmed N, dropped M".
