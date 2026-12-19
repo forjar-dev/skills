@@ -6,7 +6,6 @@ Evidence answers one question for someone who will not run the code: what does t
 
 - **Pick the claim.** Write the single sentence the evidence must support, taken from the problem the change solves. Capture that, not the most photogenic thing the change touched.
 - **Fix the comparison.** Both sides use the same input, data and setup. The only difference is the code: the base commit on one side, the change on the other. Write that down in one line at the top, naming the commit, the environment and the data.
-- **For a fix, the failure first.** The "before" that shows the bug (an error, a wrong response, a broken screen) is the strongest piece. Capture it even when the screen looks the same: show the failure in whatever form it takes.
 
 ## By kind of change
 

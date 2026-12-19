@@ -9,7 +9,7 @@ React/TypeScript notation is only an illustration. If the project already has sc
 
 ## First decision: how much architecture
 
-"You may not need hexagonal architecture." The degrees use the pattern names of `forjar-architecture`; the profile's `Architecture:` is the backend, the client picks its own degree:
+The degrees use the pattern names of `forjar-architecture`; the profile's `Architecture:` is the backend, the client picks its own degree:
 
 | Degree | Situation | Structure |
 |---|---|---|
@@ -68,7 +68,6 @@ src/
 
 - Test like a user: query by role, label or visible text, and interact with user events. No test ids except as a last resort. No snapshots. Do not test internal state.
 - Degrees 1 and 2: render the component with the network replaced at the boundary and inline data. Degree 3: the real provider, a repository replaced through a prop, and data with Object Mothers built from the domain constants (`ProductMother.createWithTooLongTitle()`).
-- The network is replaced at the boundary, not inside the components.
 - Accessibility is checked automatically in component tests.
 - End-to-end browser tests only for the critical happy path, if at all.
 - A visible change carries before/after evidence of the same screen and state (screenshot or recording), prepared with `forjar-evaluate`.
@@ -89,24 +88,8 @@ src/
 ## Accessibility and performance
 
 - Semantic HTML first: the right element before a `div` with a role. Every interactive control is keyboard-operable and has an accessible name.
-- Measure before optimizing. Then one habit at a time: images with explicit dimensions and lazy loading, adapted formats and sizes, fonts with `font-display`, `preconnect` to critical origins, code splitting and loading on user intent.
+- Measure before optimizing.
 
 ## What to avoid
 
-- Building layers and ports for a screen without rules.
-- Business logic inside components or pages.
-- Network or storage access from components.
-- A global store by default.
-- Several booleans to represent a UI state.
-- Third-party dependencies for something small that can be built in-house.
-- Styles coupled to the HTML structure.
-
-## Checklist
-
-- [ ] Is the chosen structure the simplest one that works for this feature?
-- [ ] Does the component receive its dependencies and can it be replaced in tests?
-- [ ] Is the UI state a single status rendered with an exhaustive `switch`, with no derived booleans?
-- [ ] Is the validation rule in a single place?
-- [ ] Do the tests query by role or label?
-- [ ] Do the styles use tokens and flat selectors?
-- [ ] Can it be used with a keyboard and does it have accessible names?
+- No third-party dependency for something small that can be built in-house.

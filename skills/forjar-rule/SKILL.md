@@ -5,7 +5,7 @@ description: "Load when the user points out a broken convention or asks to enfor
 
 # Rule
 
-Every correction a human has to repeat is a check nobody wrote. Documents get skipped, misread or never loaded. A red build does not. This skill writes the check, and keeps prose for the reason behind it and for what no machine can decide.
+Turn a convention into a check; keep prose only for the reason and for what no machine can decide.
 
 ## Rule zero
 
@@ -121,19 +121,3 @@ Keep each convention's check, tests, exemption list and documentation together. 
 
 - Your change failing a check is a reason to change your code, never the check, its configuration or its exemption list. If you believe the check is wrong, stop and say why.
 - If the agent supports hooks or permissions, propose denying it writes to check and exemption files; a prompt sentence is not a guardrail.
-
-## What is not done
-
-- A check that needs judgment, or one that silently covers half the convention.
-- Warnings, rules disabled "for now", or (under `live`) migrating every old violation in the change that adds the check.
-- A doc that repeats the check's message, or prose left beside the check that replaces it.
-- A whole new linter for one rule a test in the existing runner could express.
-
-## Checklist
-
-- [ ] Is the convention card complete, with a real snippet on each side?
-- [ ] Is the chosen rung the lowest one that is complete and precise?
-- [ ] Does the message say what to do instead and where to read more?
-- [ ] Did I fix or exempt by `Stage`, with a list that fails when an entry should leave?
-- [ ] Did I see the check fail, then the project pass, and do the verification command, CI and the pre-commit hook run it?
-- [ ] Is there one short doc, listed in `AGENTS.md`, and was the duplicated prose pruned?

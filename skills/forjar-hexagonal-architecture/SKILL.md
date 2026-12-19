@@ -5,7 +5,7 @@ description: "Load when the project uses domain/application/infrastructure layer
 
 # Hexagonal architecture
 
-TypeScript-like notation is illustration only: apply the shape, not the syntax. Copy the project's existing modules first; an intentional convention of the project wins. Load `forjar-domain-modeling` before modeling the aggregate and its errors, and `forjar-testing` before the first test.
+Copy the project's existing modules first; an intentional convention of the project wins. Load `forjar-domain-modeling` before modeling the aggregate and its errors, and `forjar-testing` before the first test.
 
 ## The map
 
@@ -63,7 +63,7 @@ Controllers, routes, CLI, consumers and subscribers are thin: parse, call a use 
 - One controller per action when the framework allows: `ProductsPutController`.
 - They never hold business logic nor build repositories or use cases: they resolve them from the composition root.
 - Domain error → status lives here only (see `forjar-domain-modeling`).
-- Ids come from the client (`PUT /products/{id}`) and the write returns nothing. Creating with an existing id never overwrites: same content is a success, different content is a named "already exists" error mapped to `409`. On a public anonymous endpoint a duplicate answers like a success.
+- Ids come from the client (`PUT /products/{id}`) and the write returns nothing. An existing id follows `forjar-domain-modeling`. On a public anonymous endpoint a duplicate answers like a success.
 - A subscriber lives in `infrastructure/`, receives the event and delegates to a use case. A periodic sweep asks a `*Searcher` for the items and calls the use case once per item, so each has its own transaction and failure.
 
 ## Composition root
@@ -104,21 +104,3 @@ Also:
 ## Shared kernel
 
 Only generic pieces: `AggregateRoot`, `ValueObject`, `DomainEvent`, `EventBus`, `Clock`, `UuidGenerator`, `UnitOfWork`, `Criteria`, `Money`, and ids used by several contexts. No business rules; if in doubt, do not share it.
-
-## Adapting to the language
-
-| Concept | Stays | Adapts |
-|---|---|---|
-| Port | In `domain`, named by role, no `I` prefix | interface, abstract class, trait, protocol |
-| Adapter | In `infrastructure`, technology as prefix | what the framework asks for |
-| Use case | One class, one public method | method name per language idiom |
-| Layers | Three, dependencies inward | folders, packages, build modules |
-
-## Checklist
-
-- [ ] I copied the shape of an existing module.
-- [ ] `domain` imports nothing technical nor another context.
-- [ ] Each use case has its action folder, one public method and an agent name.
-- [ ] The use case is registered in the composition root.
-- [ ] Each cross-context port has one provider, `null` instead of foreign errors and a pure mapping.
-- [ ] No bridge class that the 3–5 line mapping in `compose.ts` could replace, and no abstraction nobody uses yet.

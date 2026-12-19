@@ -123,18 +123,6 @@ When two phases do not depend on each other, say so, so they can be delegated in
 
 ## What is not done
 
-- Writing the plan file before the user accepted phases and contracts.
-- Horizontal or micro phases ("backend", "frontend", "tests", one per file or dependency), or a final phase for tests, docs or cleanup.
-- Expand-migrate-contract, flags or shims outside `live`.
-- Contract types that do not change, listed just to fill the template.
-- Exploring the whole repository "to be safe", or reading every doc.
+- A final phase for tests, docs or cleanup.
+- Flags outside `live`.
 - Time estimates or points.
-
-## Checklist
-
-- [ ] Do the affected code, tests and conventions support the proposed contracts?
-- [ ] Was the concept validated first, and did I ask only decisions, once, with a recommendation each?
-- [ ] Is every phase one solid PR that stands alone, with phase 1 visible?
-- [ ] Does every phase list only the contracts that change, and end in verification and evaluation?
-- [ ] Are independent phases marked as a wave, and dependent ones as such?
-- [ ] Did the user accept before I saved the plan?

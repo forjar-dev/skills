@@ -16,9 +16,6 @@ The team's tool and habits win: Linear, Jira, GitHub Issues or a markdown file, 
 - **The plan is a hypothesis.** Working software in users' hands is the only progress. The plan is replaced when facts contradict it.
 - **Maximize the work not done.** Every item names the outcome it serves. One that cannot is deleted, not parked.
 - **Outcome over output.** A bet is a behavior change with a number, not a feature list.
-- **Finish before starting.** Work in progress is inventory. An old item in progress outranks any new one.
-- **Fixed scope budget, variable scope.** The bet states what enters and what stays out before it is designed. When the budget is exceeded, scope is cut, never quality.
-- **Detail follows proximity.** What is next is sliced, what is later is one line. Nothing is done until it is measured.
 
 ## The loop
 
@@ -84,7 +81,7 @@ Done when: every "blocked by" is hard and none could be removed with a contract 
 A scope goes in the first wave where its hard blockers are done; a wave runs at once. Order: what unblocks the most, then what tests the riskiest assumption, then what costs most to delay. The rest waits in Next.
 
 - Scopes run in parallel only on disjoint files with an agreed contract, each verifiable alone. Otherwise sequence them.
-- The work-in-progress limit is review capacity, not hands. At each wave's end integrate, learn and re-plan. Each scope names its files, contract and "done when".
+- Work in progress finishes before a new scope starts; the limit is review capacity, not hands. At each wave's end integrate, learn and re-plan. Each scope names its files, contract and "done when".
 
 Done when: wave 0 is small, every scope in the current wave has an owner, and work in progress fits review capacity.
 
@@ -122,19 +119,9 @@ One page, three horizons: **Now** (bets in progress, one to three: framed, scope
 | An obligation (law, contract, security fix) | The smallest version that complies, with a checkpoint early enough to cut scope. Its longest chain starts first |
 | Technical work (rewrite, migration, upgrade) | Names the measured problem and the number that shows it solved; otherwise deleted |
 
-Worked bet: `resources/example.md`. Origins of these rules: `resources/lineage.md`.
+Worked bet: `resources/example.md`.
 
 ## What is not done
 
-- Story points, time estimates, velocity targets; dates derived from estimates.
+- Story points, time estimates or velocity targets.
 - Scoring spreadsheets fed with invented numbers.
-- Horizontal or phase tickets ("backend", "QA"), or a last wave for tests.
-- Flags, rollout or shims for a project without users.
-
-## Checklist
-
-- [ ] Does the bet state outcome, threshold, window, scope budget and what happens if missed?
-- [ ] Was the riskiest assumption tested in the cheapest way?
-- [ ] Is each scope cohesive, one PR, with observable checks, a signal and no duration written on it?
-- [ ] Are only hard dependencies recorded, each one tried for removal?
-- [ ] Does the breakdown open with the cut, with wave 0 a user step end to end, and is rollout adapted to `Stage`?

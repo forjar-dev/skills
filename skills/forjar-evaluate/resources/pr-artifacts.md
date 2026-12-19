@@ -4,27 +4,7 @@ Two surfaces, two jobs. The **PR body** is read in under 60 seconds and decides 
 
 ## PR body
 
-```markdown
-## Problem
-<2-3 sentences: who was affected and what changes. Link the plan or issue>
-
-## Summary
-<the smallest visual that makes the change obvious: Mermaid, a file tree or a diff sketch,
- plus the decisions a reviewer should know>
-
-## Merge Danger
-- **Door:** two-way (reversible) | one-way (irreversible, and why)
-- **Blast radius:** <real reach of the impact>
-- **Manual steps:** <only if any, with unticked boxes>
-- **Undo:** <one line, or the exact steps in order; say what cannot be reversed>
-- **Did not check:** <always explicit; "Nothing" only if everything was checked>
-
-## Artifacts & Verification
-- **Artifacts:** `evidence` · `research` · `review` (Artifacts tab, commit `<short-sha>`)
-- **Ran:** `<command>` → `<real result>`
-```
-
-A repository template wins: put these four blocks in its shape. If the change moves state the code does not own (schema, stored data, flags, queues, jobs, emitted events), Door is one-way unless every step to reverse it is written under Undo.
+Use `pr-template.md`. A repository template wins: put its four blocks in that shape. If the change moves state the code does not own (schema, stored data, flags, queues, jobs, emitted events), Door is one-way unless every step to reverse it is written under Undo.
 
 ## Artifact catalog
 

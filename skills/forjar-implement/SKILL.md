@@ -66,18 +66,4 @@ This step is not optional because the scope was small, tests passed or you alrea
 
 ## What is not done
 
-- Expanding the agreed scope or bypassing the project's delivery protections.
-- Changing a contract, a test name or the copy silently.
-- Editing a check, its configuration or its exemption list so the change passes.
-- Reporting a check as passed that was not run.
-- Handing a subagent this conversation instead of a brief.
-
-## Checklist
-
-- [ ] Is this the current scope, and are its dependencies done?
-- [ ] Did I load only the scope, its files to copy and its docs?
-- [ ] If I delegated, did a fresh-window brief carry the contracts verbatim and the files owned?
-- [ ] Are the contracts exactly as approved?
-- [ ] Did the loop reach the final suite green, and did I check the "done when"?
-- [ ] Did I keep the raw material and evaluate at the required review level?
-- [ ] Does the plan, or my report, show what is complete and what comes next?
+- Bypassing the project's delivery protections.

@@ -73,22 +73,11 @@ Done when every question that changes a contract or a phase is Decided, a Ruling
 
 ## Large efforts
 
-When the fog is real (several sessions, teams or unknowns), keep one brief with a list of nodes. Each node settles one question, not a deliverable: `research` (fresh subagent, cited, feeds a decision), `probe` (throwaway, answer recorded), `decision` (the owner's), `task` (manual work that unblocks a decision). Run research in parallel; take decisions a frontier at a time. A question you can state precisely now is a node; one you cannot is fog. Done when the fog is empty. Details: `resources/nodes.md`.
+When the fog is real (several sessions, teams or unknowns), keep one brief with a list of nodes: `resources/nodes.md`.
 
 ## What is not done
 
 - Writing code, tickets, the plan's phases, or naming the methods, endpoints or use cases of the coming scope. A probe is thrown away.
-- Asking facts, one question at a time in async mode, or a second round to fill a template.
-- Saying a human decided what they did not, or calling a doc true without a source.
-- ADRs for easy choices, glossary entries for programming terms, a brief for a closed task.
+- Asking facts the repository answers, or a second round to fill a template.
 - Time estimates.
-- A question without a recommendation: if you cannot recommend, find the fact that would let you; if no fact can (a price, a name), say so and give the safe default.
-
-## Checklist
-
-- [ ] Did I read docs, ADRs and code before the first question?
-- [ ] Does every fact carry a source or `inferred`?
-- [ ] Does every question change a product, boundary or contract, with a recommendation and a safe default?
-- [ ] Is every unconfirmed choice a Ruling or Waiting, never Decided?
-- [ ] Is each settled term, decision and conflict where the next agent will read it?
-- [ ] Did I hand off to exactly one next step?
+- A question without a recommendation, unless no fact can support one (a price, a name): then say so and give only the safe default.

@@ -84,18 +84,5 @@ Present the checks, the three axes, confirmed findings, evidence and requested t
 
 ## What is not done
 
-- Claiming a check, a manual test or a review that did not happen.
-- One blended verdict across the three axes, or findings without proof.
-- Giving the reviewer your conclusion, or reporting its findings unverified.
-- Evidence of a side effect instead of the change, or only the "after" of a fix.
 - Editing a check or a test so the change passes.
 - A PR description that repeats the commit list or pastes logs.
-
-## Checklist
-
-- [ ] Is the verification command green, with its real output recorded?
-- [ ] Does each of the three axes have its own result, with proof beside every confirmed finding?
-- [ ] Did an independent reviewer see the diff without my conclusion, at the required level?
-- [ ] Can the user see the change without running it?
-- [ ] Does the PR carry Merge Danger and an explicit "Did not check"?
-- [ ] Were artifacts published only if useful, at the full HEAD commit?
