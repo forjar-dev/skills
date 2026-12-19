@@ -82,6 +82,7 @@ When the fog is real (several sessions, teams or unknowns), keep one brief with 
 - Saying a human decided what they did not, or calling a doc true without a source.
 - ADRs for easy choices, glossary entries for programming terms, a brief for a closed task.
 - Time estimates.
+- A question without one recommendation: if you cannot recommend, it is a fact to find, not a decision to ask.
 
 ## Checklist
 
