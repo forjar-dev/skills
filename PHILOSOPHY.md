@@ -2,7 +2,7 @@
 
 How I design, model, name, structure and test code, written to hold in any language and to be handed to coding agents.
 
-The operational detail lives in the fourteen skills under `skills/`. This document explains the why and the whole.
+The operational detail lives in the fifteen skills under `skills/`. This document explains the why and the whole.
 
 ## 1. The central idea
 
