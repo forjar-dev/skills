@@ -31,7 +31,7 @@ Docs say what was intended; code says what happens. While you read, weigh eviden
 
 ### 2. Name the destination
 
-In 3 to 5 lines: who, what changes for them, why now, what is out. This is the plan's Concept; do not write it twice. Done when someone outside the task can say what success looks like.
+In 3 to 5 lines: who, what changes for them, the approach, why now, what is out. This is the plan's Concept; do not write it twice. Done when someone outside the task can say what success looks like.
 
 ### 3. Sort every unknown
 

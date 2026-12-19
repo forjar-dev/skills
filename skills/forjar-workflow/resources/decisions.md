@@ -1,6 +1,6 @@
 # Decisions and escalation
 
-A fact is found, never asked. A decision has an owner.
+A fact the repo, the docs or a run can answer is found, never asked; a fact only a human holds is asked once. A decision has an owner.
 
 ## Who decides
 Decide alone only a choice that is reversible, inside the approved scope, and outside these

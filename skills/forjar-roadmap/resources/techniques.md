@@ -25,7 +25,7 @@ Reference tables for steps 3, 4 and the roadmap section of `forjar-roadmap`. Rea
 | A breaking change in a schema or an API | `live`: expand, migrate, contract. Without external consumers (`pre-users`): change it directly, move every caller and delete the old shape in the same scope. |
 | A large replacement blocks everyone | Branch by abstraction or a strangler: the new grows beside the old behind one seam. |
 | Two slices touch the same files | Sequence them, or extract the shared change as an earlier slice. |
-| A decision or another team | Ask today. Meanwhile build behind a port with the assumed answer and write the assumption in the ticket. |
+| A decision or another team | Ask today. Meanwhile build only what the answer does not change, and write the assumption in the ticket. |
 | An unknown | A spike bounded by one question, its code thrown away. |
 
 ## Concepts in the team's tool

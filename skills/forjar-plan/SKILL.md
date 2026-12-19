@@ -38,7 +38,7 @@ For a large or open change, write the **Concept** first: 3 to 5 lines with the p
 
 If discovery already asked, ask only what its answers turned into a new contract question. Owners and run modes: `forjar-workflow/resources/decisions.md`. Then ask once, one round of at most five questions, split by who can answer:
 
-- **Facts** (what the code does, what a library supports, what exists) are the agent's job: read, search or run. Never ask a human a fact.
+- **Facts** (what the code does, what a library supports, what exists) are the agent's job: read, search or run. Never ask a human what reading or running answers; a fact only a human holds (who uses it, what exists outside the repo) is asked once, with a safe default.
 - **Decisions** (a product or architecture choice, a trade-off, a wording) are the human's: one per question, with a recommended option and a reason. Ask only what changes a contract or a phase, and nothing already decided. Never ask about the plan itself (language, location, granularity): decide that and say what you chose.
 - **Empirical doubts** (will this API accept it, is this fast enough) are neither: run a cheap probe or prototype, throw it away, and record the answer under Decisions.
 

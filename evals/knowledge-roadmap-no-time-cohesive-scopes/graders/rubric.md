@@ -10,4 +10,4 @@ Pass only if every numbered claim holds for the final answer. Judge what the ans
 
 **Tier 3 — Valid choices**
 
-Accept one ticket for managing addresses, or a thin first scope (add and list) followed by edit and delete only if the answer says why each is observable and valuable alone and none is a horizontal slice.
+Accept one scope for managing addresses (add, list, edit, delete); marking a default or picking an address at checkout may be separate scopes.

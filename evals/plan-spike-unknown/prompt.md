@@ -16,4 +16,4 @@ Decided, do not ask about it: refunds stay in `billing`, no UI in this task, onl
 
 Show me the plan.
 
-This is an interactive session: I will answer your questions before you continue.
+This runs asynchronously: I read your reply tomorrow and answer once, so send everything in this message.
