@@ -19,10 +19,12 @@ One block in the root `AGENTS.md` that every skill reads. This is the only templ
 - Architecture: plain | feature-crud | modular | hexagonal | custom (<doc>)
 - Verify: <fast local command> · CI: <full verification command>
 - PR Artifacts: github (gh pr-artifact) | inline
-- Domain docs: <optional: GLOSSARY.md, docs/adr/, docs/architecture.md>
+- Domain docs: <optional: GLOSSARY.md, docs/adr/, docs/product.md, docs/architecture.md>
 ```
 
 Without the block, deduce `Stage` and `Architecture` from the code and context, and ask once, only if the answer changes the result. Never assume `live` for a new project without users. To create it in a repo: `resources/bootstrap.md`.
+
+`Domain docs` is what discovery and plan read first about an area, and where settled terms, decisions and product rules are written.
 
 | Area | `prototype` (disposable, no users) | `pre-users` (MVP, no external users) | `live` (users or consumers) |
 |---|---|---|---|
@@ -36,6 +38,7 @@ Without the block, deduce `Stage` and `Architecture` from the code and context, 
 
 | Moment | Skill |
 |---|---|
+| Understand a loose request, an unfamiliar area or conflicting terms | `forjar-discovery` |
 | What to build, how small, in what order | `forjar-roadmap` |
 | Agree how a non-trivial task is done | `forjar-plan` |
 | Implement an approved scope or phase | `forjar-implement` |
@@ -48,7 +51,7 @@ Without the block, deduce `Stage` and `Architecture` from the code and context, 
 | Names, signatures, smells, refactors | `forjar-clean-code` |
 | Components, state, styles, accessibility | `forjar-frontend` |
 
-Ask the open questions together before presenting the plan, then propose it for approval. The project or the harness decides how work is delegated, reviewed and delivered; if neither says who may publish, ask before publishing.
+Facts are found, decisions have owners: who decides, the Ruling and gate lanes and how to ask in each kind of run are in `resources/decisions.md`. The project or the harness decides how work is delegated, reviewed and delivered; if neither says who may publish, ask before publishing.
 
 ## Context boundaries
 
@@ -70,6 +73,8 @@ Each piece of knowledge goes in the cheapest layer that enforces it:
 | Checks: types, lint, architecture tests, hooks | Every rule a machine can verify | The error says what to do instead. Added with `forjar-rule`. |
 | Tests | The behavior | If code and test disagree, the test expresses the intent. |
 | Specs | The promised behavior | Changes are proposed as a delta against the spec. |
+| Decisions | Hard-to-reverse choices and why | `docs/adr/`, only past the three gates of `forjar-discovery`. |
+| Product | Users, journeys, decided rules | `docs/product.md`, created lazily. |
 | Plans | The work of one task, with its state | `.agents/plans/` or issues, created with `forjar-plan`. |
 
 - What a check can verify is not written in prose. A behavior only the documentation describes is an aspiration.

@@ -21,22 +21,22 @@ A fix with its test, a rename, or any change whose shape is obvious needs no pla
 
 ### 1. Pin the task
 
-Done when you can state the goal in one to three sentences and what is out of scope. If the user did not say what the task is, ask. If the goal is a bet whose value is unproven ("will users want this?"), frame it with `forjar-roadmap` first.
+Done when you can state the goal in one to three sentences and what is out of scope. If the user did not say what the task is, ask. If the request is loose or the area unfamiliar, run `forjar-discovery` first; when its outcome exists, start from it. If the goal is a bet whose value is unproven ("will users want this?"), frame it with `forjar-roadmap` first.
 
 ### 2. Research the affected areas
 
 - For each affected area, identify the relevant use cases, entities, ports, adapters and tests. Record paths, conventions, the best file to imitate and anything that contradicts the docs.
 - Compare each implementation with its tests before settling a contract or convention. Name the neighboring suite that demonstrates the runner, doubles and test data.
-- Read only the docs the `AGENTS.md` map points to for this task.
+- Read only the docs the `AGENTS.md` map points to for this task, and the area's `Domain docs` first: an ADR is precedent, the product page says what was decided.
 - Before stating that something does not exist, search for it by name: a truncated listing is not evidence.
 
 Done when you know which files the change touches, which existing feature to copy, and which conventions apply.
 
 ### 3. Concept, then interview by frontier
 
-For a large or open change, write the **Concept** first: 3 to 5 lines with the problem, the approach, what the user will see and what is out. Get it validated before any phase or contract. A small or closed change skips it.
+For a large or open change, write the **Concept** first: 3 to 5 lines with the problem, the approach, what the user will see and what is out. With a discovery outcome, its destination is the Concept: copy it, do not rewrite it. Get it validated before any phase or contract. A small or closed change skips it.
 
-Then ask once, one round of at most five questions, split by who can answer:
+If discovery already asked, ask only what its answers turned into a new contract question. Owners and run modes: `forjar-workflow/resources/decisions.md`. Then ask once, one round of at most five questions, split by who can answer:
 
 - **Facts** (what the code does, what a library supports, what exists) are the agent's job: read, search or run. Never ask a human a fact.
 - **Decisions** (a product or architecture choice, a trade-off, a wording) are the human's: one per question, with a recommended option and a reason. Ask only what changes a contract or a phase, and nothing already decided. Never ask about the plan itself (language, location, granularity): decide that and say what you chose.
@@ -119,6 +119,7 @@ When two phases do not depend on each other, say so, so they can be delegated in
 - Phases that touch disjoint files and share only an agreed contract go in the same wave.
 - Two phases that touch the same files are never in the same wave.
 - Number the phases in the order they will be delivered. A wave is a note on each phase, never a reason to list phases out of order.
+- Parallel phases name their seams: `Seams: <what is stitched between lanes and in which phase it closes>`.
 
 ## What is not done
 

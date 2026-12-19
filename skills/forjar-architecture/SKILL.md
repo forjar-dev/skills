@@ -9,7 +9,7 @@ Examples use TypeScript-like notation for illustration only. Apply the shape, no
 
 ## Rule zero
 
-Before creating anything, look at how the project already solves a similar case and copy that pattern (tree, names, file shape). An intentional convention of the project wins over this guide, even a different architecture it chose on purpose. Accidental drift (a stray `Manager`, business logic in an adapter) is not a precedent: do not copy it and do not let it spread.
+Before creating anything, look at how the project already solves a similar case and copy that pattern (tree, names, file shape). An intentional convention of the project wins over this guide, even a different architecture it chose on purpose. Accidental drift (a stray `Manager`, business logic in an adapter) is not a precedent: do not copy it and do not let it spread. An ADR of the area is precedent: follow it, or propose the ADR that replaces it.
 
 If `AGENTS.md` has a `# Project profile` (see `forjar-workflow`), its `Architecture:` and `Stage:` decide. Without one, deduce them from the code and ask once, only if the answer changes the result. Never assume `live` for a new project without users.
 

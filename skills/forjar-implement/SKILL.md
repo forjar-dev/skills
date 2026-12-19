@@ -1,6 +1,6 @@
 ---
 name: forjar-implement
-description: "Use when asked to implement, continue or resume an approved scope: a phase of a plan or a self-contained ticket. Keep its contracts, run the local loop, delegate with fresh windows, verify and capture evidence."
+description: "Use when asked to implement, continue or resume an approved scope: a phase of a plan or a self-contained ticket. Keep its contracts, run the local loop, delegate with fresh windows, verify and capture evidence, or when it hits a choice the plan left open."
 ---
 
 # Implement
@@ -34,9 +34,9 @@ Run the verification command before changing anything. Record any pre-existing f
 - Keep refactors and behavior changes separately reviewable. Update the docs the scope affects in the same change.
 - Delegate only independent work on disjoint files, with a subagent that starts with a **fresh window**: it gets the brief of `resources/worker-brief.md` and nothing of this conversation. Its internal tasks converge on the same branch and the same PR. Its report is a claim to verify.
 
-**Raise a decision** when a task is unclear, a contract cannot hold as written, the work needs something beyond the plan or ticket, a check fails and the only way to pass it is editing the check or its exemption list, or the scope turns out larger than one review: stop at the first green point that stands alone and propose the split.
+**Raise a decision** when a task is unclear, a contract cannot hold as written, the work needs something beyond the plan or ticket, a check fails and the only way to pass it is editing the check or its exemption list, or the scope turns out larger than one review: stop at the first green point that stands alone and propose the split. Decide alone only what is reversible, in scope and outside every owner: product intent, money, security and permissions, personal data, anything public or sent to a third party, deleting data. Easy to change is not the test. Anything else is a gate: `forjar-workflow/resources/decisions.md`; a reversible choice outside every owner's area is a Ruling, recorded. Ask each gate once with one recommendation worded so "yes" accepts it, and the safe default that applies until someone answers.
 
-If an approved contract cannot hold with the interfaces that exist, leave the contract and its producer unchanged. Describe the incompatibility, the alternatives and your recommendation, and record the approved decision before implementing it.
+If an approved contract cannot hold with the interfaces that exist, leave the contract and its producer unchanged. Describe the incompatibility, the alternatives and your recommendation, and record the approved decision in the plan's Decisions, or as an ADR when it passes the three gates of `forjar-discovery` before implementing it.
 
 ### 4. Local loop in three levels
 

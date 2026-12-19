@@ -33,6 +33,8 @@ provenance:                 # only if the project records it
 - <decision>. Discarded: <alternative>, because <reason>.
 - Risk: <what could hurt>. Handled: <phase N | accepted | out of scope>.
 - Out of scope: <list>.
+- Ruling: <what> — <why> — <cost if wrong> — <how to undo>.
+- <decision> ([ADR-NNNN](docs/adr/NNNN-slug.md)).
 
 ## Phases
 

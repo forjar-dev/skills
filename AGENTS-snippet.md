@@ -23,6 +23,7 @@ Apply these rules in any language. An intentional convention of the project alwa
 ## How to work
 
 - Read only the documentation relevant to the task.
+- Loose request or unfamiliar area: find facts yourself, ask only decisions, in one batch with a recommendation, and write settled terms and decisions where the next agent reads them. Silence is not approval.
 - Non-trivial tasks: delegate the exploration to cheaper subagents, then propose a plan in vertical slices with their public contracts (use case signatures, events, test cases, schema, interface texts) and wait for approval. Save it with its state (checkboxes) so any session can resume it.
 - Implement one phase at a time, yourself or through a subagent with a brief that carries the contracts verbatim and the files it owns. End each phase by running the project's verification command (types, lint, tests) and stop for review.
 - Before presenting a change: compare it with the approved contracts, get an independent review (diff and contracts, not your conclusion), show before/after evidence and list what was not checked.
@@ -41,4 +42,4 @@ Apply these rules in any language. An intentional convention of the project alwa
 
 ## Skills with the detail
 
-`forjar-architecture` · `forjar-hexagonal-architecture` · `forjar-domain-modeling` · `forjar-testing` · `forjar-clean-code` · `forjar-infrastructure` · `forjar-frontend` · `forjar-workflow` · `forjar-plan` · `forjar-implement` · `forjar-evaluate` · `forjar-rule` · `forjar-roadmap`
+`forjar-architecture` · `forjar-hexagonal-architecture` · `forjar-domain-modeling` · `forjar-testing` · `forjar-clean-code` · `forjar-infrastructure` · `forjar-frontend` · `forjar-workflow` · `forjar-discovery` · `forjar-plan` · `forjar-implement` · `forjar-evaluate` · `forjar-rule` · `forjar-roadmap`
