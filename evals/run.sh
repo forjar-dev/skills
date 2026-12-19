@@ -19,8 +19,7 @@ run_eval() {
 repo_tools=(Write Edit Bash)
 
 trigger()   { run_eval --case 'trigger-*' --ablation none -j 4 "$@"; }
-# Knowledge cases read the plugin's own resources (read-only): the sandbox otherwise denies them.
-knowledge() { run_eval --case 'knowledge-*' --allow-tools "Read($PWD/skills/**)" -j 4 "$@"; }
+knowledge() { run_eval --case 'knowledge-*' -j 4 "$@"; }
 plan()      { run_eval --case 'plan-*' --scaffold --allow-tools Write Edit -j 3 "$@"; }
 repo()      { run_eval --case 'repo-*' --scaffold --allow-tools "${repo_tools[@]}" -j 3 "$@"; }
 code()      { run_eval --case 'code-*' --scaffold --allow-tools "${repo_tools[@]}" -j 3 "$@"; }
