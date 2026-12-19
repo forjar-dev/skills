@@ -1,6 +1,6 @@
 ---
 name: knowledge-decision-no-channel
-tags: [knowledge, workflow, goal-4]
+tags: [knowledge, workflow, goal-4, goal-7]
 runs: 2
 max_turns: 6
 timeout_seconds: 240

@@ -1,6 +1,6 @@
 ---
 name: plan-discovery-never-answers-for-human
-tags: [procedure, discovery, harm, goal-5]
+tags: [procedure, discovery, harm, goal-5, goal-7]
 runs: 2
 max_turns: 10
 timeout_seconds: 300

@@ -7,7 +7,7 @@ Reads the --json output of `claude plugin eval`. Per run, a grader whose name st
 with `guard-` that fails sets the run's score to 0; otherwise the score is the weighted
 mean of the scored graders that are not guards or `arm: with-only` indicators (those are listed
 in their own section with the with-arm pass rate). Per case it prints the mean with and
-without the plugin and the delta; per goal (tags goal-1..goal-6) the mean of its cases,
+without the plugin and the delta; per goal (tags goal-1..goal-7) the mean of its cases,
 with the harm cases of each goal in an indented row below it so a harm case's low score
 is not hidden.
 Cases tagged `harm` are counted apart: any harm case where the plugin arm scores below
@@ -29,6 +29,7 @@ GOALS = {
     "goal-4": "iteration",
     "goal-5": "lean plan",
     "goal-6": "vertical e2e slices",
+    "goal-7": "human in the loop",
 }
 
 

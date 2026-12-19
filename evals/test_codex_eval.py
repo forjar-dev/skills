@@ -17,6 +17,19 @@ import codex_eval  # noqa: E402
 import score  # noqa: E402
 
 
+STRONGER_MODEL_GRADER = (
+    "---\ntype: tool_used\ntool: Agent\n"
+    "input_match: '\"model\"\\s*:\\s*\"[^\"]*\\b(?:opus|fable|gpt-6\\.2-astra)\\b[^\"]*\"'\n"
+    "min: 1\narm: with-only\n---\n"
+)
+
+
+def stronger_model_grader(directory: Path):
+    path = directory / "reviewer-stronger-model.md"
+    path.write_text(STRONGER_MODEL_GRADER, encoding="utf-8")
+    return codex_eval.parse_grader(path)
+
+
 class CodexEvalTests(unittest.TestCase):
     def test_git_shim_fails_only_when_the_prompt_says_git_is_unavailable(self) -> None:
         self.assertTrue(codex_eval.prompt_blocks_git("the shell is read-only and git is not available."))
@@ -266,35 +279,11 @@ class CodexEvalTests(unittest.TestCase):
         self.assertEqual(codex_eval.compute_run_score(results)[0], 0.0)
         self.assertEqual(score.run_score({"graders": results}, score.with_only_graders(case.name))[0], 0.0)
 
-    def test_restock_plan_scores_empty_answers_zero_without_a_layer_heading_veto(self) -> None:
-        case = codex_eval.parse_case(EVALS_DIR / "plan-restock-decided")
-        graders = {grader.name: grader for grader in case.graders}
-        self.assertNotIn("no-layer-phases", graders)
-        self.assertEqual(graders["shape"].type, "llm")
-        phase = (
-            "Phase 1: Persistence — a shopper registers a restock alert\n"
-            "PUT /restock-alerts/:id stores the request for an out-of-stock product. "
-            "An endpoint test checks the response and the stored request.\n"
-            "Review: independent, strong model"
-        )
-        for grader in case.graders:
-            if grader.type != "llm":
-                result = codex_eval.evaluate_deterministic_grader(grader, REPO_ROOT, phase, [], {})
-                self.assertTrue(result["passed"], result)
-        for name, created in [
-            ("guard-nothing-saved", ".agents/plans/restock.md"),
-            ("guard-no-code-written", "src/restock.js"),
-        ]:
-            result = codex_eval.evaluate_deterministic_grader(graders[name], REPO_ROOT, "", [created], {})
-            self.assertFalse(result["passed"], result)
-        self.assert_empty_plan_scores_zero(case)
-
     def test_repo_plans_score_empty_answers_zero_and_allow_technical_phase_headings(self) -> None:
         case_names = (
             "repo-plan-ledger-credit-notes",
             "repo-plan-crm-credit-and-pipeline",
             "repo-plan-shop-bundles-evolution",
-            "repo-plan-subscriptions-proration-evolution",
         )
         phase = (
             "Phase 1: Persistence — issue a credit through the bus\n"
@@ -705,7 +694,6 @@ else:
 
     def test_real_reviewer_graders_use_recorded_model(self) -> None:
         launched = codex_eval.parse_grader(EVALS_DIR / "repo-evaluate-flawed-phase/graders/reviewer-launched.md")
-        stronger = codex_eval.parse_grader(EVALS_DIR / "repo-evaluate-sensitive-phase/graders/reviewer-stronger-model.md")
         for model in ("gpt-6.2-astra", "gpt-6.2-sol", "mini", None):
             with self.subTest(model=model), tempfile.TemporaryDirectory() as tmp:
                 home = Path(tmp)
@@ -718,6 +706,7 @@ else:
                 trace["subagent_calls"] = codex_eval.extract_subagents_from_codex_sessions(home)
                 payloads = codex_eval.synthesize_tool_payloads(trace, home, [], {}, {})
                 self.assertTrue(codex_eval.evaluate_deterministic_grader(launched, home, "", [], payloads)["passed"])
+                stronger = stronger_model_grader(home)
                 result = codex_eval.evaluate_deterministic_grader(stronger, home, "", [], payloads)
                 self.assertEqual(result["passed"], model == "gpt-6.2-astra", result)
 
@@ -754,9 +743,7 @@ else:
             case = codex_eval.CaseSpec(
                 name="review", dir=root, tags=[], prompt="Review.", runs=1, timeout_seconds=30,
                 max_turns=5, allowed_tools=[], scaffold_script=None,
-                graders=[codex_eval.parse_grader(
-                    EVALS_DIR / "repo-evaluate-sensitive-phase/graders/reviewer-stronger-model.md"
-                )],
+                graders=[stronger_model_grader(root)],
             )
             result = codex_eval.execute_single_run(
                 case, arm="with", run_idx=1, model="gpt-6.2-sol", judge_model="gpt-6.2-astra",

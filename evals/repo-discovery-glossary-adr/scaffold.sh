@@ -8,5 +8,6 @@ cat >> AGENTS.md <<'DOC'
 - Stage: pre-users
 - Architecture: hexagonal
 - Verify: npm test · CI: npm run check
+- Domain docs: GLOSSARY.md, docs/adr/
 DOC
 acme::commit_baseline
