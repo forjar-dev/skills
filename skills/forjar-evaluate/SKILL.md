@@ -49,7 +49,7 @@ The author's reading is anchored on its own intent. Get a second that is not. **
 
 - **independent, high risk**: money, personal data, authentication or permissions, concurrency, a migration, or deleting data. Needs expertise in that risk and evidence of its failure modes.
 - **independent**: the first piece of its kind, a public contract changed beyond the plan, or a new collaboration between contexts.
-- **self**: copies an existing neighbor inside the approved contracts, or is mechanical. Identify the precedent.
+- **self**: copies an existing neighbor inside the approved or derived contracts, or is mechanical. Identify the precedent.
 
 An independent reviewer did not author the change and has none of its working context; give it the diff, the contracts and the convention paths, never your reasoning or conclusion (`resources/review-brief.md`). Record a required review as pending until its findings arrive and verify each as in axis C. At level self, make a separate pass yourself reading only the diff and contracts. A "self" change that does not follow its neighbor goes up to independent. Run the review before reporting, not after the fixes. When skipped, say so and why in one line.
 

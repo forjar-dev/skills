@@ -12,8 +12,8 @@ A recommendation is not a decision.
 - **Ruling** (reversible, in scope, not owned): decide, keep going, record it in the plan's
   Decisions or the report: `Ruling: <what> — <why> — <cost if wrong> — <how to undo>`.
   If you cannot write the cost, it is a gate.
-- **Gate** (anything else): ask once, one batch of at most five. Per item: the decision, the
-  options with their trade-off, your recommendation worded so "yes" accepts it (when no fact supports one, such as a price, say so and give only the safe default), and the safe
+- **Gate** (anything else): ask once, one batch of at most five. Per item: the decision, your
+  recommendation as a proposal a plain "yes" accepts, with its trade-off in one line (no menu; when no fact supports one, such as a price, say so and give only the safe default), and the safe
   default if nobody answers.
 
 ## How to ask depends on the run
@@ -32,7 +32,7 @@ Posting a gate's batch where `How to ask` says is asking, not publishing.
 
 ## No answer
 Silence is not approval. Do not take the recommendation and do not start the blocked work.
-Do the safe default only if it is reversible, labeled `pending approval`. Ask again once, in
+Do the safe default (the option that commits nothing unapproved; an unpriced option is not offered) only if it is reversible, labeled `pending approval`. Ask again once, in
 the same place, only if a fact changed. Never report as approved what no human accepted.
 `Waiting`: a gate asked and not yet answered; it stops only its branch, never the rest.
 More than five Rulings in one scope means the plan was underspecified: go back to it.

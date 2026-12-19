@@ -116,7 +116,7 @@ Why: implementation stopped being the bottleneck. Review is the serial part, so 
 The above, turned into a way of working for coding agents.
 
 - **Layered memory.** A short root `AGENTS.md` with commands, architecture in a few lines and a map of `docs/`, with the explicit order not to read all the docs at the start. Conventions in `docs/`, one short file per convention: the rule, the why and the check that enforces it. Procedures in skills. Everything checkable in types, lint, architecture tests and hooks.
-- **Research, plan, implement**, with a human gate at each step. Exploration is delegated to subagents with cheap models. The plan is not written until phases and contracts are agreed.
+- **Research, plan, implement**, with a human gate where a decision has an owner or the change is large. Exploration is delegated to subagents with cheap models. The plan is not written until phases and contracts are agreed.
 - **The plan carries its state.** A file (or a parent issue with one child per phase) whose checkboxes say what is done, so any agent or session can resume it. The current phase is the first one with work left.
 - **Delegation has a brief.** A subagent gets the contracts verbatim, the files it owns, the pattern to copy, the verification command and its limits. Its report is a claim to verify, not proof. Parallel agents only on phases of the same wave, with disjoint files.
 - **Public contracts in the plan**: use case signatures, events, test suites with their cases, schema and interface texts. The what is reviewed before the how is written.
@@ -183,7 +183,7 @@ Points where several reasonable options exist and this is the chosen one. They a
 | `forjar-workflow` | Organize how an agent works on a project: the loop, the `# Project profile` (Stage, Architecture, Verify, Run, Observe, Decisions, PR Artifacts, Domain docs), memory layers, `AGENTS.md`, specs, commits, scaffolding |
 | `forjar-discovery` | A loose request, an unfamiliar area or conflicting terms: find the facts, ask only decisions, write down what is settled (glossary, ADRs, product page) |
 | `forjar-diagnose` | Behavior is wrong and the cause is unknown: count the symptom, get a signal, falsify hypotheses, confirm the cause before any fix |
-| `forjar-plan` | Plan a non-trivial task: a short Concept first, then decisions, phases with contracts, migrations by `Stage` |
+| `forjar-plan` | Plan a change that needs an owner's decision, changes a contract others outside it consume, changes code in more than one context or takes more than one PR: a short Concept first, then decisions, phases with contracts, migrations by `Stage` |
 | `forjar-implement` | Implement, continue or resume one phase of a plan or a self-contained ticket |
 | `forjar-evaluate` | A phase or change is done: three separate axes, independent review, evidence as PR Artifacts, a short PR with Merge Danger |
 | `forjar-rule` | After a correction, to enforce a convention, or when the same mistake repeats (Recurrence): turn it into a check with a shrinking exemption list |

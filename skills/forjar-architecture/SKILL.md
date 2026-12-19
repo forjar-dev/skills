@@ -55,6 +55,7 @@ These hold in every pattern.
 - **Business names**: folders and modules are named by business nouns. Technical names (`domain`, `application`, `infrastructure`) only inside `hexagonal`. Never `Manager`, `Helper`, `Util` or an `I` prefix.
 - **Each context owns its data and its words**: it models its own view of a foreign concept and copies at the moment of the fact what it must remember. No cycles between contexts: if A needs B and B needs A, that aggregate belongs in one of them.
 - **No speculation**: nothing that is not used today. Do not unify identical code that represents different concepts.
+- **First slice**: a first slice keeps the rule that defines the feature, with its test. When the data it needs does not exist yet, use the simplest source the pattern allows (a constant or an in-memory store) instead of dropping the rule.
 
 ## Collaboration between modules and contexts
 

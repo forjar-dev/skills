@@ -23,4 +23,4 @@ Rung 6 of `SKILL.md`: a test in the runner the project already has. Use it when 
 
 ## Off-the-shelf options
 
-Before writing one by hand, check whether an architecture or dependency-boundary tool already exists for the stack (import boundary linters, architecture test libraries, the build system's own dependency graph). Prefer one already installed. A new one needs the user's yes, and it must run inside the existing verification command, not beside it.
+Before writing one by hand, check whether an architecture or dependency-boundary tool already exists for the stack (import boundary linters, architecture test libraries, the build system's own dependency graph). Prefer one already installed. A new one must run inside the existing verification command, not beside it.

@@ -44,7 +44,7 @@ Without the block, deduce `Stage` and `Architecture` from the code and context, 
 | Understand a loose request, an unfamiliar area or conflicting terms | `forjar-discovery` |
 | Find the cause of a failure nobody understands | `forjar-diagnose` |
 | What to build, how small, in what order | `forjar-roadmap` |
-| Agree how a non-trivial task is done | `forjar-plan` |
+| Agree a change that needs an owner's decision, changes a contract others outside it consume, changes code in more than one context or takes more than one PR | `forjar-plan` |
 | Implement an approved scope or phase | `forjar-implement` |
 | Judge a finished change, prepare the PR | `forjar-evaluate` |
 | Turn a repeated correction into a check | `forjar-rule` |

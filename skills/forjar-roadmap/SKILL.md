@@ -26,7 +26,7 @@ The team's tool and habits win: Linear, Jira, GitHub Issues or a markdown file, 
 
 ### 1. Frame the bet
 
-First ask whether not building it is an option. If not (a law, a contract, a security fix), go to "Work that is not a bet". When the user only asked how to break something down, the frame is one line.
+First check whether not building it is an option. If not (a law, a contract, a security fix), go to "Work that is not a bet". When the user only asked how to break something down, the frame is one line.
 
 ```
 Outcome       who does what differently, in one sentence
