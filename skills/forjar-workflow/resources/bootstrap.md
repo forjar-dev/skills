@@ -12,9 +12,10 @@ Use when a repo has no `# Project profile`, or when starting a project. The goal
    - If the evidence is mixed, ask one question: "does anyone outside the team depend on this today?" Never default to `live` for a project without users.
 3. **Deduce `Architecture`** from the tree with `forjar-architecture` (the selector table). Name what exists, not what you wish for. Use `custom (<doc>)` only when the project has its own documented structure.
 4. **Find the real verification command.** Take the one CI runs. Run it. Record the fast local variant (changed files, affected tests) as `Verify:` and the full one as `CI:`. If a command fails on a clean checkout, say so in the report instead of writing it down as working.
-5. **Set `PR Artifacts`**: `github` only if `gh pr-artifact` is installed and the repo is on GitHub; otherwise `inline`.
-6. **Write the block** at the top of the root `AGENTS.md`, with the sections from `forjar-workflow` (`# Useful commands`, `# Architecture`, `# Documentation`, `# Working`). Keep the file near 50 lines and point to docs instead of copying them.
-7. **Add the missing floor** from `resources/scaffolding.md` only if the verification command does not exist yet (one test, lint, CI loop).
+5. **Interview the repo, not the user.** Fill `Run` and `Observe` from package scripts, Makefile, README, compose, CI and dashboard config before asking anyone. Run: command, ports, env, seed data, and the signal that means usable, not "process up". Observe: the query that shows one request or one error class. Reuse an existing harness to drive the app. Ask only for what you cannot read: credentials and access. Leave a field out rather than guess.
+6. **Set `PR Artifacts`**: `github` only if `gh pr-artifact` is installed and the repo is on GitHub; otherwise `inline`.
+7. **Write the block** at the top of the root `AGENTS.md`, with the sections from `forjar-workflow` (`# Useful commands`, `# Architecture`, `# Documentation`, `# Working`). Keep the file near 50 lines and point to docs instead of copying them.
+8. **Add the missing floor** from `resources/scaffolding.md` only if the verification command does not exist yet (one test, lint, CI loop).
 
 ## Example
 
@@ -23,6 +24,8 @@ Use when a repo has no `# Project profile`, or when starting a project. The goal
 - Stage: pre-users
 - Architecture: hexagonal
 - Verify: npm run check:fast · CI: npm run check
+- Run: docker compose up -d && npm run dev · ready when GET /health returns 200 with seed data loaded (details: README)
+- Observe: docker compose logs api; one request by its id with `docker compose logs api | grep <request-id>`
 - PR Artifacts: github (gh pr-artifact)
 - Domain docs: GLOSSARY.md, docs/conventions/
 ```

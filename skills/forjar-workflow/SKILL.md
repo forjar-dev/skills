@@ -18,6 +18,8 @@ One block in the root `AGENTS.md` that every skill reads. This is the only templ
 - Stage: prototype | pre-users | live
 - Architecture: plain | feature-crud | modular | hexagonal | custom (<doc>)
 - Verify: <fast local command> · CI: <full verification command>
+- Run: <command that starts the app from an empty state> · ready when <signal> (details: <doc>)
+- Observe: <where logs, metrics and errors live, and the read-only query for one request or error class>
 - PR Artifacts: github (gh pr-artifact) | inline
 - Domain docs: <optional: GLOSSARY.md, docs/adr/, docs/product.md, docs/architecture.md>
 ```
@@ -39,6 +41,7 @@ Without the block, deduce `Stage` and `Architecture` from the code and context, 
 | Moment | Skill |
 |---|---|
 | Understand a loose request, an unfamiliar area or conflicting terms | `forjar-discovery` |
+| Find the cause of a failure nobody understands | `forjar-diagnose` |
 | What to build, how small, in what order | `forjar-roadmap` |
 | Agree how a non-trivial task is done | `forjar-plan` |
 | Implement an approved scope or phase | `forjar-implement` |

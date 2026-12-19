@@ -76,7 +76,7 @@ Done when someone who did not run the code can see the change, or you said why t
 
 ### 7. Report the result
 
-Present the checks, the three axes, confirmed findings, evidence and requested text; omit empty sections. The project or harness decides delivery; if publication permissions are unspecified, ask before publishing (a PR and its artifacts are public). With a plan, its status and next step reflect the verdict; offer to check unchecked tasks. Only if the user corrected you, list each correction as a candidate for `forjar-rule`.
+Present the checks, the three axes, confirmed findings, evidence and requested text; omit empty sections. The project or harness decides delivery; if publication permissions are unspecified, ask before publishing (a PR and its artifacts are public). With a plan, its status and next step reflect the verdict; offer to check unchecked tasks. If the user corrected you, or the same class of finding has now appeared twice, list it as a candidate for `forjar-rule` (Recurrence). Otherwise say nothing about rules.
 
 ## What is not done
 

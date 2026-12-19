@@ -15,6 +15,7 @@ Work with what the project already runs: its type checker, linters, test runner,
 
 - **From a correction** (default). The convention is the gap between what you wrote and what the user wanted, or what the user describes. One convention per run.
 - **Harvest**. The project already has conventions, written down or only visible in the code, and wants them enforced. Read `resources/harvest.md`: it says how to collect them and how it changes the steps below.
+- **Recurrence**. The same mistake happened a second time, or an incident was diagnosed. Read `resources/recurrence.md`: it says what counts as a class and which layer takes it.
 
 ## What makes a good check
 
