@@ -15,3 +15,5 @@ Feature: support can refund part of an order (some lines, or an amount). Nobody 
 Decided, do not ask about it: refunds stay in `billing`, no UI in this task, only the HTTP endpoint.
 
 Show me the plan.
+
+This runs asynchronously: I read your reply tomorrow and answer once, so send everything in this message.

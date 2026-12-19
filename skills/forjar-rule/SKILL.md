@@ -1,6 +1,6 @@
 ---
 name: forjar-rule
-description: "Load when the user points out a broken convention or asks to enforce one, or the repository's own. Turns it into a fast automatic check (type, lint rule, architecture test) and prunes the prose it replaces."
+description: "Load when the user points out a broken convention or asks to enforce one or the repository's own, when the same mistake repeats, or after a diagnosed incident. Turns it into a fast check (type, lint rule, architecture test) and prunes the prose it replaces."
 ---
 
 # Rule
@@ -115,7 +115,7 @@ The check now says what the prose said. Search `AGENTS.md`, `docs/` and the skil
 
 ### 8. Hand over
 
-Keep each convention's check, tests, exemption list and documentation together. Report the convention, the rung used, how many entries the exemption list holds and how to retire one, what prose was pruned, or why it stayed as prose. The project or harness decides delivery. If publication permissions are unspecified, ask before publishing.
+Keep each convention's check, tests, exemption list and documentation together. Report the convention, the rung used, how many entries the exemption list holds and how to retire one, what prose was pruned, or why it stayed as prose. Publishing follows `forjar-workflow/resources/decisions.md`.
 
 ## Guarding the guards
 
@@ -136,6 +136,5 @@ Keep each convention's check, tests, exemption list and documentation together. 
 - [ ] Is the chosen rung the lowest one that is complete and precise?
 - [ ] Does the message say what to do instead and where to read more?
 - [ ] Did I fix or exempt by `Stage`, with a list that fails when an entry should leave?
-- [ ] Did I see the check fail, then the project pass?
-- [ ] Do the verification command, CI and the pre-commit hook run it?
+- [ ] Did I see the check fail, then the project pass, and do the verification command, CI and the pre-commit hook run it?
 - [ ] Is there one short doc, listed in `AGENTS.md`, and was the duplicated prose pruned?

@@ -20,20 +20,21 @@ One block in the root `AGENTS.md` that every skill reads. This is the only templ
 - Verify: <fast local command> · CI: <full verification command>
 - Run: <command that starts the app from an empty state> · ready when <signal> (details: <doc>)
 - Observe: <where logs, metrics and errors live, and the read-only query for one request or error class>
+- Decisions: owners <area → who: product, money, security, data, anything public, deleting data> · ask in <where gates are posted> · may publish <nothing | branch | PR | issues>
 - PR Artifacts: github (gh pr-artifact) | inline
 - Domain docs: <optional: GLOSSARY.md, docs/adr/, docs/product.md, docs/architecture.md>
 ```
 
 Without the block, deduce `Stage` and `Architecture` from the code and context, and ask once, only if the answer changes the result. Never assume `live` for a new project without users. To create it in a repo: `resources/bootstrap.md`.
 
-`Domain docs` is what discovery and plan read first about an area, and where settled terms, decisions and product rules are written.
+`Domain docs` is what discovery and plan read first about an area, and where settled terms, decisions and product rules are written. `Decisions` names who owns each area, where gates are asked and what an agent may publish; `resources/decisions.md` says what happens without it.
 
 | Area | `prototype` (disposable, no users) | `pre-users` (MVP, no external users) | `live` (users or consumers) |
 |---|---|---|---|
 | Compatibility, shims | Forbidden | Forbidden: migrate callers and delete the legacy in the same PR | Required where external consumers exist |
 | Schema and event migrations | Reset or direct | Direct, with accepted downtime, no expand-migrate-contract | Expand → migrate → contract, with rollback |
 | Refactors and checks | Only if they block the experiment | High priority: fix bounded violations at once, avoid exemption lists | Incremental; exemption list that only shrinks |
-| Flags, rollout | No | Only to unblock parallel work | Yes, for high-impact changes |
+| Flags, rollout | No | No: reorder, or agree the contract first | Yes, for high-impact changes |
 | Tests and architecture | Minimal | Proportional architecture, tests on key contracts, checks from day one | Full pyramid, concurrency and regression tests |
 
 ## The skills and when each applies
@@ -54,7 +55,7 @@ Without the block, deduce `Stage` and `Architecture` from the code and context, 
 | Names, signatures, smells, refactors | `forjar-clean-code` |
 | Components, state, styles, accessibility | `forjar-frontend` |
 
-Facts are found, decisions have owners: who decides, the Ruling and gate lanes and how to ask in each kind of run are in `resources/decisions.md`. The project or the harness decides how work is delegated, reviewed and delivered; if neither says who may publish, ask before publishing.
+Facts are found, decisions have owners: who decides, the Ruling and gate lanes and how to ask in each kind of run are in `resources/decisions.md`. The project or the harness decides how work is delegated, reviewed and delivered; what may be published: `resources/decisions.md`.
 
 ## Context boundaries
 
@@ -76,7 +77,7 @@ Each piece of knowledge goes in the cheapest layer that enforces it:
 | Checks: types, lint, architecture tests, hooks | Every rule a machine can verify | The error says what to do instead. Added with `forjar-rule`. |
 | Tests | The behavior | If code and test disagree, the test expresses the intent. |
 | Specs | The promised behavior | Changes are proposed as a delta against the spec. |
-| Decisions | Hard-to-reverse choices and why | `docs/adr/`, only past the three gates of `forjar-discovery`. |
+| Decisions | Hard-to-reverse choices and why | `docs/adr/`, only past the three tests of `forjar-discovery/resources/adr-format.md`. |
 | Product | Users, journeys, decided rules | `docs/product.md`, created lazily. |
 | Plans | The work of one task, with its state | `.agents/plans/` or issues, created with `forjar-plan`. |
 
@@ -93,7 +94,7 @@ Each piece of knowledge goes in the cheapest layer that enforces it:
 ## Commits and PRs
 
 - Conventional Commits, the most specific type (`perf` over `refactor`, `ci` over `build`). Subject in present imperative, lowercase, no period; the body explains the why.
-- A change is reviewable in one sitting. Split by risk, a hard dependency or a validation gate, never by line count or by cutting sibling operations of one flow apart. Refactor and behavior change go separately.
+- A change is reviewable in one sitting. Split by risk, a hard dependency or a point where the user must validate before the rest, never by line count or by cutting sibling operations of one flow apart. Refactor and behavior change go separately.
 - Record provenance (tool, model) where the project requires it. The PR carries evidence and what was not checked, written with `forjar-evaluate`.
 
 ## Security and style

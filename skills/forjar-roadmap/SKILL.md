@@ -56,7 +56,7 @@ Done when: the MVP fits the scope budget and removing any part would make the hy
 ### 3. Scope
 
 - **Cohesive vertical scopes.** A scope delivers behavior someone can observe through every layer it needs and lands as **one solid PR**. Bad: "Alerts API", "Alerts UI", "Alerts tests". Good: "A shopper asks for an alert and gets the email when the product is back".
-- **Never split sibling operations of one flow** (create/read from update/delete): split by step, rule or interface only when each part is observable alone. Split a scope only for risk, a hard dependency or a validation gate, never to hit a size.
+- **Never split sibling operations of one flow** (create/read from update/delete): split by step, rule or interface only when each part is observable alone. Split a scope only for risk, a hard dependency or a point where the user must validate before the rest, never to hit a size.
 - **Right-size, not estimate.** A scope fits when one agent session or person can finish it and a human can read its diff in one sitting. That is a filter, never a number on the scope. If the only split is horizontal, keep it whole and say so.
 - One scope, one owner, even across backend, frontend and QA: never a ticket per role. Other ways to cut: `resources/techniques.md`.
 - A technical ticket is allowed only when it unblocks two or more scopes or removes a named risk, and it says which. Otherwise the enabling work travels in the first scope that needs it.
@@ -90,7 +90,7 @@ Done when: wave 0 is small, every scope in the current wave has an owner, and wo
 
 ### 6. Ship and instrument
 
-- Done is in production with its signal visible. Merged is not done.
+- Done is in production with its signal visible. Merged is not done (a plan's `status: done` means merged, not this).
 - Instrumentation is part of the scope: one event per core step plus success, errors of the new path, and one dashboard or query linked from the ticket. Name one guardrail metric that must not worsen.
 - `live`: release apart from deploy, with a rollback known before. `pre-users`: ship directly. `prototype`: just run it.
 
@@ -112,7 +112,7 @@ One page, three horizons: **Now** (bets in progress, one to three: framed, scope
 - A date appears only when real and external (a contract, a regulation), marked as such.
 - Triage of a backlog: one argued verdict per item (Now, Next, Later, deleted). Carried-over estimates are discarded.
 - Choosing what enters Now: does it serve the goal; what is lost without it against its scope budget; first what teaches most. Argue the top three in a sentence each.
-- Use the tool's own vocabulary (`resources/techniques.md`). Agree scopes and order before publishing, check duplicates, and ask first if permissions are unspecified.
+- Use the tool's own vocabulary (`resources/techniques.md`). Agree scopes and order before publishing and check duplicates; publishing follows `forjar-workflow/resources/decisions.md`.
 
 ## Work that is not a bet
 

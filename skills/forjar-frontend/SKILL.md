@@ -49,7 +49,7 @@ src/
 - Files together per component: `Component.tsx` and its stylesheet. Tests go in the mirrored `tests/` tree.
 - Pages and routes are thin: they fetch data and delegate to tested components.
 
-## Dependency injection in the UI
+## Dependency injection in the UI (degree 3)
 
 - Repositories and use cases are built in a single composition root (the application root or a container) and passed down through props or a context provider.
 - Components consume actions (`createProduct`) through context or hooks. They do not know the repository implementation.
@@ -67,11 +67,10 @@ src/
 ## Tests
 
 - Test like a user: query by role, label or visible text, and interact with user events. No test ids except as a last resort. No snapshots. Do not test internal state.
-- Render the component with the real provider and a repository replaced through a prop.
-- Data with Object Mothers, with named variants built from the domain constants (`ProductMother.createWithTooLongTitle()`).
+- Degrees 1 and 2: render the component with the network replaced at the boundary and inline data. Degree 3: the real provider, a repository replaced through a prop, and data with Object Mothers built from the domain constants (`ProductMother.createWithTooLongTitle()`).
 - The network is replaced at the boundary, not inside the components.
 - Accessibility is checked automatically in component tests.
-- End-to-end browser tests only for the critical happy path, if at all. What to test per degree: `forjar-testing`.
+- End-to-end browser tests only for the critical happy path, if at all.
 - A visible change carries before/after evidence of the same screen and state (screenshot or recording), prepared with `forjar-evaluate`.
 
 ## CSS

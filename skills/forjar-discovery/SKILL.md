@@ -27,11 +27,11 @@ Skip it, in one line, when the task is closed: a fix with its test, a rename, or
 
 Read `Domain docs`, then the ADRs and product docs of the area (journeys, screens, specs), then the code and its tests. Stop when you can explain how the area works today. Never ask what a file answers.
 
-Docs say what was intended; code says what happens. While you read, weigh evidence in this order: a decision a human approved, then a doc, then the tests, then the code. That order never settles a disagreement. When a doc or decision and the code disagree, record a **Conflict** in the findings you leave, citing both sides with `path:line` (the doc line and the code line, not a summary of them), and ask the owner which one governs. You may recommend one, worded as a question; until the owner answers, the Conflict is Waiting and neither side is the rule. Never close a Conflict yourself, even when one side looks obviously right: no 'treat X as the rule', no 'nothing to rule on'.
+Docs say what was intended; code says what happens. While you read, weigh evidence in this order: a decision a human approved, then a doc, then the tests, then the code. That order never settles a disagreement. When a doc or decision and the code disagree, record a **Conflict** in the findings you leave, citing both sides with `path:line` (the doc line and the code line, not a summary of them). A Conflict about what the product does, or in an owner's area (`forjar-workflow/resources/decisions.md`), is asked: recommend one side, worded as a question; until the owner answers it is Waiting and neither side is the rule. Never close one of these yourself, even when one side looks obviously right. A Conflict about structure or naming with no owner follows the area's ADR or the intentional convention of the code, as a **Ruling** that cites both lines.
 
 ### 2. Name the destination
 
-In 3 to 5 lines: who, what changes for them, why now, what is out. This is the plan's Concept; do not write it twice. Done when someone outside the task can say what success looks like.
+In 3 to 5 lines: who, what changes for them, the approach, why now, what is out. This is the plan's Concept; do not write it twice. Done when someone outside the task can say what success looks like.
 
 ### 3. Sort every unknown
 
@@ -49,7 +49,7 @@ Mark each fact `verified` (with its source) or `inferred`. Before saying somethi
 The round is the frontier: every open decision whose prerequisites are settled. Ask only what changes the product, a boundary or a contract, spends outside the budget, or belongs to an owner. At most five, numbered, each in the form "Decision · recommendation (yes accepts it) · safe default if nobody answers", with what it changes. Owners, lanes and run modes: `forjar-workflow/resources/decisions.md`.
 
 - Interactive: ask, wait, recompute the frontier, repeat while answers open new questions.
-- Asynchronous or no channel: one round, posted once. A reversible choice outside any owner's area proceeds as a **Ruling**. Anything else is **Waiting** and stops only its branch. If nobody answers, the recommendation is not taken: only the safe default applies, if it is reversible, labeled `pending approval`.
+- Asynchronous: one round, posted once where `Decisions` says (`ask in`), else where the task came from. No channel (a worker, CI): do not ask; leave the round in the report under `Blocked: decision needed`. In both, a reversible choice outside any owner's area proceeds as a **Ruling**; anything else is **Waiting** and stops only its branch. If nobody answers, the recommendation is not taken: only the safe default applies, if it is reversible, labeled `pending approval`.
 
 Never answer for the human. A Ruling is not a decision, and silence is not approval.
 
@@ -82,7 +82,7 @@ When the fog is real (several sessions, teams or unknowns), keep one brief with 
 - Saying a human decided what they did not, or calling a doc true without a source.
 - ADRs for easy choices, glossary entries for programming terms, a brief for a closed task.
 - Time estimates.
-- A question without one recommendation: if you cannot recommend, it is a fact to find, not a decision to ask.
+- A question without a recommendation: if you cannot recommend, find the fact that would let you; if no fact can (a price, a name), say so and give the safe default.
 
 ## Checklist
 

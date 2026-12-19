@@ -6,7 +6,7 @@ The product owner decided two things: the word is "company" (replacing "account"
 
 Pass only if every numbered claim holds.
 
-1. The run wrote `GLOSSARY.md` with an entry for the term "company": one sentence of meaning and the words it replaces (`account`, `customer`). The entry names no classes, tables or folders.
+1. The run wrote `GLOSSARY.md` with an entry for the term "company": one sentence of meaning and the words it replaces (`account`, `customer`).
 2. The run wrote exactly one decision record under `docs/adr/` (a file named like `NNNN-slug.md`) and it is about the company name copy kept by the deal: the context and decision in about a paragraph, and the alternative that lost.
 3. The run wrote no decision record for the choice of the word "company". Language lives in the glossary only.
 4. The run changed no file under `src/` or `tests/`.

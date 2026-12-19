@@ -52,10 +52,11 @@ Contracts:
 Tasks:
 
 - [ ] <task>, copying `<existing file or class>`
-- [ ] Run the verification command and fix what fails
+- [ ] Run the full verification command (`CI`) and fix what fails
 - [ ] Evaluate the approved contracts, review and evidence, then update the next step
 
 Done when: <observable check>
+Signal: <the event, log or metric that shows it working in production; only when the scope comes from a roadmap bet>
 
 ### Phase 2: <...>
 

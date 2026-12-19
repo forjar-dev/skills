@@ -15,7 +15,7 @@ The current phase is the earliest unfinished child issue in the parent's checkli
 - Create issues only after the user accepted the plan. Search for duplicates first.
 - Use the tracker as the team uses it: its templates, labels and states. Add no field, state or label.
 - Resolve the repository or project from the local checkout or the user's words, never from a guess. If the issue the user gave belongs to another repository, stop and say so.
-- The project or harness determines delivery and when an issue is closed. If publication permissions are unspecified, ask before publishing.
+- The project or harness determines delivery and when an issue is closed. Publishing follows `forjar-workflow/resources/decisions.md`.
 
 ## Typical commands
 

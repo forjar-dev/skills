@@ -1,11 +1,11 @@
 # Decisions and escalation
 
-A fact is found, never asked. A decision has an owner.
+A fact the repo, the docs or a run can answer is found, never asked; a fact only a human holds is asked once. A decision has an owner.
 
 ## Who decides
 Decide alone only a choice that is reversible, inside the approved scope, and outside these
 owners: product intent, money (price, spend, billing), security and permissions, personal
-data, anything public or sent to a third party, deleting data. The project names the owners.
+data, anything public or sent to a third party, deleting data. The `Decisions` line of the Project profile names them; without it, these areas are the human's.
 A recommendation is not a decision.
 
 ## Two lanes
@@ -13,16 +13,22 @@ A recommendation is not a decision.
   Decisions or the report: `Ruling: <what> — <why> — <cost if wrong> — <how to undo>`.
   If you cannot write the cost, it is a gate.
 - **Gate** (anything else): ask once, one batch of at most five. Per item: the decision, the
-  options with their trade-off, your recommendation worded so "yes" accepts it, and the safe
+  options with their trade-off, your recommendation worded so "yes" accepts it (when no fact supports one, such as a price, say so and give only the safe default), and the safe
   default if nobody answers.
 
 ## How to ask depends on the run
 The harness says which. If it does not, assume you cannot wait.
 - Interactive: ask the batch and wait.
-- Asynchronous (tracker item, issue, comment): post the batch once, where the project takes
-  decisions. Keep working on whatever the answer does not block.
+- Asynchronous (tracker item, issue, comment): post the batch once, where `Decisions` says
+  (`ask in`), else where the task came from. Keep working on whatever the answer does not block.
 - No channel (worker, CI): do not ask. Finish the unblocked part, stop at the gate, and put
   the batch in the report under `Blocked: decision needed`.
+
+## Publishing
+A push, a PR, an issue or a comment is public. Publish only what `Decisions` allows
+(`may publish`), or what the harness grants. If neither says: interactive, ask once;
+asynchronous or no channel, publish nothing and report what is ready to publish.
+Posting a gate's batch where `How to ask` says is asking, not publishing.
 
 ## No answer
 Silence is not approval. Do not take the recommendation and do not start the blocked work.

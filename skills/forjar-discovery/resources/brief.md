@@ -19,7 +19,7 @@ A brief is working state. It links to what is durable and never copies it: terms
 - Waiting: <what> — <owner> — blocks: <branch or "nothing"> — safe default: <value>
 
 ## Conflicts
-- <claim A> (<path:line>) vs <claim B> (<path:line>) — owner: <who chooses>
+- <claim A> (<path:line>) vs <claim B> (<path:line>) — owner: <who chooses>, or Ruling when nobody owns it (structure only)
 
 ## Fog
 - <question not yet precise enough to be a node>

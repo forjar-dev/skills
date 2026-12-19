@@ -26,7 +26,7 @@ Done when
   Local loop: the file's checks after each edit, then the affected tests, then <the verification command> green. Plus <the observable checks>.
 
 Limits
-  - Delivery permissions: <what the project or harness authorizes>. If unspecified, ask before publishing.
+  - Delivery permissions: <the `may publish` of `Decisions`, or what the harness grants>. If unspecified, publish nothing and report what is ready.
   - Do not edit checks, their configuration or their exemption lists.
   - Do not change a contract. If one cannot hold, stop and explain.
 

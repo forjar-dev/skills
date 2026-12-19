@@ -9,8 +9,8 @@ The project already has conventions and wants them enforced. Some are declared (
 3. **Write a convention card** (step 1) for each convention kept, with the breaking snippet taken from a real violation found while collecting.
 4. **Choose the mechanism** (step 3) for all of them, without asking yet.
 5. **Ask once** (below).
-6. **Build, prove and record** (steps 4 to 6) each convention, one at a time.
-7. **Hand over** (step 7) with one report for the whole run.
+6. **Build, prove and record** (steps 4 to 7: build, prove, record, prune) each convention, one at a time.
+7. **Hand over** (step 8) with one report for the whole run.
 
 ## Declared conventions
 

@@ -28,11 +28,11 @@ A cluster is a lead, not a cause. A symptom that spreads evenly across every dim
 
 ## Short recipes
 
-**Flaky test.** Run it alone, many times, then in its suite order, then in random order. Fails only in suite: shared state or order. Fails alone at random: time, randomness, concurrency or an unawaited task. Make the failure frequent (loop, stress, fixed seed) before reading code. Never fix with a retry or a longer sleep.
+**Flaky test.** Run it alone, many times, then in its suite order, then in random order. Fails only in suite: shared state or order. Fails alone at random: time, randomness, concurrency or an unawaited task. Make the failure frequent (loop, stress, fixed seed) before reading code. Never fix it with a retry or a longer sleep; a bounded wait for an asynchronous result in the test (`forjar-testing`) is not a retry.
 
 **Slowness.** Measure where the time goes (profile, trace, query plan) before changing anything. Compare a slow and a fast request of the same route. Check what grew: data, calls per request, payload. Confirm with the same measurement after the change.
 
-**Production incident.** Mitigate first if people are hurt and a reversible step exists. Then read logs and metrics read-only, group by route, version and error class, and line the first failure up with deploys, configs and traffic. Redact secrets and personal data before quoting. Leave an always-on alert as the first-look signal.
+**Production incident.** Mitigate first if people are hurt and a reversible step exists, as an owner or the harness authorizes. Then read logs and metrics read-only, group by route, version and error class, and line the first failure up with deploys, configs and traffic. Redact secrets and personal data before quoting. Leave an always-on alert as the first-look signal.
 
 ## Not required
 

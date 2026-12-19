@@ -9,13 +9,13 @@ A scope is the unit of work: a phase of an approved plan or a self-contained tic
 
 ## Rule zero
 
-The plan, the ticket and the project's conventions win over this skill. When they say to copy a file, its shape wins over any default from the other skills. The project or harness decides how work is delegated and delivered; if neither specifies publication permissions, ask before publishing.
+The plan, the ticket and the project's conventions win over this skill. When they say to copy a file, its shape wins over any default from the other skills. The project or harness decides how work is delegated; publishing follows `forjar-workflow/resources/decisions.md`. Without `may publish` in `Decisions` or a grant from the harness, an asynchronous or no-channel run publishes nothing and reports what is ready to publish.
 
 ## Steps
 
 ### 1. Find the scope
 
-- **With a plan:** ask for it if the user did not name it. Look in `.agents/plans/` or the tracker the plan uses. If more than one matches, pick none: list them with status and date, leave out `status: done`, and ask. The current scope is the first with an unchecked task; if Next step says otherwise, the checkboxes win: say so and correct Next step. When the plan has no checkboxes (an RFC, a design doc), check each "done when" against the code, report what you found and ask where to start. When the plan lives in issues, the rule is in `forjar-plan`, file `resources/plan-in-issues.md`.
+- **With a plan:** ask for it if the user did not name it. Look in `.agents/plans/` or the tracker the plan uses. If more than one matches, pick none: list them with status and date, leave out `status: done`, and ask. The current scope is the first with an unchecked task; if Next step says otherwise, the checkboxes win: say so and correct Next step. When the plan has no checkboxes (an RFC, a design doc), check each "done when" against the code, report what you found and ask where to start. When the plan lives in issues, the rule is in `forjar-plan/resources/plan-in-issues.md`.
 - **Without a plan:** a ticket or a request with its checks is enough. Take its contracts and "done when" as written. If they are missing or the change needs a decision nobody made, say so and use `forjar-plan` instead of inventing them.
 - If the scope is blocked by one that is not done, say which, and offer one that is not blocked, or stop. If everything is done, say so and stop.
 
@@ -23,7 +23,7 @@ Done when you can name the scope, its contracts, its tasks and its "done when".
 
 ### 2. Load only what it needs
 
-Read the scope, the files it says to copy and the convention docs listed in its context. Read `Stage`, `Verify` and `Run` in the `# Project profile` of `AGENTS.md`. Check the working tree: if it holds unrelated changes, say so before touching anything.
+Read the scope, the files it says to copy and the convention docs listed in its context. Read `Stage`, `Verify`, `Run` and `CI` in the `# Project profile` of `AGENTS.md`. Check the working tree: if it holds unrelated changes, say so before touching anything.
 
 Run the verification command before changing anything. Record any pre-existing failure. Resolve the baseline separately or get a decision to proceed with it recorded. Never fix, skip or silence it inside the scope.
 
@@ -34,9 +34,9 @@ Run the verification command before changing anything. Record any pre-existing f
 - Keep refactors and behavior changes separately reviewable. Update the docs the scope affects in the same change.
 - Delegate only independent work on disjoint files, with a subagent that starts with a **fresh window**: it gets the brief of `resources/worker-brief.md` and nothing of this conversation. Its internal tasks converge on the same branch and the same PR. Its report is a claim to verify.
 
-**Raise a decision** when a task is unclear, a contract cannot hold as written, the work needs something beyond the plan or ticket, a check fails and the only way to pass it is editing the check or its exemption list, or the scope turns out larger than one review: stop at the first green point that stands alone and propose the split. Decide alone only what is reversible, in scope and outside every owner: product intent, money, security and permissions, personal data, anything public or sent to a third party, deleting data. Easy to change is not the test. Anything else is a gate: `forjar-workflow/resources/decisions.md`; a reversible choice outside every owner's area is a Ruling, recorded. Ask each gate once with one recommendation worded so "yes" accepts it, and the safe default that applies until someone answers.
+**Raise a decision** when a task is unclear, a contract cannot hold as written, the work needs something beyond the plan or ticket, a check fails and the only way to pass it is editing the check or its exemption list, or the scope turns out larger than one review: stop at the first green point that stands alone and propose the split. Decide alone only what is reversible, in scope and outside every owner: product intent, money, security and permissions, personal data, anything public or sent to a third party, deleting data. Easy to change is not the test. Anything else is a gate: `forjar-workflow/resources/decisions.md`; a reversible choice outside every owner's area is a Ruling, recorded. Ask each gate once with one recommendation worded so "yes" accepts it, and the safe default that applies until someone answers. With no channel, do not ask: put it in the report under `Blocked: decision needed`; a price or a name no fact supports gets no recommendation, only the safe default.
 
-If an approved contract cannot hold with the interfaces that exist, leave the contract and its producer unchanged. Describe the incompatibility, the alternatives and your recommendation, and record the approved decision in the plan's Decisions, or as an ADR when it passes the three gates of `forjar-discovery` before implementing it.
+If an approved contract cannot hold with the interfaces that exist, leave the contract and its producer unchanged. Describe the incompatibility, the alternatives and your recommendation, and record the approved decision in the plan's Decisions, or as an ADR when it passes the three tests of `forjar-discovery/resources/adr-format.md` before implementing it.
 
 ### 4. Local loop in three levels
 
@@ -44,7 +44,7 @@ Iterate cheap to expensive, never skipping to the last:
 
 1. **File:** the test or check of the file just touched, after each edit.
 2. **Affected:** the tests and checks of everything that depends on what changed (the module, its callers).
-3. **Final suite:** the project's full verification command (types, lint, tests), once the scope is complete.
+3. **Final suite:** the `CI` command of the profile (types, lint, tests), once the scope is complete.
 
 Fix what fails at the level where it appears. "Done" requires level 3 green, the scope's "done when" checks and, when behavior changed and there is an entry point, a check in the running application, started with `Run` when the profile has it, with the seed data. Without an entry point, say that nothing can be run yet.
 
@@ -62,7 +62,7 @@ This step is not optional because the scope was small, tests passed or you alrea
 
 - Report what changed, the verification command and its real result, each contract checked against the code, the evaluation, and what you could not check.
 - With a plan, update checked tasks, `updated`, `implemented_by` if the project records provenance, **Next step**, and `status: done` after the last scope. It ends in one of two states, never in between: **evaluated** (every task checked, Next step names the following scope with non-blocking open points) or **not evaluated** (evaluate, and verify if not green, left unchecked; Next step says "finish verification/evaluation" so the next run resumes this scope). Without a plan, the report is the record.
-- If the user corrected you, or the same class of finding has now appeared twice, list it as a candidate for `forjar-rule` (Recurrence). Otherwise say nothing about rules.
+- If the user corrected a convention, list it for `forjar-rule`. If the same class of finding has now appeared twice, or an incident was diagnosed, list it for `forjar-rule` (Recurrence). Otherwise say nothing about rules.
 
 ## What is not done
 
