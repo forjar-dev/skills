@@ -27,7 +27,7 @@ Skip it, in one line, when the task is closed: a fix with its test, a rename, or
 
 Read `Domain docs`, then the ADRs and product docs of the area (journeys, screens, specs), then the code and its tests. Stop when you can explain how the area works today. Never ask what a file answers.
 
-A decision a human approved beats a doc, a doc beats the tests, the tests beat the code. Docs say what was intended; code says what happens. When they disagree, record the **Conflict** in the findings you leave, with both `path:line`, and ask which one governs; never say which is right.
+Docs say what was intended; code says what happens. While you read, weigh evidence in this order: a decision a human approved, then a doc, then the tests, then the code. That order never settles a disagreement. When a doc or decision and the code disagree, record a **Conflict** in the findings you leave, citing both sides with `path:line` (the doc line and the code line, not a summary of them), and ask the owner which one governs. You may recommend one, worded as a question; until the owner answers, the Conflict is Waiting and neither side is the rule.
 
 ### 2. Name the destination
 
