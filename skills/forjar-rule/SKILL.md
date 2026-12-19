@@ -82,7 +82,7 @@ If no rung is both complete and precise, skip to step 6. Conventions of these sk
 
 Keep the failing and passing snippets as tests of the check when the project has a fast place for them. Otherwise create that place with the existing runner. A check that broke silently and a convention everyone follows both show zero errors: only a test tells them apart. The failing snippet must never be picked up by the real lint run.
 
-Confirm the verification command, CI and the pre-commit hook (if any) all run the new check.
+Confirm the verification command, the CI pipeline and the pre-commit hook (if any) all run the new check.
 
 ### 6. Record the convention
 

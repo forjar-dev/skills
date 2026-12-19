@@ -25,7 +25,7 @@ Done when you can name the scope, its contracts, its tasks and its "done when".
 
 Read the scope, the files it says to copy and the convention docs listed in its context. Read `Stage`, `Verify`, `Run` and `CI` in the `# Project profile` of `AGENTS.md`. Check the working tree: if it holds unrelated changes, say so before touching anything.
 
-Run the verification command before changing anything. Record any pre-existing failure. Resolve the baseline separately or get a decision to proceed with it recorded. Never fix, skip or silence it inside the scope.
+Run `CI` before changing anything. Record any pre-existing failure. Resolve the baseline separately or get a decision to proceed with it recorded. Never fix, skip or silence it inside the scope.
 
 ### 3. Implement
 
@@ -43,7 +43,7 @@ If an approved contract cannot hold with the interfaces that exist, leave the co
 Iterate cheap to expensive, never skipping to the last:
 
 1. **File:** the test or check of the file just touched, after each edit.
-2. **Affected:** the tests and checks of everything that depends on what changed (the module, its callers).
+2. **Affected:** `Verify` from the profile, else the tests and checks of everything that depends on what changed.
 3. **Final suite:** the `CI` command of the profile (types, lint, tests), once the scope is complete.
 
 Fix what fails at the level where it appears. "Done" requires level 3 green, the scope's "done when" checks and, when behavior changed and there is an entry point, a check in the running application, started with `Run` when the profile has it, with the seed data. Without an entry point, say that nothing can be run yet.

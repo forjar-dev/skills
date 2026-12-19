@@ -64,7 +64,7 @@ Decide at every step boundary, not when the window is full:
 
 - **Continue** in the same context when the next step reads what is already loaded and serves the same goal.
 - **Subagent with a fresh window** when the step reads a lot to return a little (exploration, a wide search), is independent work with disjoint files, or needs a reviewer unanchored by your conclusion. Give it the goal, the contracts and the files it owns; it returns conclusions, not dumps. Never hand it your verdict to confirm.
-- **Compact** when the task continues but the window carries stale detail (finished exploration, long logs). Before compacting, save decisions, contracts and the next step in the plan or `AGENTS.md`, so the summary can lose everything else.
+- **Compact** when the task continues but the window carries stale detail (finished exploration, long logs). Before compacting, save decisions, contracts and the next step in the plan, or the report when there is none, so the summary can lose everything else.
 
 ## Where each thing lives
 
@@ -78,7 +78,7 @@ Each piece of knowledge goes in the cheapest layer that enforces it:
 | Checks: types, lint, architecture tests, hooks | Every rule a machine can verify | The error says what to do instead. Added with `forjar-rule`. |
 | Tests | The behavior | If code and test disagree, the test expresses the intent. |
 | Specs | The promised behavior | Changes are proposed as a delta against the spec. |
-| Decisions | Hard-to-reverse choices and why | `docs/adr/`, only past the three tests of `forjar-discovery/resources/adr-format.md`. |
+| ADRs | Hard-to-reverse choices and why | `docs/adr/`, only past the three tests of `forjar-discovery/resources/adr-format.md`. |
 | Product | Users, journeys, decided rules | `docs/product.md`, created lazily. |
 | Plans | The work of one task, with its state | `.agents/plans/` or issues, created with `forjar-plan`. |
 
@@ -90,7 +90,7 @@ Each piece of knowledge goes in the cheapest layer that enforces it:
 ## Specs
 
 - Normative present tense (`SHALL`), one requirement per behavior, observable behavior only (no tables, classes or frameworks), unique names, scenarios in `WHEN` / `THEN` with concrete values from tests and fixtures.
-- Extracting specs from code: authority is contracts > implementation > tests > docs; classify each behavior as intended and verified, bug, accidental or dead.
+- Extracting specs from code: classify each behavior as intended and verified, bug, accidental or dead; a doc and the code that disagree is a Conflict (`forjar-discovery`).
 
 ## Commits and PRs
 
