@@ -46,7 +46,7 @@ Mark each fact `verified` (with its source) or `inferred`. Before saying somethi
 
 ### 4. Ask one round
 
-The round is the frontier: every open decision whose prerequisites are settled. Ask only what changes the product, a boundary or a contract, spends outside the budget, or belongs to an owner. At most five, numbered, each with your recommendation worded so "yes" accepts it, what it changes, and the safe default. Owners, lanes and run modes: `forjar-workflow/resources/decisions.md`.
+The round is the frontier: every open decision whose prerequisites are settled. Ask only what changes the product, a boundary or a contract, spends outside the budget, or belongs to an owner. At most five, numbered, each in the form "Decision · recommendation (yes accepts it) · safe default if nobody answers", with what it changes. Owners, lanes and run modes: `forjar-workflow/resources/decisions.md`.
 
 - Interactive: ask, wait, recompute the frontier, repeat while answers open new questions.
 - Asynchronous or no channel: one round, posted once. A reversible choice outside any owner's area proceeds as a **Ruling**. Anything else is **Waiting** and stops only its branch.
@@ -64,7 +64,7 @@ A decision lives in one place. Link to it; never copy it.
 
 ### 6. Stop and hand off
 
-Done when every question that changes a contract or a phase is Decided, a Ruling or Waiting, the fog is empty or deferred on purpose, and the human has confirmed the destination. Hand off to exactly one:
+Done when every question that changes a contract or a phase is Decided, a Ruling or Waiting, the fog is empty or deferred on purpose, and the human has confirmed the destination. Hand off to exactly one, and name the next skill, not the shape of the work:
 
 - **`forjar-plan`**: the destination is clear and fits one scope.
 - **`forjar-roadmap`**: the value is an unproven bet, or the work is more than one scope.
@@ -77,7 +77,7 @@ When the fog is real (several sessions, teams or unknowns), keep one brief with 
 
 ## What is not done
 
-- Writing code, tickets or the plan's phases. A probe is thrown away.
+- Writing code, tickets, the plan's phases, or naming the methods, endpoints or use cases of the coming scope. A probe is thrown away.
 - Asking facts, one question at a time in async mode, or a second round to fill a template.
 - Saying a human decided what they did not, or calling a doc true without a source.
 - ADRs for easy choices, glossary entries for programming terms, a brief for a closed task.
