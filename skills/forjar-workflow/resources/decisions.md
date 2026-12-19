@@ -28,4 +28,5 @@ The harness says which. If it does not, assume you cannot wait.
 Silence is not approval. Do not take the recommendation and do not start the blocked work.
 Do the safe default only if it is reversible, labeled `pending approval`. Ask again once, in
 the same place, only if a fact changed. Never report as approved what no human accepted.
+`Waiting`: a gate asked and not yet answered; it stops only its branch, never the rest.
 More than five Rulings in one scope means the plan was underspecified: go back to it.

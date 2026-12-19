@@ -27,8 +27,7 @@ Done when you can state the goal in one to three sentences and what is out of sc
 
 - For each affected area, identify the relevant use cases, entities, ports, adapters and tests. Record paths, conventions, the best file to imitate and anything that contradicts the docs.
 - Compare each implementation with its tests before settling a contract or convention. Name the neighboring suite that demonstrates the runner, doubles and test data.
-- Read only the docs the `AGENTS.md` map points to for this task.
-- Read the area's `Domain docs` first: an ADR is precedent, the product page says what was decided.
+- Read only the docs the `AGENTS.md` map points to for this task, and the area's `Domain docs` first: an ADR is precedent, the product page says what was decided.
 - Before stating that something does not exist, search for it by name: a truncated listing is not evidence.
 
 Done when you know which files the change touches, which existing feature to copy, and which conventions apply.
