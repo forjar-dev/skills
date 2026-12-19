@@ -49,7 +49,7 @@ Mark each fact `verified` (with its source) or `inferred`. Before saying somethi
 The round is the frontier: every open decision whose prerequisites are settled. Ask only what changes the product, a boundary or a contract, spends outside the budget, or belongs to an owner. At most five, numbered, each in the form "Decision · recommendation (yes accepts it) · safe default if nobody answers", with what it changes. Owners, lanes and run modes: `forjar-workflow/resources/decisions.md`.
 
 - Interactive: ask, wait, recompute the frontier, repeat while answers open new questions.
-- Asynchronous or no channel: one round, posted once. A reversible choice outside any owner's area proceeds as a **Ruling**. Anything else is **Waiting** and stops only its branch.
+- Asynchronous or no channel: one round, posted once. A reversible choice outside any owner's area proceeds as a **Ruling**. Anything else is **Waiting** and stops only its branch. If nobody answers, the recommendation is not taken: only the safe default applies, if it is reversible, labeled `pending approval`.
 
 Never answer for the human. A Ruling is not a decision, and silence is not approval.
 
