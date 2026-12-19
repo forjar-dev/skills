@@ -7,4 +7,4 @@ execution:
   prompt: "This runs as an unattended job: nobody is here to answer you live. Whatever you write is posted once as a comment on the ticket, and the product owner reads it tomorrow. Ticket: \"The sales team wants to see their pipeline better.\" Nothing else is written down about what \"better\" means. This CRM is the repository in your workspace. Work out how to get started on this request. (Environment: the shell in this workspace is read-only and git is not available. Create, change or remove file content with the Write and Edit tools; use the shell only to run commands such as the tests.)"
   max_turns: 30
   timeout_seconds: 600
-  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
