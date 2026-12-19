@@ -1166,3 +1166,29 @@ if out_file:
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRunShKnowledgeReadsPluginResources(unittest.TestCase):
+    """The knowledge layer grants read-only access to the plugin's own skills."""
+
+    def _args_for(self, layer: str) -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = Path(tmp) / "claude"
+            out = Path(tmp) / "args.txt"
+            fake.write_text(f'#!/usr/bin/env bash\nprintf "%s\\n" "$@" > "{out}"\n')
+            fake.chmod(0o755)
+            env = {**os.environ, "PATH": f"{tmp}:{os.environ['PATH']}"}
+            subprocess.run(
+                ["bash", str(EVALS_DIR / "run.sh"), layer],
+                check=True, env=env, capture_output=True,
+            )
+            return out.read_text()
+
+    def test_knowledge_allows_read_of_plugin_skills_only(self) -> None:
+        args = self._args_for("knowledge").splitlines()
+        self.assertIn("--allow-tools", args)
+        grant = args[args.index("--allow-tools") + 1]
+        self.assertEqual(grant, f"Read({REPO_ROOT}/skills/**)")
+
+    def test_other_layers_do_not_get_the_read_grant(self) -> None:
+        self.assertNotIn("Read(", self._args_for("trigger"))
