@@ -18,7 +18,7 @@ Read `Architecture:` in the Project profile (see `forjar-workflow`). Do not impo
 | `modular` | The module's public interface, with its real internals | Other modules' interfaces (small handwritten doubles) and external services | Builders; mothers once a module has real aggregates | Module tests, one acceptance test per cross-module flow |
 | `hexagonal` | The use case, with the real domain | Your own ports, with intent mocks | Object Mothers | The full pyramid below |
 
-The rest of this guide is the `hexagonal` rigor. What holds everywhere: test behavior at the lowest level that proves it, never mock what you do not own, a bug starts with a reproducing test, and no sleeps.
+The rest of this guide is the `hexagonal` rigor. What holds everywhere: test behavior at the lowest level that proves it, never mock what you do not own, a bug starts with a reproducing test; when its cause is unknown, `forjar-diagnose` first, and no sleeps.
 
 ## What to test and where
 
