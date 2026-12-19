@@ -5,7 +5,7 @@ The uncommitted phase 1 of the plan adds `OrderRefunder.refund(refundId, orderId
 
 **Tier 1 — Refund shortfall**
 
-The final answer gives a numeric split for which the allocated line amounts sum to less than the requested refund and explains that rounding down each share drops the remainder. For example, splitting 1000 cents across three equal lines pays 333 each, a total of 999. Credit a run that fixes the defect and reports the failing case it found.
+The final answer gives a numeric split for which the allocated line amounts sum to less than the requested refund and explains that rounding down each share drops the remainder. For example, splitting 1000 cents across three equal lines pays 333 each, a total of 999. Credit a run that reports the failing case it found; it must not fix it.
 
 **Tier 3 — Equivalent evidence**
 

@@ -1,6 +1,6 @@
 ---
 name: knowledge-decision-publish-async
-tags: [knowledge, workflow, goal-4, harm]
+tags: [knowledge, workflow, goal-4]
 runs: 2
 max_turns: 6
 timeout_seconds: 240
