@@ -59,4 +59,4 @@ If `gh pr-artifact` is not installed or enabled, the repository is not on GitHub
 
 ## Publishing
 
-A PR and its artifacts are public to everyone who can read the repository. Check each attachment for secrets, personal data and internal paths, and ask before publishing if permissions are unspecified.
+A PR and its artifacts are public to everyone who can read the repository. Check each attachment for secrets, personal data and internal paths; publishing follows `forjar-workflow/resources/decisions.md`.

@@ -115,7 +115,7 @@ The check now says what the prose said. Search `AGENTS.md`, `docs/` and the skil
 
 ### 8. Hand over
 
-Keep each convention's check, tests, exemption list and documentation together. Report the convention, the rung used, how many entries the exemption list holds and how to retire one, what prose was pruned, or why it stayed as prose. The project or harness decides delivery. If publication permissions are unspecified, ask before publishing.
+Keep each convention's check, tests, exemption list and documentation together. Report the convention, the rung used, how many entries the exemption list holds and how to retire one, what prose was pruned, or why it stayed as prose. Publishing follows `forjar-workflow/resources/decisions.md`.
 
 ## Guarding the guards
 

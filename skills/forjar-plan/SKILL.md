@@ -34,7 +34,7 @@ Done when you know which files the change touches, which existing feature to cop
 
 ### 3. Concept, then interview by frontier
 
-For a large or open change, write the **Concept** first: 3 to 5 lines with the problem, the approach, what the user will see and what is out. With a discovery outcome, its destination is the Concept: copy it, do not rewrite it. Get it validated before any phase or contract. A small or closed change skips it.
+For a large or open change, write the **Concept** first: 3 to 5 lines with the problem, the approach, what the user will see and what is out. With a discovery outcome, its destination is the Concept, already confirmed: copy it, do not rewrite it or validate it again. Otherwise get it validated before any phase or contract. A small or closed change skips it.
 
 If discovery already asked, ask only what its answers turned into a new contract question. Owners and run modes: `forjar-workflow/resources/decisions.md`. Then ask once, one round of at most five questions, split by who can answer:
 
@@ -42,7 +42,7 @@ If discovery already asked, ask only what its answers turned into a new contract
 - **Decisions** (a product or architecture choice, a trade-off, a wording) are the human's: one per question, with a recommended option and a reason. Ask only what changes a contract or a phase, and nothing already decided. Never ask about the plan itself (language, location, granularity): decide that and say what you chose.
 - **Empirical doubts** (will this API accept it, is this fast enough) are neither: run a cheap probe or prototype, throw it away, and record the answer under Decisions.
 
-While a decision changes a contract or the order of delivery, present the open questions on their own, then the phases once they are settled.
+While a decision changes a contract or the order of delivery, present the open questions on their own, then the phases once they are settled. In an asynchronous run (`forjar-workflow/resources/decisions.md`), send it all as one message instead: the Concept, the open questions with their recommendation, and the phases and contracts as they stand if every recommendation is accepted. A "yes" accepts all of it; save nothing before it.
 
 Done when nothing that changes a contract or a phase is still open.
 
@@ -63,7 +63,7 @@ Everything in the plan in the project's working language, one language for every
 
 ### 6. Offer the next step
 
-Record where the approved plan lives and which phase is ready to implement. The project or harness decides how the work proceeds. If it gives no permission to publish, ask before publishing the plan.
+Record where the approved plan lives and which phase is ready to implement. Publishing the plan follows `forjar-workflow/resources/decisions.md`.
 
 ## Shape of the plan
 
@@ -87,7 +87,7 @@ Next step   one sentence: which phase comes next
 - **New tooling.** A new dependency gets its own phase only when it carries risk or unblocks parallel phases; otherwise it travels in the first phase that needs it.
 - **Copy the neighbor.** Each task names the existing code to imitate: "copying `RestockAlertRequester`".
 - **Few tests.** Prove each behavior with as few tests as possible, at the lowest level.
-- **Done when.** Each phase ends with observable checks. When the phase changes behavior at a public entry point, name the check that exercises it there and the result it should produce. A command and its result, a screen and what it shows, or a request and its response can be sufficient.
+- **Done when.** Each phase ends with observable checks. When the phase changes behavior at a public entry point, name the check that exercises it there and the result it should produce. A command and its result, a screen and what it shows, or a request and its response can be sufficient. When the scope carries a `Signal` from its roadmap ticket, the phase that ships it emits it.
 - **Fixed ending.** Each phase ends with these two tasks, in order. `forjar-implement` runs them as its own closing steps, so they are the last thing done in the phase:
   1. Run the project's full verification command (`CI` in the profile) and fix what fails.
   2. Evaluate the contracts, review and evidence with `forjar-evaluate` at the level stated in the phase. Record the outcome and the next step.

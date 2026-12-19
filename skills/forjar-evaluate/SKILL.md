@@ -1,6 +1,6 @@
 ---
 name: forjar-evaluate
-description: "Evaluate a finished change on three separate axes (contracts, architecture and standards, adversarial testing), capture evidence and write a PR readable in 60 seconds with PR Artifacts. Writing new tests belongs to forjar-testing."
+description: "Evaluate a finished change, yours or one you were asked to review, on three separate axes (contracts, architecture and standards, adversarial testing), capture evidence and write a PR readable in 60 seconds with PR Artifacts. Writing new tests belongs to forjar-testing."
 ---
 
 # Evaluate
@@ -14,6 +14,10 @@ The project's checks, PR template and review rules win. If the repository has a 
 ## Mechanical changes
 
 A change with no behavior (docs, configuration, a rename) takes a short path: run the checks, confirm nothing still uses the old name, and report in about five lines: the verdict, the check result and what you could not see. The verdict is "Ready." unless something in the change is wrong, or "Ready, with open points" when a check could not run. A problem in code the change did not touch is one line at the end.
+
+## Review only
+
+When you were asked to review a change you did not write (a PR, a branch, a diff), you are the independent review. Do step 1, then step 3 with the questions and report format of `resources/review-brief.md`, and stop: do not delegate it, fix it, write its PR or publish. Without a plan, rebuild the contracts from the PR and its ticket and mark them `unapproved`. A finding in an owner's area (money, security, personal data, a public contract) leaves the verdict at "Ready, with open points" until that owner confirms.
 
 ## Steps
 
@@ -33,7 +37,7 @@ Run the verification command and record the exact command and its real result. F
 
 Each axis gets its own result and its own verdict. Never blend them in one score.
 
-**A. Contracts / Spec.** For each approved contract, confirm in the diff that it exists as agreed: names, signatures, event attributes, test suites and case names, schema, copy. Compare by meaning under the repository's conventions; name the difference without calling it a mismatch. Then the other way: a public contract the plan did not list is scope creep; a listed test missing, renamed or weakened is a finding; behavior the contracts defer is at most an open point; a check, its configuration or its exemptions changed without being asked is a finding. Approved mockups and copy are contracts too. A Ruling in an owned area (`forjar-workflow/resources/decisions.md`) is a finding.
+**A. Contracts / Spec.** For each approved contract, confirm in the diff that it exists as agreed: names, signatures, event attributes, test suites and case names, schema, copy. Compare by meaning under the repository's conventions; name the difference without calling it a mismatch. Then the other way: a public contract the plan did not list is scope creep; a listed test missing, renamed or weakened is a finding; behavior the contracts defer is at most an open point; a check, its configuration or its exemptions changed without being asked is a finding. Approved mockups and copy are contracts too. A Ruling in an owned area (`forjar-workflow/resources/decisions.md`) is a finding. A scope with a `Signal` emits it: show where.
 
 **B. Architecture / Standards.** The knowledge skills that apply (`forjar-architecture`, `forjar-hexagonal-architecture`, `forjar-domain-modeling`, `forjar-infrastructure`, `forjar-testing`, `forjar-clean-code`, `forjar-frontend`) and the `Architecture` of the profile. Look for Fowler's smells in the diff: Shotgun Surgery, Feature Envy, Data Clumps, Primitive Obsession, Speculative Generality, Middle Man, Divergent Change, Long Parameter List. Each finding cites the line of the doc it breaks. Under `pre-users`, compatibility shims and flags are findings. A change that contradicts an ADR or the product page of the area is a finding; cite its line.
 
@@ -76,7 +80,7 @@ Done when someone who did not run the code can see the change, or you said why t
 
 ### 7. Report the result
 
-Present the checks, the three axes, confirmed findings, evidence and requested text; omit empty sections. The project or harness decides delivery; if publication permissions are unspecified, ask before publishing (a PR and its artifacts are public). With a plan, its status and next step reflect the verdict; offer to check unchecked tasks. If the user corrected a convention, list it for `forjar-rule`. If the same class of finding has now appeared twice, or an incident was diagnosed, list it for `forjar-rule` (Recurrence). Otherwise say nothing about rules.
+Present the checks, the three axes, confirmed findings, evidence and requested text; omit empty sections. Publishing follows `forjar-workflow/resources/decisions.md` (a PR and its artifacts are public). With a plan, its status and next step reflect the verdict; offer to check unchecked tasks. If the user corrected a convention, list it for `forjar-rule`. If the same class of finding has now appeared twice, or an incident was diagnosed, list it for `forjar-rule` (Recurrence). Otherwise say nothing about rules.
 
 ## What is not done
 

@@ -20,13 +20,14 @@ One block in the root `AGENTS.md` that every skill reads. This is the only templ
 - Verify: <fast local command> · CI: <full verification command>
 - Run: <command that starts the app from an empty state> · ready when <signal> (details: <doc>)
 - Observe: <where logs, metrics and errors live, and the read-only query for one request or error class>
+- Decisions: owners <area → who: product, money, security, data> · ask in <where gates are posted> · may publish <nothing | branch | PR | issues>
 - PR Artifacts: github (gh pr-artifact) | inline
 - Domain docs: <optional: GLOSSARY.md, docs/adr/, docs/product.md, docs/architecture.md>
 ```
 
 Without the block, deduce `Stage` and `Architecture` from the code and context, and ask once, only if the answer changes the result. Never assume `live` for a new project without users. To create it in a repo: `resources/bootstrap.md`.
 
-`Domain docs` is what discovery and plan read first about an area, and where settled terms, decisions and product rules are written.
+`Domain docs` is what discovery and plan read first about an area, and where settled terms, decisions and product rules are written. `Decisions` names who owns each area, where gates are asked and what an agent may publish; `resources/decisions.md` says what happens without it.
 
 | Area | `prototype` (disposable, no users) | `pre-users` (MVP, no external users) | `live` (users or consumers) |
 |---|---|---|---|
@@ -54,7 +55,7 @@ Without the block, deduce `Stage` and `Architecture` from the code and context, 
 | Names, signatures, smells, refactors | `forjar-clean-code` |
 | Components, state, styles, accessibility | `forjar-frontend` |
 
-Facts are found, decisions have owners: who decides, the Ruling and gate lanes and how to ask in each kind of run are in `resources/decisions.md`. The project or the harness decides how work is delegated, reviewed and delivered; if neither says who may publish, ask before publishing.
+Facts are found, decisions have owners: who decides, the Ruling and gate lanes and how to ask in each kind of run are in `resources/decisions.md`. The project or the harness decides how work is delegated, reviewed and delivered; what may be published: `resources/decisions.md`.
 
 ## Context boundaries
 

@@ -9,7 +9,7 @@ A scope is the unit of work: a phase of an approved plan or a self-contained tic
 
 ## Rule zero
 
-The plan, the ticket and the project's conventions win over this skill. When they say to copy a file, its shape wins over any default from the other skills. The project or harness decides how work is delegated and delivered; if neither specifies publication permissions, ask before publishing.
+The plan, the ticket and the project's conventions win over this skill. When they say to copy a file, its shape wins over any default from the other skills. The project or harness decides how work is delegated; publishing follows `forjar-workflow/resources/decisions.md`.
 
 ## Steps
 

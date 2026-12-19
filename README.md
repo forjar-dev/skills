@@ -43,12 +43,12 @@ In the Claude app, go to Customize → Plugins → Add → Add marketplace, ente
 | `forjar-clean-code` | Naming, functions, classes, smells and refactorings, design patterns, simple design |
 | `forjar-infrastructure` | Adapters, event bus, retries and dead letters, transactions, outbox and inbox, caching, projections, schema |
 | `forjar-frontend` | How much architecture a client needs, components, state, UI tests, CSS architecture, accessibility |
-| `forjar-workflow` | The decide, delegate, evaluate loop, the `# Project profile` in `AGENTS.md` (Stage, Architecture, Verify, Run, Observe, PR Artifacts), memory layers, specs, commits and scaffolding |
+| `forjar-workflow` | The decide, delegate, evaluate loop, the `# Project profile` in `AGENTS.md` (Stage, Architecture, Verify, Run, Observe, Decisions, PR Artifacts), memory layers, specs, commits and scaffolding |
 | `forjar-discovery` | Making a loose request or an unfamiliar area explicit before planning: facts found, one round of decisions with recommendations, terms in `GLOSSARY.md`, hard-to-reverse choices as ADRs, and a hand-off to plan or roadmap |
 | `forjar-diagnose` | Finding the cause of a failure nobody understands: count and split the symptom, a signal that can go red, three to five falsifiable hypotheses, a confirmed cause with its counterfactual, and the first-look signal that would have shown it |
 | `forjar-plan` | A short Concept validated first, then approved plans with decisions, vertical phases, public contracts, migrations by `Stage` and resumable state |
 | `forjar-implement` | Implement an approved phase or a self-contained ticket, verify its contracts and record the outcome and next step |
-| `forjar-evaluate` | Review of completed changes on three separate axes (contracts, architecture and standards, adversarial proof), a short PR (Problem, Summary, Merge Danger) and evidence as PR Artifacts (`gh pr-artifact`, with an inline fallback) |
+| `forjar-evaluate` | Review of completed changes on three separate axes (contracts, architecture and standards, adversarial proof), a short PR (Problem, Summary, Merge Danger), or a review-only pass on someone else's change and evidence as PR Artifacts (`gh pr-artifact`, with an inline fallback) |
 | `forjar-rule` | Turning a convention into a check that fails in seconds: the lowest mechanism that covers it completely and precisely, an exemption list for old code that only shrinks, seen failing then passing, a short doc for the why. Also harvests the conventions a repository already follows and, in Recurrence mode, turns a class that happened twice into a check |
 | `forjar-roadmap` | Lean planning without bureaucracy, for any ticket tool: bets with a hypothesis, a scope budget instead of time, cohesive vertical scopes that land as one solid PR, dependencies, waves, instrumentation, iterating on data |
 

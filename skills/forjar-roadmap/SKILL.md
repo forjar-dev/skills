@@ -90,7 +90,7 @@ Done when: wave 0 is small, every scope in the current wave has an owner, and wo
 
 ### 6. Ship and instrument
 
-- Done is in production with its signal visible. Merged is not done.
+- Done is in production with its signal visible. Merged is not done (a plan's `status: done` means merged, not this).
 - Instrumentation is part of the scope: one event per core step plus success, errors of the new path, and one dashboard or query linked from the ticket. Name one guardrail metric that must not worsen.
 - `live`: release apart from deploy, with a rollback known before. `pre-users`: ship directly. `prototype`: just run it.
 
@@ -112,7 +112,7 @@ One page, three horizons: **Now** (bets in progress, one to three: framed, scope
 - A date appears only when real and external (a contract, a regulation), marked as such.
 - Triage of a backlog: one argued verdict per item (Now, Next, Later, deleted). Carried-over estimates are discarded.
 - Choosing what enters Now: does it serve the goal; what is lost without it against its scope budget; first what teaches most. Argue the top three in a sentence each.
-- Use the tool's own vocabulary (`resources/techniques.md`). Agree scopes and order before publishing, check duplicates, and ask first if permissions are unspecified.
+- Use the tool's own vocabulary (`resources/techniques.md`). Agree scopes and order before publishing and check duplicates; publishing follows `forjar-workflow/resources/decisions.md`.
 
 ## Work that is not a bet
 
