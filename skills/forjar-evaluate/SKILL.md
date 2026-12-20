@@ -1,6 +1,6 @@
 ---
 name: forjar-evaluate
-description: "Evaluate a finished change, yours or one you were asked to review, on three separate axes (contracts, architecture and standards, adversarial testing), capture evidence and write a PR readable in 60 seconds with PR Artifacts. Writing new tests belongs to forjar-testing."
+description: "Evaluate a finished change, yours or one you were asked to review, before it is committed or merged, a rename or docs fix included: contracts, architecture and standards, adversarial testing, evidence, and a PR readable in 60 seconds. Writing new tests belongs to forjar-testing."
 ---
 
 # Evaluate
@@ -47,11 +47,11 @@ Each axis gets its own result and its own verdict. Never blend them in one score
 
 The author's reading is anchored on its own intent. Get a second that is not. **Level:** the plan's `Review:` line, or decide by what the change touches, never by its size:
 
-- **independent, high risk**: money, personal data, authentication or permissions, concurrency, a migration, or deleting data. Needs expertise in that risk and evidence of its failure modes.
+- **independent, high risk**: money, personal data stored, exported or sent somewhere new (a new table or column holding it, an export, a send to a third party; not reading it or passing it on as before), authentication or permissions, concurrency, a migration, or deleting data. Needs expertise in that risk and evidence of its failure modes.
 - **independent**: the first piece of its kind, a public contract changed beyond the plan, or a new collaboration between contexts.
 - **self**: none of the above applies, and it copies an existing neighbor inside the approved or derived contracts, or is mechanical. Identify the precedent.
 
-An independent reviewer did not author the change and has none of its working context; give it the diff, the contracts and the convention paths, never your reasoning or conclusion (`resources/review-brief.md`). Record a required review as pending until its findings arrive and verify each as in axis C. At level self, make a separate pass yourself reading only the diff and contracts. A "self" change that does not follow its neighbor goes up to independent. Run the review before reporting, not after the fixes. Skip a required review only when no reviewer can be launched here: say so and why in one line, and the verdict is at most Ready, with open points.
+An independent reviewer did not author the change and has none of its working context; give it the diff, the contracts and the convention paths, never your reasoning or conclusion (`resources/review-brief.md`). Launch it once the change meets its contracts, before the verdict, and verify each finding as in axis C. With a contract broken the verdict is Not ready, and the review runs on the fixed version. At level self, make a separate pass yourself reading only the diff and contracts. A "self" change that does not follow its neighbor goes up to independent. Only when this environment has no subagent tool, say so in one line; the verdict is then at most Ready, with open points.
 
 Done when every confirmed finding is fixed or listed for the user.
 
@@ -73,8 +73,8 @@ Done when someone who did not run the code can see the change, or you said why t
 
 ### 6. Write the PR and publish artifacts
 
-- Use the repository's template or `resources/pr-template.md`: Problem, Summary, **Merge Danger** (Door, Blast radius, Undo, Did not check; Manual steps only if any), Artifacts & Verification. A reader decides in under 60 seconds; logs and long evidence go to artifacts.
-- Publish `research`, `evidence` and `review` artifacts only when they help the reviewer, following `resources/pr-artifacts.md`. Outside GitHub or without the extension, use its fallback.
+- Use the repository's template or `resources/pr-template.md`: Problem, Summary, **Merge Danger** (Door: two-way or one-way, and why; Blast radius; Undo; Did not check; Manual steps only if any), Artifacts & Verification. A reader decides in under 60 seconds; logs and long evidence go to artifacts.
+- Publish `research`, `evidence` and `review` artifacts only when they help the reviewer, following `resources/pr-artifacts.md`. Outside GitHub or without the extension, put the compact evidence in the PR body and say in Did not check that no artifact was published.
 - **Verdict**, first line of the report: **Not ready** (a red check, a contract missing or changed, a confirmed finding that breaks promised behavior, loses data or opens a security hole), **Ready, with open points** (everything holds; some point or check is open; findings about unspecified behavior are decisions with your recommendation), or **Ready.**
 - When not ready, still write the text, marked as a draft with blocking findings on top. Every sentence is true today: never write what will be true after the fixes.
 

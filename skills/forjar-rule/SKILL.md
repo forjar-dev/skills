@@ -15,7 +15,7 @@ Work with what the project already runs: its type checker, linters, test runner,
 
 - **From a correction** (default). The convention is the gap between what you wrote and what the user wanted, or what the user describes. One convention per run.
 - **Harvest**. The project already has conventions, written down or only visible in the code, and wants them enforced. Read `resources/harvest.md`: it says how to collect them and how it changes the steps below.
-- **Recurrence**. The same mistake happened a second time, or an incident was diagnosed. Read `resources/recurrence.md`: it says what counts as a class and which layer takes it.
+- **Recurrence**. The same class of mistake happened a second time, or an incident was diagnosed. A single review finding is not a class: fix it and write nothing (no check, no doc line, no memory line). From the second finding or the incident, take the highest layer that holds the class: remove its cause, then a check, then a short doc marked `Not checked:`, then one line in the project's memory; never a lessons file. `resources/recurrence.md` says how to find both cases and what to report.
 
 ## What makes a good check
 
