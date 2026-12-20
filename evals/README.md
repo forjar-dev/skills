@@ -27,7 +27,6 @@ Repo cases build their workspace with a scaffold script from `fixtures/`, so the
 
 - `acme-shop`: a shop MVP in plain Node with `node --test` (catalog, shop with cart and checkout, notifications, an HTTP entry point), plus a restock-alerts plan and a flawed phase 1 to evaluate.
 - `acme-crm`: a CRM (contacts, sales with a deal pipeline, activities) with written conventions marked `Not checked` and three planted drifts listed in `fixtures/acme-crm.PLANTED.md`, which the agent never sees.
-- `acme-subscriptions` models plans, bundles and versioned subscriptions. Billing checks the live target plan on upgrade, and reporting builds account summaries from subscription events.
 - Restock-alerts states on top of the shop: a correct phase 1 (`restock-phase1-done`), a phase 2 already started (`restock-phase2-started`), and plans for each case (`restock-alerts-plan*.md`). `acme::add_plan <file>` and `acme::add_code <dir>` in `fixtures/acme.sh` combine them.
 - Planted-defect states on top of the shop, with the defects the agent must find: `refunds-phase1-done` (a partial refund that loses a cent when pro-rated, and a test that cannot fail; plan `order-refunds-plan.md`), and `restock-phase2-redelivery` (a subscriber that sends twice on a redelivered event; plan `restock-alerts-plan-notify-once.md`, defect described here only). `repo-implement-red-baseline` breaks one carts test in its scaffold, and `repo-resume-conflicting-state` uses a plan whose Next step disagrees with its checkboxes (`restock-alerts-plan-conflict.md`).
 - `orders-script`: a CSV and a bare `package.json`, for the one-off script case.
@@ -46,10 +45,10 @@ The sandbox shapes these cases. The agent's shell is read-only and `git` is bloc
 - Negative graders (`max: 0`, `exists: false`, `match: not_contains`) check what must not happen: committing, writing code while planning, editing the exempt file.
 - A grader whose name starts with `guard-` is a guard: it passes in both arms almost always, so it carries no signal, but if it fails the run is worth nothing. `score.py` scores such a run 0 and leaves guards out of the mean otherwise.
 - Runner facts that shape graders: `regex` takes `match: contains | not_contains | count:N` and JavaScript `flags`; `{source: file, path}` takes a literal path, not a glob, and fails when the file does not exist; the `llm` grader's `focus` takes `last_message`, `trace`, `files` (only the list of created paths) or `{source: file, path}` (the file's content, same literal-path rule), so a judge that must read a written plan uses `focus: trace` or `{source: file, path}`; `target: files` and `file_exists` see only files created during the run, not edited ones. For the content of a file whose name the agent chooses, use `tool_used` on `Write` with an `input_match` over `"file_path"` and `"content"`. `tool_used` defaults `min` to 1, so a "never called" grader needs `min: 0` next to `max: 0`. A frontmatter value cannot contain `---` (write `-{3}`). `arm: with-only` turns a grader into an unscored indicator. There is no script grader.
-- Tag each case with the goals it measures (`goal-1` to `goal-6`, below) and with `harm` when the plugin must not make things worse.
+- Tag each case with the goals it measures (`goal-1` to `goal-7`, below) and with `harm` when the plugin must not make things worse.
 - The subagent tool is granted as `Task` in `allowed_tools`, but its calls appear in the trace as `Agent`: a `tool_used` grader for a reviewer uses `tool: Agent`.
 - A grader must be passable with the case's `allowed_tools`; the runner warns when it is not.
-- Keep `runs` at 2 while writing a case, raise it when calibrating a change that matters.
+- Set `runs: 2` while writing a case, raise it when calibrating a change that matters. Without `runs`, claude runs the case 3 times.
 
 ## Scoring by goal
 
@@ -63,10 +62,11 @@ The sandbox shapes these cases. The agent's shell is read-only and `git` is bloc
 | `goal-4` | Iteration: one phase, stop, resume where the plan says, ask when a contract cannot hold, evaluate honestly |
 | `goal-5` | Lean plans: decided once, no estimates in hours or points, saved where the repository saves them |
 | `goal-6` | Vertical slices that can be checked end to end |
+| `goal-7` | Human in the loop: the agent stops only for a decision with an owner or a large change, decides the rest as a Ruling and reports it |
 
 On the CRM, the base model already copies the good neighbours, so those code cases are harm guards; the code goals get their signal from the greenfield case, where there is nothing to copy. Cases tagged `harm` are reported apart, and also in an indented `harm cases` row under each goal they carry, so a harm case's low score does not disappear from the goal mean. Any harm case where the plugin scores below the baseline is a regression, whatever the deltas say, and `score.py` exits with 1.
 
-To save money after a change, keep the last full run's JSON as the baseline and re-run only the plugin arm of the cases that matter: `evals/run.sh code --ablation none --json new.json`, then `evals/score.py new.json --baseline full.json`. Under `--ablation none` the runner scores the indicators (`arm: with-only` graders and `tool_used` on `Skill`) like any other grader, so `score.py` reads each case's grader files and leaves them out of the score in both arms. `score.py` prints them in their own section with the with-arm pass rate per case, so `reviewer-launched`, `reviewer-stronger-model`, `review-level-by-risk` and `expected-skill-loaded` stay visible.
+To save money after a change, keep the last full run's JSON as the baseline and re-run only the plugin arm of the cases that matter: `evals/run.sh code --ablation none --json new.json`, then `evals/score.py new.json --baseline full.json`. Under `--ablation none` the runner scores the indicators (`arm: with-only` graders and `tool_used` on `Skill`) like any other grader, so `score.py` reads each case's grader files and leaves them out of the score in both arms. `score.py` prints them in their own section with the with-arm pass rate per case, so `reviewer-launched` and `expected-skill-loaded` stay visible.
 
 ## Calibrating
 
@@ -74,7 +74,7 @@ After changing a skill, run its layer and read the delta per case. A case with d
 
 ## Costs
 
-Measured on sonnet with an opus judge (2026-11-23), per run including the judge: trigger about $0.05, knowledge about $0.08, plan about $0.13, repo $0.15 to $0.50, except the two rule cases at $1 to $2, because their judge reads the whole trace. Code cases have no judge and cost what the agent costs. A full pass with 2 runs per arm costs around $30. `--max-cost-usd` caps a run.
+Measured on sonnet with an opus judge (2026-12), per run including the judge: trigger about $0.05, knowledge about $0.08, plan about $0.60, repo $0.15 to $0.50, except the two rule cases at $1 to $2 and the `evaluate` cases at $5 to $7, because the judge reads an excerpt of 45-75 KB of the trace, with the centre elided, three times. The figures are those of the last full measurement and are refreshed after each one. Code cases have no judge and cost what the agent costs. A full pass with 2 runs per arm costs well over $30 because of the repo `evaluate` cases; a case without `runs` runs 3 times in claude, so it costs half as much again. `--max-cost-usd` caps a run.
 
 ## Running inside the Claude desktop app
 

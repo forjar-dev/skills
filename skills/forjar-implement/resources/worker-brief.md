@@ -41,6 +41,5 @@ Report
 ## Rules
 
 - For parallel workers, identify the disjoint files each one owns.
-- Paste the contracts, do not summarize them: a summary drifts.
-- Include the contracts and the pattern to copy. Leave implementation decisions open where the plan does.
+- Leave implementation decisions open where the plan does.
 - Treat the report as a claim to verify, not as proof. Steps 4 to 7 of the skill check it.

@@ -19,7 +19,7 @@ Adding instrumentation in production is a gate (`forjar-workflow/resources/decis
 2. **Get a signal**, the cheapest real one: recorded logs, metrics, traces; a failing test or
    script; a replay of captured input; the same input on two versions; a bisect. Split before
    you theorize: group the symptom by route, version, input, error class. The signal is ready
-   when it goes red on this bug and green when fixed. Ladder and recipes: `resources/signals.md`.
+   when it goes red on this bug and green when fixed. A flaky test: make it fail on demand (loop it and count failures, or pin the random input) before editing, even when the code already shows the cause. Ladder and recipes: `resources/signals.md`.
 3. **Keep a hypothesis table**, 3 to 5 rows: `hypothesis | prediction | observation that kills
    it | verdict`. Run the cheapest kill first. Dead rows stay: they are evidence.
 4. **Confirm the cause**, the first place the system did something wrong. Show the
@@ -43,4 +43,4 @@ Adding instrumentation in production is a gate (`forjar-workflow/resources/decis
 Counted symptom · signal · hypothesis table · cause with its proof · fix verified on the same
 signal, on the real surface · first-look signal · what I could not check.
 Cause still open at the end of a session: save the same report with the next kill to run in
-`.agents/diagnose/<slug>.md` or the issue, and resume from it.
+`.agents/diagnose/<slug>.md`, or the issue when `may publish` allows it, and resume from it.

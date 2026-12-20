@@ -1,8 +1,0 @@
-import { DomainError } from "../../../shared/domain/DomainError.js";
-
-export class PlanDoesNotExistError extends DomainError {
-  constructor(id) {
-    super(`Plan <${id}> does not exist`);
-    this.id = id;
-  }
-}

@@ -10,25 +10,3 @@
 - **Out of scope:** what the product deliberately does not do.
 
 Keep it under one screen. A rule that grows into a trade-off with a cost to reverse becomes an ADR (`resources/adr-format.md`); link it, do not copy it.
-
-## Example
-
-```markdown
-# Acme CRM: product
-
-## Users and jobs
-- Sales rep: know which deals need a move today.
-- Sales manager: see where the pipeline leaks, by stage.
-
-## Journeys
-- A rep logs a call and the deal's next step is set.
-- A manager filters the pipeline by owner and sees stuck deals.
-- A rep marks a deal won and the owner is notified.
-
-## Decided rules
-- 2026-12-02, product owner: each team defines its own pipeline stages.
-- 2026-12-05, product owner: a won deal can be reopened only by its manager.
-
-## Out of scope
-- Invoicing. Email sync.
-```

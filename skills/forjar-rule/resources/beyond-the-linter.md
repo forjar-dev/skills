@@ -17,10 +17,8 @@ Rung 6 of `SKILL.md`: a test in the runner the project already has. Use it when 
 ## Rules for these tests
 
 - They run inside the normal test command and in CI, and finish in seconds.
-- Their failure message follows the same rule as a lint message: what to do instead and `Convention: <doc path>`.
-- Their exemptions are an explicit list next to the test, marked as shrink-only, and the test fails when a listed entry no longer violates the rule.
 - They assert on structure the code really has (paths, imports, base types, exported names), never on a guess about intent.
 
 ## Off-the-shelf options
 
-Before writing one by hand, check whether an architecture or dependency-boundary tool already exists for the stack (import boundary linters, architecture test libraries, the build system's own dependency graph). Prefer one already installed. A new one needs the user's yes, and it must run inside the existing verification command, not beside it.
+Before writing one by hand, check whether an architecture or dependency-boundary tool already exists for the stack (import boundary linters, architecture test libraries, the build system's own dependency graph). Prefer one already installed. A new one must run inside the existing verification command, not beside it.

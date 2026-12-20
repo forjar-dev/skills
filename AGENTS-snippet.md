@@ -27,10 +27,10 @@ Apply these rules in any language. An intentional convention of the project alwa
 - Loose request or unfamiliar area: find facts yourself, ask only decisions, in one batch with a recommendation, and write settled terms and decisions where the next agent reads them. Silence is not approval.
 - Never decide alone what an owner holds: product intent, money, security and permissions, personal data, anything public, deleting data. Ask once, with a recommendation. A reversible choice inside the approved scope and outside them is a Ruling: record what, why, cost if wrong and how to undo.
 - Unknown cause: count the symptom, get a signal that can go red, keep three to five falsifiable hypotheses and confirm the cause before fixing.
-- Non-trivial tasks: delegate the exploration to cheaper subagents, then propose a plan in vertical slices with their public contracts (use case signatures, events, test cases, schema, interface texts) and wait for approval. Save it with its state (checkboxes) so any session can resume it.
+- Tasks that need a plan (`forjar-plan`: an owner's decision, a contract others outside the change consume, code in more than one context or more than one PR): delegate the exploration to cheaper subagents, then propose a plan in vertical slices with their public contracts (use case signatures, events, test cases, schema, interface texts) and wait for approval. Save it with its state (checkboxes) so any session can resume it.
 - Implement one phase at a time, yourself or through a subagent with a brief that carries the contracts verbatim and the files it owns. End each phase by running the project's full verification command (`CI` in the profile: types, lint, tests) and stop for review.
-- Before presenting a change: compare it with the approved contracts, get the review its risk needs (forjar-evaluate: independent for money, data, permissions, concurrency or a new kind of piece; given the diff and contracts, not your conclusion), show before/after evidence and list what was not checked.
-- Do not commit or push unless asked: propose messages in Conventional Commits format. A PR is short: Problem, Summary, Merge Danger; evidence goes in PR Artifacts (`gh pr-artifact`, or inline).
+- Before presenting a change: compare it with the approved or derived contracts, get the review its risk needs (forjar-evaluate: independent for money, data, permissions, concurrency or a new kind of piece; given the diff and contracts, not your conclusion), show before/after evidence and list what was not checked.
+- Do not commit unless asked; publish (push, PR, issue, comment) only what `may publish` or the harness allows. Propose messages in Conventional Commits format. A PR is short: Problem, Summary, Merge Danger; evidence goes in PR Artifacts (`gh pr-artifact`, or inline).
 - Refactor and behavior change go separately. Tests are not changed to make a refactor pass.
 - If a correction reveals a convention, turn it into a check (type, lint rule, architecture test) with an exemption list for old code that only shrinks. A short doc only when no check can be exact. Never edit a check or its exemptions to make a change pass.
 
@@ -38,9 +38,9 @@ Apply these rules in any language. An intentional convention of the project alwa
 
 - A plan is a hypothesis: an outcome, a signal with a threshold, a scope budget (never days or points) and what happens if it is missed, written before building.
 - Start with the smallest version that tests the riskiest assumption: one user, one job, one path, end to end, deployed and measured. Cut scope, never quality.
-- Tickets are vertical slices one person finishes and a human reviews in one sitting, with observable checks and a production signal. No days, points or hours on them, and no "backend" or "QA" tickets.
-- Record only hard dependencies, and first try to remove them with a contract agreed up front, a flag or a reorder. Order in waves: what unblocks, then what teaches, then what costs most to delay. Parallelize only disjoint work, up to review capacity.
-- Done is in production with its signal visible. Then read the data and double down, adjust or remove.
+- Tickets are vertical slices one person finishes and a human reviews in one sitting, with observable checks (and a production signal in `live`). No days, points or hours on them, and no "backend" or "QA" tickets.
+- Record only hard dependencies, and first try to remove them with a contract agreed up front or a reorder (a flag only in `live`). Order in waves: what unblocks, then what teaches, then what costs most to delay. Parallelize only disjoint work, up to review capacity.
+- Done follows `Stage`: in `live`, in production with its signal visible. Then read the data and double down, adjust or remove.
 - Use the team's ticket tool as it is: no new fields, states, labels or meetings.
 
 ## Skills with the detail

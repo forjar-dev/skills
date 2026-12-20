@@ -13,7 +13,6 @@ Warning: it is easy to implement these patterns in a way that does not deliver t
 
 - The port is declared in `domain` by role (`UserRepository`, `EventBus`, `EmailSender`, `Cache`, `Clock`). The adapter lives in `infrastructure` with the technology as a prefix (`PostgresUserRepository`, `RabbitMqEventBus`, `RedisCache`, `InMemory*`). `infrastructure/` holds external technology only: a call to another context inside the monolith is wired in the composition root, not adapted here (see `forjar-hexagonal-architecture`).
 - The aggregate crosses the boundary, the persistence model does not. The adapter translates explicitly with `toPrimitives()` / `fromPrimitives()` or with a mapping that lives in `infrastructure` (mapping files, custom types). The domain carries no ORM annotations.
-- Plain SQL or a query builder is a valid and common option. Use an ORM where it fits, always outside the domain.
 - A repository persists whole aggregates. Bulk updates that bypass the aggregate and reports with aggregations go in a separate read class that returns DTOs, not in the aggregate's repository.
 - External services (email, payments, AI models) go behind a gateway-style port with one adapter per provider.
 - Decorators for cross-cutting concerns: cache, metrics, transaction and logs wrap a port without modifying its implementation.
@@ -105,20 +104,10 @@ Do not add a broker before you need it.
 - `NOT NULL` by default unless there is a specific reason. `TEXT` with `CHECK` instead of arbitrary lengths. Timestamps with time zone. Simple rules also as `CHECK` (safety net).
 - Plural table names for entities. Relationship tables are `singular_plural` (`user_products`). An index on every foreign key that is queried.
 - Delete semantics are decided on purpose: cascade for children that belong to the parent, no cascade (and with a data copy) for history.
-- Table inheritance: measure before choosing between a single table and a table per subtype.
 
 ## Service boundaries
 
-- Synchronous calls only at the edge. Contexts talk to each other through events (or through consumer-owned ports wired in the composition root inside a monolith).
 - Gateway at the entry: it validates the token once, a single identity service owns the keys, and migration from the monolith happens endpoint by endpoint.
-- Observability is an adapter: metrics decorators over the ports, structured logs collected by agents, dashboards and alerts as code.
-
-## Local environment
-
-- `docker compose` only for stateful dependencies (database, broker, cache), with pinned versions.
-- Schema and seed data loaded from the repository. Test database separate from the development one.
-- Configuration through environment variables with an `.env.example`. No secrets in the repository.
-- One command to start and another to verify (see forjar-workflow).
 
 ## Guarantees to verify
 

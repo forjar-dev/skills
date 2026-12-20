@@ -1,6 +1,6 @@
 ---
 name: forjar-plan
-description: "Plan a non-trivial change spanning several files, layers or sessions: validate a short concept, close open decisions, fix public contracts and split it into a few solid vertical phases, or say it needs no plan."
+description: "Plan a change that needs an owner's decision, changes a contract consumed outside it, spans several contexts or takes more than one PR: validate a concept, close open decisions, fix public contracts and split it into solid vertical phases, or say it needs no plan."
 ---
 
 # Plan
@@ -15,7 +15,7 @@ The project's convention wins: where plans already live, their shape and languag
 
 ## When not to plan
 
-A fix with its test, a rename, or any change whose shape is obvious needs no plan: say so in one line and do it. Plan when at least one holds: the change adds or alters a public contract (a use case, an event, a schema, an endpoint, user-facing copy), it crosses more than one layer or context, it needs a decision the user has not made, or it will not fit in one session.
+A fix with its test, a rename, or any change whose shape is obvious needs no plan: say so in one line and do it. Neither does a new use case inside one context that copies a neighbor: build it and list its contracts in the report. Plan when at least one holds: it needs a decision an owner has not made, it changes a contract someone outside this change already consumes (a published event, a public endpoint, stored data, approved copy), it changes code in more than one context, or it will not land as one PR.
 
 ## Steps
 
@@ -123,18 +123,6 @@ When two phases do not depend on each other, say so, so they can be delegated in
 
 ## What is not done
 
-- Writing the plan file before the user accepted phases and contracts.
-- Horizontal or micro phases ("backend", "frontend", "tests", one per file or dependency), or a final phase for tests, docs or cleanup.
-- Expand-migrate-contract, flags or shims outside `live`.
-- Contract types that do not change, listed just to fill the template.
-- Exploring the whole repository "to be safe", or reading every doc.
+- A final phase for tests, docs or cleanup.
+- Flags outside `live`.
 - Time estimates or points.
-
-## Checklist
-
-- [ ] Do the affected code, tests and conventions support the proposed contracts?
-- [ ] Was the concept validated first, and did I ask only decisions, once, with a recommendation each?
-- [ ] Is every phase one solid PR that stands alone, with phase 1 visible?
-- [ ] Does every phase list only the contracts that change, and end in verification and evaluation?
-- [ ] Are independent phases marked as a wave, and dependent ones as such?
-- [ ] Did the user accept before I saved the plan?

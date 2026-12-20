@@ -1,6 +1,6 @@
 # Discovery brief
 
-Write a brief only when an answer is awaited across sessions, the effort is large (it has nodes, `resources/nodes.md`) or the next step is the roadmap. Otherwise the outcome goes into the plan's Concept, Context and Decisions. Save it in `.agents/discovery/<slug>.md` or in the tracker issue the project uses.
+Write a brief only when an answer is awaited across sessions, the effort is large (it has nodes, `resources/nodes.md`) or the next step is the roadmap. Otherwise the outcome goes into the plan's Concept, Context and Decisions. Save it in `.agents/discovery/<slug>.md`, or the issue when `may publish` allows it.
 
 A brief is working state. It links to what is durable and never copies it: terms live in `GLOSSARY.md`, hard-to-reverse decisions in `docs/adr/`, product rules in `docs/product.md`. When the plan it feeds is merged, delete the brief.
 

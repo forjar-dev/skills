@@ -59,9 +59,7 @@ Stopping criterion: the code is good enough when you could come back to it in si
 
 ## Comments
 
-- Document code with names. A comment that repeats what the code says is deleted. One that lies, even sooner.
-- If you need a comment to explain a block, extract a function with that name.
-- Keep the comment that explains a **why** the code cannot express: an external limitation, a temporary decision, a forced workaround.
+- Document code with names. Keep a comment only for a **why** the code cannot express (an external limitation, a temporary decision, a forced workaround); to explain a block, extract a function with that name.
 
 ## Duplication and abstractions
 
@@ -76,26 +74,14 @@ Stopping criterion: the code is good enough when you could come back to it in si
 
 | Smell | Refactoring | Result |
 |---|---|---|
-| Long method | Extract method, guards | Named steps |
-| Nested conditionals | Guards with early return | Flat flow |
-| Control flag in a loop | Early return | No state variable |
 | Complex condition | Extract to a boolean or named method | `if (qualifiesForFreeShipping)` |
-| Long parameter list | Parameter object or value object | `CreateProductRequest`, `DateRange` |
 | Primitive obsession | Value object that validates on construction | `EmailAddress` |
 | Data clump | Value object | `DateRange(start, end)` |
-| Feature envy | Move the method to whoever has the data | `user.ensureEmailIsValid()` |
-| Message chains | Tell, don't ask | `user.displayName()` |
 | Data class without behavior | Move behavior to the data | Rich model |
 | Large class | Extract class or service | Injected collaborators |
 | `switch`/`if` on a type code | Polymorphism: subclasses or strategy | Adding a type = adding a class |
-| Inheritance for reuse | Composition | Injected collaborator |
 | Dependency created inside (`new` of infrastructure) | Injection, then inversion | Depends on the role |
-| Global state or singleton | Injected immutable instance | No shared state |
-| Boolean argument | Split into two methods | Two intents |
 | Error codes | Named error | `DiscountOverMaxError` |
-| Explanatory comment | Extract a method with that name | `if (isNewUser(user))` |
-| Speculative generality | Delete | Fewer elements |
-| Empty wrapper, one caller, no rule | Inline it (deletion test) | One element less |
 
 ## How to refactor
 
@@ -105,34 +91,4 @@ Stopping criterion: the code is good enough when you could come back to it in si
 
 ## Design patterns
 
-Use a pattern when the force that justifies it exists:
-
-- **Strategy / polymorphism**: behavior varies by type and new types keep arriving, or it varies at runtime.
-- **Factory method**: construction depends on a runtime value.
-- **State**: the allowed operations depend on the state.
-- **Observer / mediator (events)**: decouple a main use case from its side effects.
-- **Decorator**: add cache, transaction or log around a port without touching it.
-
-If the variation does not exist today, neither does the pattern.
-
-## SOLID in practice
-
-- **S**: extract a class or service when a class changes for two reasons. The controller only handles the request and the logic goes to a use case.
-- **O**: replace chains of conditionals on type with polymorphism, so adding a case is adding a class.
-- **L**: do not inherit if the subclass breaks the expectations of the base.
-- **I**: small ports named by the role the consumer needs.
-- **D**: in three steps: stop instantiating inside, inject the concrete implementation, depend on the role.
-
-## Formatting
-
-- The project's shared formatter and linter decide, not debate. What a linter can check is a rule, not prose (`forjar-rule`).
-
-## Review checklist
-
-- [ ] Are the names from the business and do they reveal intent without a comment?
-- [ ] Does each function have a single level of abstraction and guards instead of nesting?
-- [ ] Are there flag booleans, default parameters, nulls as errors or setters?
-- [ ] Is there any class, interface or method that nobody uses yet?
-- [ ] Was the removed duplication really the same concept?
-- [ ] Do the remaining comments explain a why?
-- [ ] Are refactor and behavior change separated?
+A pattern only when its force exists today: variation by type that keeps growing or chosen at runtime (strategy), operations that depend on state (state), a side effect to decouple (events), a concern around a port (decorator).

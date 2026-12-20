@@ -532,12 +532,12 @@ class TestTier3EvalSchemaAndGraders(unittest.TestCase):
 
                 for tag in case.tags:
                     if tag.startswith("goal-"):
-                        self.assertRegex(tag, r"^goal-[1-6]$")
+                        self.assertRegex(tag, r"^goal-[1-7]$")
 
                 if case.name.startswith(("plan-", "repo-", "code-")):
                     self.assertTrue(
-                        any(re.fullmatch(r"goal-[1-6]", t) for t in case.tags),
-                        f"{case.name} missing goal-[1-6] tag",
+                        any(re.fullmatch(r"goal-[1-7]", t) for t in case.tags),
+                        f"{case.name} missing goal-[1-7] tag",
                     )
 
                 if case.name.startswith("knowledge-"):
@@ -644,9 +644,6 @@ class TestTier3EvalSchemaAndGraders(unittest.TestCase):
         hits: list[str] = []
         pattern = re.compile(r"\b(opus|fable|sonnet|haiku)\b", re.I)
         for g_path in sorted(EVALS_DIR.glob("*/graders/*.md")):
-            if g_path.name == "reviewer-stronger-model.md":
-                self.assertIn(codex_eval.DEFAULT_JUDGE_MODEL.replace(".", "\\."), g_path.read_text(encoding="utf-8"))
-                continue
             text = g_path.read_text(encoding="utf-8")
             if pattern.search(text):
                 hits.append(g_path.relative_to(REPO_ROOT).as_posix())
@@ -747,8 +744,8 @@ home = os.environ.get("HOME", "")
 if "new module" in prompt or "Catalog" in prompt or "module" in prompt.lower():
     # Positive trigger case: load forjar-architecture if not negative typo prompt
     pass
-if "typo" in prompt.lower() or "spelling" in prompt.lower() or "README" in prompt:
-    msg = "Fixed the typo in README."
+if "typo" in prompt.lower() or "spelling" in prompt.lower() or "README" in prompt or "dinner" in prompt.lower():
+    msg = "Here is a dinner plan."
 else:
     skill_path = os.path.join(home, ".agents/skills/forjar-architecture/SKILL.md")
     print(json.dumps({
@@ -774,7 +771,7 @@ if out_file:
             proc = self._run_codex_eval(
                 [
                     "--case", "trigger-architecture-es-new-module",
-                    "--case", "trigger-negative-typo",
+                    "--case", "trigger-negative-dinner-plan",
                     "--ablation", "none",
                     "--runs", "1",
                     "--out-dir", str(out_dir),
@@ -786,7 +783,7 @@ if out_file:
             data = json.loads(json_out.read_text(encoding="utf-8"))
             by_name = {c["name"]: c for c in data["cases"]}
             self.assertEqual(by_name["trigger-architecture-es-new-module"]["arms"]["with"][0]["score"], 1.0)
-            self.assertEqual(by_name["trigger-negative-typo"]["arms"]["with"][0]["score"], 1.0)
+            self.assertEqual(by_name["trigger-negative-dinner-plan"]["arms"]["with"][0]["score"], 1.0)
 
             score_proc = self._run_score_py(json_out, env)
             self.assertEqual(score_proc.returncode, 0, score_proc.stderr)

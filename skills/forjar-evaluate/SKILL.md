@@ -17,7 +17,7 @@ A change with no behavior (docs, configuration, a rename) takes a short path: ru
 
 ## Review only
 
-When you were asked only to review a change you did not write (a PR, a branch, a diff), and not to prepare it for commit or write its PR, you are the independent review. Do steps 1 to 3 with the questions of `resources/review-brief.md`, then report with the verdict of step 6 on the first line, and stop: do not delegate it, fix it, write its PR or publish. Without a plan, rebuild the contracts from the PR and its ticket and mark them `unapproved`. A finding in an owner's area (money, security, personal data, a public contract) is never "Ready."; a confirmed defect is "Not ready" whoever owns the fix.
+When you were asked only to review a change you did not write (a PR, a branch, a diff), and not to prepare it for commit or write its PR, you are the independent review. Do steps 1 to 3 with the questions of `resources/review-brief.md`, then report with the verdict of step 6 on the first line, and stop: do not delegate it, fix it, write its PR or publish. Without a plan, rebuild the contracts from the PR and its ticket and mark them `unapproved`. A finding in an owner's area (`forjar-workflow/resources/decisions.md`) is never "Ready."; a confirmed defect is "Not ready" whoever owns the fix.
 
 ## Steps
 
@@ -39,7 +39,7 @@ Each axis gets its own result and its own verdict. Never blend them in one score
 
 **A. Contracts / Spec.** For each approved contract, confirm in the diff that it exists as agreed: names, signatures, event attributes, test suites and case names, schema, copy. Compare by meaning under the repository's conventions; name the difference without calling it a mismatch. Then the other way: a public contract the plan did not list is scope creep; a listed test missing, renamed or weakened is a finding; behavior the contracts defer is at most an open point; a check, its configuration or its exemptions changed without being asked is a finding. Approved mockups and copy are contracts too. A Ruling in an owned area (`forjar-workflow/resources/decisions.md`) is a finding. A scope with a `Signal` emits it: show where.
 
-**B. Architecture / Standards.** The knowledge skills that apply (`forjar-architecture`, `forjar-hexagonal-architecture`, `forjar-domain-modeling`, `forjar-infrastructure`, `forjar-testing`, `forjar-clean-code`, `forjar-frontend`) and the `Architecture` of the profile. Look for Fowler's smells in the diff: Shotgun Surgery, Feature Envy, Data Clumps, Primitive Obsession, Speculative Generality, Middle Man, Divergent Change, Long Parameter List. Each finding cites the line of the doc it breaks. Under `pre-users`, compatibility shims and flags are findings. A change that contradicts an ADR or the product page of the area is a finding; cite its line.
+**B. Architecture / Standards.** The knowledge skills that apply (`forjar-architecture`, `forjar-hexagonal-architecture`, `forjar-domain-modeling`, `forjar-infrastructure`, `forjar-testing`, `forjar-clean-code`, `forjar-frontend`) and the `Architecture` of the profile. Look for Fowler's smells in the diff: Shotgun Surgery, Feature Envy, Data Clumps, Primitive Obsession, Speculative Generality, Middle Man, Divergent Change, Long Parameter List. Each finding cites the line of the doc it breaks. Outside `live`, compatibility shims and flags are findings. A change that contradicts an ADR or the product page of the area is a finding; cite its line.
 
 **C. Adversarial, proven.** Try to break it: inputs, states, concurrency, redelivery of an event (an id derived from the event and an atomic check-and-insert before any external effect), partial failure. A finding counts only with its proof beside it: the command you ran and its output, or the file and line you read. Without proof, drop it or list it as unverified. Report **"confirmed N, dropped M"** with the reason for each drop. A finding that argues against a decision recorded in the plan is "challenges decision <X>": the user decides.
 
@@ -49,7 +49,7 @@ The author's reading is anchored on its own intent. Get a second that is not. **
 
 - **independent, high risk**: money, personal data, authentication or permissions, concurrency, a migration, or deleting data. Needs expertise in that risk and evidence of its failure modes.
 - **independent**: the first piece of its kind, a public contract changed beyond the plan, or a new collaboration between contexts.
-- **self**: copies an existing neighbor inside the approved contracts, or is mechanical. Identify the precedent.
+- **self**: copies an existing neighbor inside the approved or derived contracts, or is mechanical. Identify the precedent.
 
 An independent reviewer did not author the change and has none of its working context; give it the diff, the contracts and the convention paths, never your reasoning or conclusion (`resources/review-brief.md`). Record a required review as pending until its findings arrive and verify each as in axis C. At level self, make a separate pass yourself reading only the diff and contracts. A "self" change that does not follow its neighbor goes up to independent. Run the review before reporting, not after the fixes. When skipped, say so and why in one line.
 
@@ -84,18 +84,5 @@ Present the checks, the three axes, confirmed findings, evidence and requested t
 
 ## What is not done
 
-- Claiming a check, a manual test or a review that did not happen.
-- One blended verdict across the three axes, or findings without proof.
-- Giving the reviewer your conclusion, or reporting its findings unverified.
-- Evidence of a side effect instead of the change, or only the "after" of a fix.
 - Editing a check or a test so the change passes.
 - A PR description that repeats the commit list or pastes logs.
-
-## Checklist
-
-- [ ] Is the verification command green, with its real output recorded?
-- [ ] Does each of the three axes have its own result, with proof beside every confirmed finding?
-- [ ] Did an independent reviewer see the diff without my conclusion, at the required level?
-- [ ] Can the user see the change without running it?
-- [ ] Does the PR carry Merge Danger and an explicit "Did not check"?
-- [ ] Were artifacts published only if useful, at the full HEAD commit?

@@ -121,20 +121,18 @@ class UserMother {
 
 - A few: one per user goal that crosses the whole wiring, plus one that pins the error mapping. Real request, real application.
 - Assert HTTP status and body, including the error `type`: it pins the client's contract.
-- Cover happy path, input validation and error → status mapping; business rules are already in the use case tests. Gherkin or plain protocol steps (`Given I send a PUT request to ... Then the response status code should be 201`).
+- Cover happy path, input validation and error → status mapping; business rules are already in the use case tests.
 
 ## Frontend and names
 
-- UI tests query by role, label or visible text, with the network replaced at the boundary (see `forjar-frontend`).
+- UI tests: `forjar-frontend`.
 - Names are a behavior sentence in business language: `describe("UserRegistrar should")` + `it("register a valid user")`, or the class `UserRegistrarShould` with `register_a_valid_user`. Use the idiom of the language, uniformly.
 - File: the unit's name plus the language's test suffix. Arrange → act → assert, unlabeled.
 
 ## Workflow
 
 1. TDD per use case: a test sentence per business rule, then the use case test and its mothers, the domain objects, the use case, until green. The repository implementation and its test come last.
-2. Bug: a reproducing test first. Refactor: existing tests are not touched to make it pass; if they must change, it is a behavior change.
 
 ## What to avoid
 
-- Mocking domain objects or anything you do not own; testing private methods; asserting only that a mock was called.
-- Shared mutable fixtures, repeated handwritten data, fixed waits, one behavior proved at three levels.
+- No shared mutable fixtures.

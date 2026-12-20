@@ -116,7 +116,7 @@ Por qué: implementar dejó de ser el cuello de botella. La revisión es la part
 Lo anterior, convertido en forma de trabajo para agentes de código.
 
 - **Memoria por capas.** Un `AGENTS.md` raíz corto con comandos, arquitectura en pocas líneas y un mapa de `docs/`, con la orden explícita de no leer todos los docs al empezar. Convenciones en `docs/`, un fichero corto por convención: la regla, el porqué y el check que la hace cumplir. Procedimientos en skills. Todo lo comprobable en tipos, lint, tests de arquitectura y hooks.
-- **Investigar, planificar, implementar**, con una puerta humana en cada paso. La exploración se delega en subagentes con modelos baratos. El plan no se escribe hasta acordar fases y contratos.
+- **Investigar, planificar, implementar**, con una puerta humana donde una decisión tiene dueño o el cambio es grande. La exploración se delega en subagentes con modelos baratos. El plan no se escribe hasta acordar fases y contratos.
 - **El plan lleva su estado.** Un fichero (o una issue padre con una hija por fase) cuyas casillas dicen qué está hecho, para que cualquier agente o sesión lo retome. La fase actual es la primera con trabajo pendiente.
 - **Delegar lleva un brief.** Un subagente recibe los contratos literales, los ficheros que posee, el patrón a copiar, el comando de verificación y sus límites. Su informe es una afirmación a comprobar, no una prueba. Agentes en paralelo solo en fases de la misma ola, con ficheros disjuntos.
 - **Contratos públicos en el plan**: firmas de casos de uso, eventos, suites de test con sus casos, esquema y textos de interfaz. Se revisa el qué antes de escribir el cómo.
@@ -183,7 +183,7 @@ Puntos donde hay varias opciones razonables y esta es la elegida. Son lo primero
 | `forjar-workflow` | Organizar cómo trabaja un agente en un proyecto: el ciclo, el `# Project profile` (Stage, Architecture, Verify, Run, Observe, Decisions, PR Artifacts, Domain docs), capas de memoria, `AGENTS.md`, specs, commits, andamiaje |
 | `forjar-discovery` | Una petición suelta, un área desconocida o términos en conflicto: buscar los hechos, preguntar solo decisiones y dejar escrito lo acordado (glosario, ADR, página de producto) |
 | `forjar-diagnose` | Algo falla y no se sabe por qué: contar el síntoma, conseguir una señal, descartar hipótesis y confirmar la causa antes de arreglar |
-| `forjar-plan` | Planificar una tarea no trivial: primero un Concepto corto, luego decisiones, fases con contratos y migraciones según `Stage` |
+| `forjar-plan` | Planificar un cambio que necesita la decisión de un dueño, cambia un contrato que consumen otros ajenos al cambio, cambia código de más de un contexto o lleva más de una PR: primero un Concepto corto, luego decisiones, fases con contratos y migraciones según `Stage` |
 | `forjar-implement` | Implementar, continuar o retomar una fase de un plan o un ticket autocontenido |
 | `forjar-evaluate` | Una fase o un cambio está terminado: tres ejes separados, revisión independiente, evidencia como PR Artifacts, PR corta con Merge Danger |
 | `forjar-rule` | Tras una corrección, para hacer cumplir una convención, o cuando el mismo error se repite (Recurrence): convertirla en check con una lista de exenciones que encoge |

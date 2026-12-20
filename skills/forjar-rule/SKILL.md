@@ -5,11 +5,11 @@ description: "Load when the user points out a broken convention or asks to enfor
 
 # Rule
 
-Every correction a human has to repeat is a check nobody wrote. Documents get skipped, misread or never loaded. A red build does not. This skill writes the check, and keeps prose for the reason behind it and for what no machine can decide.
+Turn a convention into a check; keep prose only for the reason and for what no machine can decide.
 
 ## Rule zero
 
-Work with what the project already runs: its type checker, linters, test runner, hooks, CI and commit convention. A new tool or dependency needs the user's yes. `Stage` in the `# Project profile` of `AGENTS.md` decides how old violations are treated (step 4).
+Work with what the project already runs: its type checker, linters, test runner, hooks, CI and commit convention. A new tool, a new dependency or an entry added to an existing exemption list is a gate (`forjar-workflow/resources/decisions.md`). `Stage` in the `# Project profile` of `AGENTS.md` decides how old violations are treated (step 4).
 
 ## Modes
 
@@ -25,7 +25,7 @@ Work with what the project already runs: its type checker, linters, test runner,
 | Precise | It never fires on correct code. If a check has to judge whether a comment explains the intent well, the convention stays as prose: the tool cannot decide that reliably. How hard the check is to write does not matter. |
 | Loud | It is an error. Agents treat warnings as noise. |
 | Helpful | Its message tells the reader what to write instead and where the convention is explained. |
-| Fair to old code | Under `live`, code that broke the convention before today is listed as exempt; the list can lose entries, never gain them without the user's yes. Under `pre-users`, old violations are fixed, not listed. |
+| Fair to old code | Under `live`, code that broke the convention before today is listed as exempt; the list can lose entries; adding one is a gate (rule zero). Under `pre-users`, old violations are fixed, not listed. |
 | Proven | It was seen failing on a violation and passing on the project. |
 | Independent | One convention, one check, one message, one exemption list. Each can be removed alone. |
 
@@ -57,10 +57,10 @@ Go up this ladder and stop at the first rung that is complete and precise for th
 1. **Types, compiler, formatter.** Best of all: the wrong code cannot be written.
 2. **A rule the installed linter ships with.**
 3. **A configurable rule of the installed linter**: banned imports, banned syntax, naming patterns, module boundaries.
-4. **A plugin for the installed linter**, maintained by its community. A dependency: ask.
+4. **A plugin for the installed linter**, maintained by its community.
 5. **A rule of your own** in a local plugin of the installed linter.
 6. **A test in the existing runner**: an architecture test over the import graph, or a test over file names and contents. It covers what crosses files, what is not code and languages without a capable linter. Shapes: `resources/beyond-the-linter.md`.
-7. **A new tool.** Last resort, with the user's yes.
+7. **A new tool.** Last resort.
 
 Adjustments: extend a check that covers part of it; repair one that passes on the breaking snippet; if a later config section would replace an earlier one for the same rule and files, adding options there silently switches off the other convention, so use the next rung; if the user declines a dependency, drop to a rung that needs nothing new or keep it as prose.
 
@@ -82,7 +82,7 @@ If no rung is both complete and precise, skip to step 6. Conventions of these sk
 
 Keep the failing and passing snippets as tests of the check when the project has a fast place for them. Otherwise create that place with the existing runner. A check that broke silently and a convention everyone follows both show zero errors: only a test tells them apart. The failing snippet must never be picked up by the real lint run.
 
-Confirm the verification command, CI and the pre-commit hook (if any) all run the new check.
+Confirm the verification command, the CI pipeline and the pre-commit hook (if any) all run the new check.
 
 ### 6. Record the convention
 
@@ -107,7 +107,7 @@ Respects: <shortest real snippet>
 Violates: <shortest realistic snippet from the same domain>
 ```
 
-Leave `Why:` out rather than inventing it: show the draft and ask the user for the reason in one line. List the file in the documentation map of `AGENTS.md`.
+Leave `Why:` out rather than inventing it. List the file in the documentation map of `AGENTS.md`.
 
 ### 7. Prune the prose
 
@@ -120,21 +120,4 @@ Keep each convention's check, tests, exemption list and documentation together. 
 ## Guarding the guards
 
 - Your change failing a check is a reason to change your code, never the check, its configuration or its exemption list. If you believe the check is wrong, stop and say why.
-- Adding an entry to an exemption list always needs the user's yes.
-- If the agent supports hooks or permissions, deny it writes to check and exemption files. A prompt sentence is not a guardrail.
-
-## What is not done
-
-- A check that needs judgment, or one that silently covers half the convention.
-- Warnings, rules disabled "for now", or (under `live`) migrating every old violation in the change that adds the check.
-- A doc that repeats the check's message, or prose left beside the check that replaces it.
-- A whole new linter for one rule a test in the existing runner could express.
-
-## Checklist
-
-- [ ] Is the convention card complete, with a real snippet on each side?
-- [ ] Is the chosen rung the lowest one that is complete and precise?
-- [ ] Does the message say what to do instead and where to read more?
-- [ ] Did I fix or exempt by `Stage`, with a list that fails when an entry should leave?
-- [ ] Did I see the check fail, then the project pass, and do the verification command, CI and the pre-commit hook run it?
-- [ ] Is there one short doc, listed in `AGENTS.md`, and was the duplicated prose pruned?
+- If the agent supports hooks or permissions, propose denying it writes to check and exemption files; a prompt sentence is not a guardrail.

@@ -35,7 +35,7 @@ Load only the pattern you chose:
 - `modular`: `resources/patterns/modular.md`.
 - `hexagonal`: the sibling skill `forjar-hexagonal-architecture` (layers, use cases, ports, contexts).
 
-Climb one rung when its trigger fires (each pattern file lists its triggers): the first invariant beyond format validation, the second adapter of a port, a module that talks to its siblings only through ids and events. Going down is as valid: if a module pays for seams nobody uses, flatten it.
+Climb one rung when a trigger of the pattern file fires.
 
 Changing pattern depends on Stage:
 
@@ -52,9 +52,9 @@ These hold in every pattern.
 - **Deletion test**: imagine deleting the class, layer, interface or wrapper. If complexity vanishes, it was pass-through: delete it. If the same complexity reappears in several callers, it earns its place. A wrapper with one caller and no rule fails the test.
 - **A seam is earned**: an interface, port or adapter exists only where there is real variation today (a second implementation) or an I/O boundary a test must replace. Do not add contexts, buses, brokers, subscribers or projections "just in case". The in-memory event bus is the exception in `hexagonal`: it is in from the first write.
 - **Thin entry points**: parse, call logic, serialize, translate errors. No business rule, and nothing builds its own dependencies: one composition root per deliverable wires them, and every constructor receives everything it needs, with no defaults.
-- **Business names**: folders and modules are named by business nouns. Technical names (`domain`, `application`, `infrastructure`) only inside `hexagonal`. Never `Manager`, `Helper`, `Util` or an `I` prefix.
+- **Business names**: folders and modules are named by business nouns. Technical names (`domain`, `application`, `infrastructure`) only inside `hexagonal`.
 - **Each context owns its data and its words**: it models its own view of a foreign concept and copies at the moment of the fact what it must remember. No cycles between contexts: if A needs B and B needs A, that aggregate belongs in one of them.
-- **No speculation**: nothing that is not used today. Do not unify identical code that represents different concepts.
+- **First slice**: a first slice keeps the rule that defines the feature, with its test. When the data it needs does not exist yet, use the simplest source the pattern allows (a constant or an in-memory store) instead of dropping the rule.
 
 ## Collaboration between modules and contexts
 
@@ -67,16 +67,3 @@ Never reach into another module's insides: not its tables, repositories, aggrega
 ## Promoting a module to a context
 
 A module becomes a context when at least two hold: its words mean something else than next door, it changes for other reasons or other people, it already talks to its siblings only through ids, ports and events, or it needs its own deliverable or data. Size is not one of them. The price: every collaboration with its old siblings becomes a port or an event.
-
-## Adapting to the language
-
-The folder and file format (kebab, snake, Pascal) and the idiom for callable objects, interfaces or packages are set by the language or the project. The shape does not change: in flat-package languages (Go) the layers compress into packages, and a port is a small interface declared by its consumer.
-
-## Checklist before accepting a change
-
-- [ ] I copied the pattern from a similar existing module, or chose one from the table for this Stage.
-- [ ] The pattern is the lightest that holds today's complexity.
-- [ ] Nothing imports another module's insides; the boundary is checked by a tool.
-- [ ] No class, interface or layer fails the deletion test.
-- [ ] No compatibility shim in `prototype` or `pre-users`.
-- [ ] Entry points only parse, call, serialize and map errors.

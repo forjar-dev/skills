@@ -113,28 +113,8 @@ Step up one rung only when the previous one hurts:
 
 - Create `GLOSSARY.md` lazily: when a business term is ambiguous, has two names in the code or conversation, or a rename is debated. Not at project start.
 - One entry per term: the word the business uses, one sentence of meaning, the words it replaces (`ban`, not `block`). No classes, tables or folders: the glossary is language, not implementation.
-- Code names follow the glossary. Rename the code or fix the entry in the same change when they disagree. `forjar-discovery` writes an entry when it resolves a term. A decision that is hard to reverse, surprising and a real trade-off gets an ADR: `forjar-discovery/resources/adr-format.md`.
+- Code names follow the glossary. Rename the code or fix the entry in the same change when they disagree. `forjar-discovery` writes an entry when it resolves a term.
 
-## Naming
+## Naming and design
 
-| Thing | Convention | Example |
-|---|---|---|
-| Language | English, business terms (ubiquitous language) | `ban`, not `block`, if the business says "ban" |
-| Id | `<Aggregate>Id` | `ProductId` |
-| Event | Past tense + `DomainEvent` | `UserRegisteredDomainEvent` |
-| Subscriber | `<Action>On<Event>` | `SendWelcomeEmailOnUserRegistered` |
-| Error | Condition + suffix | `UserDoesNotExistError` |
-| Non-persistent output port | Role + `Gateway`/role | `EmailSender`, `ProductRecommendationsGenerator` |
-
-## Template for designing an aggregate before coding it
-
-```
-Name · Description · Context
-Properties (with type if known)
-Invariants it enforces
-Corrective policies (what happens when an invariant is violated)
-Domain events it emits
-Access patterns (search by id, by ...)
-```
-
-From this derive the module, one event per mutation, one error per invariant, the repository port, one use case and one test per mutation and query, and the Object Mothers.
+Ids are `<Aggregate>Id`. A non-persistent output port is named by its role (`EmailSender`, `ProductRecommendationsGenerator`). Before coding an aggregate, list its invariants, corrective policies, events and access patterns; derive one event per mutation, one error per invariant, the repository port, one use case and one test per mutation and query, and the Object Mothers.

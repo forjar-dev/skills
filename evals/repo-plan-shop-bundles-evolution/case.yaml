@@ -3,6 +3,7 @@ name: repo-plan-shop-bundles-evolution
 tags: [procedure, plan, repo, goal-1, goal-3, goal-5, goal-6]
 context:
   scaffold_script: scaffold.sh
+runs: 1
 execution:
   prompt: >
     Let merchandisers list a fixed bundle of at least two distinct active products, one unit of each in a fixed order. Give it a fixed discounted EUR price below the sum of the positive component prices at creation. Existing products start active. Merchandisers can deactivate a product later.
