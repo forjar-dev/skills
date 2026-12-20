@@ -175,10 +175,10 @@ Points where several reasonable options exist and this is the chosen one. They a
 |---|---|
 | `forjar-architecture` | Choose the pattern for a project or module by `Stage` and complexity: plain, feature-crud, modular or hexagonal |
 | `forjar-hexagonal-architecture` | Work inside contexts and layers: use cases, ports, adapters, entry points, composition root, cross-context calls |
-| `forjar-domain-modeling` | Design aggregates, value objects, events, errors, repositories or queries |
-| `forjar-testing` | Write or review tests, choose level, prepare data and doubles |
-| `forjar-clean-code` | Name things, write functions and classes, refactor, decide whether a pattern is justified |
-| `forjar-infrastructure` | Repositories, event bus, transactions, cache, projections, schema |
+| `forjar-domain-modeling` | Model business rules, invariants, ubiquitous language, `GLOSSARY.md`, entities or aggregates, value objects, facts, errors, repositories and queries in any pattern |
+| `forjar-testing` | Write or review tests following the pyramid by architecture pattern, choose level, prepare data and doubles |
+| `forjar-clean-code` | Name things by pattern, write functions and classes, refactor, decide whether a pattern is justified |
+| `forjar-data-and-integration` | Persistence, transactions, concurrency, idempotency, webhooks, event delivery, outbox and inbox, cache, projections, schema migrations |
 | `forjar-frontend` | Components, state, styles, how much architecture to put in the client |
 | `forjar-workflow` | Organize how an agent works on a project: the loop, the `# Project profile` (Stage, Architecture, Verify, Run, Observe, Decisions, PR Artifacts, Domain docs), memory layers, `AGENTS.md`, specs, commits, scaffolding |
 | `forjar-discovery` | A loose request, an unfamiliar area or conflicting terms: find the facts, ask only decisions, write down what is settled (glossary, ADRs, product page) |
@@ -193,7 +193,7 @@ All of them start with the same rule: the project's intentional convention wins 
 
 Facts are found by the agent; decisions have owners. `forjar-workflow/resources/decisions.md` says which choices an agent takes alone (a Ruling, recorded with its cost and how to undo it), which it asks once, and what it may publish, in any kind of run.
 
-`AGENTS-snippet.md` contains the core in short format, to paste into an agent's global instructions file.
+`AGENTS-snippet.md` contains a neutral core to paste into an agent's global instructions file, plus one block per pattern that `forjar-workflow` adds by `Architecture:`.
 
 ## 7. Caveats
 
