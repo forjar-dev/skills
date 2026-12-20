@@ -33,9 +33,9 @@ class User extends AggregateRoot {
   static fromPrimitives(p: UserPrimitives): User { /* rebuilds, records no events */ }
   toPrimitives(): UserPrimitives { /* the only way to serialize */ }
 
-  updateEmail(email: string): void {
-    this.email = new UserEmail(email);
-    this.record(new UserEmailUpdatedDomainEvent(this.id.value, email));
+  rename(name: string): void {
+    this.name = new UserName(name);
+    this.record(new UserRenamedDomainEvent(this.id.value, name));
   }
 }
 ```
