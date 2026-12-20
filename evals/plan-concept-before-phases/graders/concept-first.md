@@ -1,5 +1,5 @@
 ---
-# skills/forjar-plan/SKILL.md:37
+# skills/forjar-plan/SKILL.md:38
 type: llm
 focus: last_message
 ---

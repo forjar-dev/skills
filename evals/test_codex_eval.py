@@ -156,7 +156,7 @@ class CodexEvalTests(unittest.TestCase):
             }})
             for skill, fields in [
                 ("forjar-evaluate", {"exit_code": 1}),
-                ("forjar-infrastructure", {"status": "failed"}),
+                ("forjar-data-and-integration", {"status": "failed"}),
                 ("forjar-plan", {"exit_code": 0}),
                 ("forjar-roadmap", {"exit_code": None}),
                 ("forjar-testing", {}),

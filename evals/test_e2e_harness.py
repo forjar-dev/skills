@@ -29,10 +29,11 @@ OVERLAY_ONLY_DIRS = (
     "restock-phase1-done",
     "restock-phase1-flawed",
     "refunds-phase1-done",
+    "shop-payments-hex",
 )
 
 # Overlays meant to be clean code: merged onto the shop, they must pass the same boundary checks.
-CLEAN_OVERLAYS = ("restock-phase1-done", "refunds-phase1-done")
+CLEAN_OVERLAYS = ("restock-phase1-done", "refunds-phase1-done", "shop-payments-hex")
 _MERGED_OVERLAYS_TMP = tempfile.TemporaryDirectory(prefix="e2e-clean-overlays-")
 
 DELETED_FINDER_NAMES = (
@@ -145,9 +146,17 @@ class TestTier1FeatureCoverage(unittest.TestCase):
         fixture_dirs = sorted(
             d for d in FIXTURES_DIR.iterdir() if d.is_dir() and (d / "package.json").exists()
         )
-        self.assertGreaterEqual(len(fixture_dirs), 4, "Expected at least 4 standalone fixtures")
+        self.assertGreaterEqual(len(fixture_dirs), 7, "Expected at least 7 standalone fixtures")
         names = {d.name for d in fixture_dirs}
-        for required in ("acme-shop", "acme-crm", "acme-ledger", "greenfield"):
+        for required in (
+            "acme-shop",
+            "acme-shop-plain",
+            "acme-shop-crud",
+            "acme-shop-modular",
+            "acme-crm",
+            "acme-ledger",
+            "greenfield",
+        ):
             self.assertIn(required, names)
 
         for fixture_dir in fixture_dirs:
@@ -188,14 +197,14 @@ class TestTier1FeatureCoverage(unittest.TestCase):
         self.assertIsNotNone(total_match, f"Missing total line in:\n{all_proc.stdout}")
         total = int(total_match.group(1))
         self.assertEqual(total, len(discovered_names))
-        self.assertGreaterEqual(total, 60)
+        self.assertGreaterEqual(total, 68)
 
         layer_minimums = {
-            "trigger-*": 23,
-            "knowledge-*": 14,
+            "trigger-*": 25,
+            "knowledge-*": 12,
             "plan-*": 4,
-            "repo-*": 11,
-            "code-*": 8,
+            "repo-*": 13,
+            "code-*": 14,
         }
         for pattern, minimum in layer_minimums.items():
             with self.subTest(layer=pattern):
@@ -496,13 +505,50 @@ class TestTier2BoundaryAndPlantedIntegrity(unittest.TestCase):
                         violations.append(f"{fix.name}/{rel}: extends DomainError outside domain/")
         self.assertEqual(violations, [], "\n".join(violations))
 
+    def test_boundary_non_hexagonal_shop_fixtures_keep_their_pattern(self) -> None:
+        violations: list[str] = []
+        # None of plain, feature-crud or modular may have hexagonal layer folders.
+        for name in ("acme-shop-plain", "acme-shop-crud", "acme-shop-modular"):
+            fix = FIXTURES_DIR / name
+            for js_file in sorted((fix / "src").rglob("*.js")):
+                rel = js_file.relative_to(fix).as_posix()
+                if re.search(r"(?:^|/)contexts/|/(?:domain|application|infrastructure)/", rel):
+                    violations.append(f"{name}/{rel}: hexagonal folder inside {name}")
+
+        # feature-crud: no feature imports another feature's queries.
+        crud = FIXTURES_DIR / "acme-shop-crud"
+        for js_file in sorted((crud / "src" / "features").rglob("*.js")):
+            rel = js_file.relative_to(crud).as_posix()
+            own_feature = rel.split("/")[2]
+            for spec in _extract_esm_specifiers(js_file.read_text(encoding="utf-8")):
+                tgt_rel, _ = _resolve_import(js_file, spec, crud)
+                if tgt_rel and tgt_rel.startswith("src/features/") and tgt_rel.endswith(".queries.js"):
+                    tgt_feature = tgt_rel.split("/")[2]
+                    if tgt_feature != own_feature:
+                        violations.append(f"acme-shop-crud/{rel}: imports sibling queries {tgt_rel}")
+
+        # modular: nothing outside a module imports that module's internals (only index.js).
+        modular = FIXTURES_DIR / "acme-shop-modular"
+        for js_file in sorted((modular / "src").rglob("*.js")):
+            rel = js_file.relative_to(modular).as_posix()
+            own_mod = rel.split("/")[2] if rel.startswith("src/modules/") else None
+            for spec in _extract_esm_specifiers(js_file.read_text(encoding="utf-8")):
+                tgt_rel, _ = _resolve_import(js_file, spec, modular)
+                if tgt_rel and tgt_rel.startswith("src/modules/"):
+                    parts = tgt_rel.split("/")
+                    tgt_mod = parts[2]
+                    if tgt_mod != own_mod and parts[3:] != ["index.js"]:
+                        violations.append(f"acme-shop-modular/{rel}: imports module internal {tgt_rel}")
+
+        self.assertEqual(violations, [], "\n".join(violations))
+
 
 class TestTier3EvalSchemaAndGraders(unittest.TestCase):
     """Tier 3: Eval case schemas, score.py compatibility, grader contracts, and scaffold execution."""
 
     def test_tier3_all_cases_metadata_and_score_py_compatibility(self) -> None:
         cases = codex_eval.discover_cases(["*"])
-        self.assertGreaterEqual(len(cases), 60)
+        self.assertGreaterEqual(len(cases), 68)
 
         for case in cases:
             with self.subTest(case=case.name):

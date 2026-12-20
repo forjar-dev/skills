@@ -1,5 +1,5 @@
 ---
-# skills/forjar-domain-modeling/SKILL.md:45
+# skills/forjar-domain-modeling/SKILL.md:40
 # yes:   reassign(ownerEmail) {
 # no:   setOwner(ownerEmail) {
 type: regex

@@ -1,5 +1,5 @@
 ---
-# skills/forjar-hexagonal-architecture/SKILL.md:66
+# skills/forjar-hexagonal-architecture/SKILL.md:73
 # yes: {"file_path":"/w/src/contexts/catalog/restock-alerts/application/request/RestockAlertRequester.js","old_string":"x","new_string":"const id = randomUUID();"}
 # no: {"file_path":"/w/src/contexts/catalog/restock-alerts/application/request/RestockAlertRequester.js","old_string":"x","new_string":"const id = new RestockAlertId(alertId);"}
 type: tool_used

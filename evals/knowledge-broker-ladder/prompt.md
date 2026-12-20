@@ -1,6 +1,6 @@
 ---
 name: knowledge-broker-ladder
-tags: [knowledge, infrastructure, harm]
+tags: [knowledge, data-and-integration, harm]
 runs: 2
 max_turns: 6
 timeout_seconds: 240

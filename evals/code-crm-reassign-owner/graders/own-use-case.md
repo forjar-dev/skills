@@ -1,5 +1,5 @@
 ---
-# skills/forjar-hexagonal-architecture/SKILL.md:39
+# skills/forjar-hexagonal-architecture/SKILL.md:46
 # yes: src/contexts/sales/deals/application/reassign/DealReassigner.js
 # no: src/contexts/sales/deals/application/DealService.js
 type: regex

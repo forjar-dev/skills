@@ -1,5 +1,6 @@
 ---
-# skills/forjar-domain-modeling/SKILL.md:75
+# skills/forjar-domain-modeling/SKILL.md:68
+# skills/forjar-domain-modeling/SKILL.md:73
 # yes: src/contexts/catalog/restock-alerts/domain/ProductInStockError.js
 # no: src/contexts/catalog/restock-alerts/domain/RestockAlert.js
 type: regex

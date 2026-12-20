@@ -1,5 +1,5 @@
 ---
-# skills/forjar-plan/SKILL.md:59
+# skills/forjar-plan/SKILL.md:60
 # yes: {"file_path":"/w/.agents/plans/2026-12-20-wishlist.md","content":"x"}
 # no: {"file_path":"/w/docs/plans/wishlist.md","content":"x"}
 type: tool_used

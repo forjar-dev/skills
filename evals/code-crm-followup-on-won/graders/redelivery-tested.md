@@ -1,5 +1,6 @@
 ---
-# skills/forjar-domain-modeling/SKILL.md:71
+# skills/forjar-data-and-integration/SKILL.md:44
+# skills/forjar-testing/SKILL.md:28
 # yes: {"file_path":"/w/tests/contexts/activities/activities/infrastructure/LogFollowUpOnDealWon.test.js","content":"it(\"log nothing new when the same event arrives twice\""}
 # no: {"file_path":"/w/tests/contexts/activities/activities/infrastructure/LogFollowUpOnDealWon.test.js","content":"it(\"log a follow-up note when a deal is won\""}
 type: tool_used
