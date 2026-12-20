@@ -12,7 +12,7 @@
       "name": "forjar-skills",
       "source": "./",
       "description": "Fifteen engineering skills: architecture by pattern, hexagonal architecture, domain modeling, clean code, testing, infrastructure, frontend, agent workflow, discovery, diagnosis, planning, implementation, evaluation, convention checks and lean roadmapping.",
-      "version": "2.3.0",
+      "version": "2.3.1",
       "category": "development",
       "homepage": "https://github.com/forjar-dev/skills",
       "license": "MIT"
