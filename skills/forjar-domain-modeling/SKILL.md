@@ -1,120 +1,84 @@
 ---
 name: forjar-domain-modeling
-description: "Load before writing or changing an aggregate, value object, id, event, domain error, repository, finder, money or GLOSSARY.md, and before deciding where a check or business rule lives or how a state change is published, even for a one-line question. Differs from common practice."
+description: "Load before modeling business rules, invariants, entities or aggregates, ubiquitous language, GLOSSARY.md, value objects, ids, events, domain errors, repositories, finders or money, or deciding where a rule lives or how state changes are published, in any pattern. Differs from common practice."
 ---
 
 # Domain modeling
 
-TypeScript-like notation for illustration only. If the project already has aggregates, copy their exact shape. Layers, use cases and ports: `forjar-hexagonal-architecture`. A project at `plain` or `feature-crud` skips this model until its first invariant (see `forjar-architecture`).
+Model the business and its language in every pattern. TypeScript-like notation is for illustration only. Copy the project's existing model shape first; how a rule or entity is expressed in code follows `Architecture:` in `# Project profile` (`forjar-workflow`). Layers, use cases and ports live in `forjar-hexagonal-architecture`.
+
+## Modeling by pattern
+
+| Pattern | Entities & invariants | Value checks | Persistence boundary |
+|---|---|---|---|
+| `plain` | Named functions over plain data; one place owns each invariant | Guard functions or validated types | Function takes the store or DB handle |
+| `feature-crud` | DB constraints (`NOT NULL`, `UNIQUE`, `CHECK`, FK) + `<feature>.schema`; first real invariant gets one named function (or climbs to `modular`) | Schema validation at the boundary; wrap a primitive only for real rules or units (`Money`); DB-generated ids are fine when writes need no idempotent retry | `<feature>.queries` |
+| `modular` | Entities or aggregates inside the module, never leaked past `index` | Validated types or value objects for rules, ids and units | Module-internal store/queries or repository |
+| `hexagonal` | `AggregateRoot` (private constructor, named creation, `fromPrimitives`/`toPrimitives`, `record`/`pullDomainEvents`) | Value object classes in `domain/` (`ValueObject<T>`, `Uuid` in shared kernel) | Repository port in `domain/`; `UserFinder` / `DomainUserFinder`; `matching(criteria)` |
+
+## Ubiquitous language and `GLOSSARY.md`
+
+- Understand the product and business before coding: name the core concepts, who acts on them and the invariants that must never break, using the business's own words.
+- Create `GLOSSARY.md` lazily: when a business term is ambiguous, has two names in the code or conversation, or a rename is debated. Not at project start.
+- One entry per term: the word the business uses, one sentence of meaning, the words it replaces (`ban`, not `block`). No classes, tables or folders: the glossary is language, not implementation.
+- Code names follow the glossary. Rename the code or fix the entry in the same change when they disagree. `forjar-discovery` writes an entry when it resolves a term.
 
 ## Where each rule lives
 
 Order of preference, from most protected to least:
 
-1. **Value object constructor**: a rule about a single value (format, range, length).
-2. **Aggregate** (constructor or behavior method): a rule that combines several fields of the aggregate.
-3. **Domain service** (stateless, in `domain`): a rule that needs several aggregates or a repository (`DomainUserFinder`, `...CriteriaFactory`).
-4. **Use case**: orchestration and checks that depend on repositories (existence, uniqueness).
+1. **Single-value type or validator**: a rule about one value (format, range, unit).
+2. **Entity or aggregate** (or the single function owning that transition in `plain`/`feature-crud`): a rule combining several fields or state transitions.
+3. **Multi-entity domain rule**: a rule needing several entities or a lookup (stateless domain service in `domain/` in `hexagonal`; module function in `modular`).
+4. **Action or orchestration boundary**: checks depending on persisted state (existence, uniqueness) — service function in `feature-crud`/`modular`, use case in `hexagonal`.
 
-A rule lives in exactly one place. If a rule can be bypassed by building the object directly, it is in the wrong place. The database constraint is not where the rule lives, but under concurrency it is what holds: the adapter turns its violation into the same named error, so neither the domain nor the use case reads engine codes.
+A rule lives in exactly one place. If it can be bypassed by constructing or writing the state directly, it is in the wrong place. The database constraint holds under concurrency: the persistence edge turns its violation into the same named business error so business logic never reads database codes.
 
-## Aggregate
+## Entities and aggregates
 
-```ts
-class User extends AggregateRoot {
-  private constructor(readonly id: UserId, private name: UserName, private email: UserEmail) { super(); }
-
-  static create(id: string, name: string, email: string): User {
-    const user = new User(new UserId(id), new UserName(name), new UserEmail(email));
-    user.record(new UserRegisteredDomainEvent(id, name, email));
-    return user;
-  }
-
-  static fromPrimitives(p: UserPrimitives): User { /* rebuilds, records no events */ }
-  toPrimitives(): UserPrimitives { /* the only way to serialize */ }
-
-  rename(name: string): void {
-    this.name = new UserName(name);
-    this.record(new UserRenamedDomainEvent(this.id.value, name));
-  }
-}
-```
-
-- Private constructor. Create with a named constructor (`create`, or a business verb) that records the creation event. Rebuild from persistence with `fromPrimitives`, which never records events.
-- `toPrimitives()` is the only form of serialization. Domain objects do not leave the module: primitives or DTOs do.
-- State is private and immutable by default. No setters. Changes are methods named after business intent (`rename`, `archive`, `publish`, `addCategory`), which revalidate and record their event.
-- The `AggregateRoot` base stores the events: a protected `record(event)` and `pullDomainEvents()`, which returns and clears them.
-- Small aggregates. Reference other aggregates by id (a value object), never by object. Split when one part changes without the other or loading the whole is expensive.
-- If an aggregate needs read-only data from another, copy the necessary primitives and keep them up to date with an event subscriber.
-- Variants with different behavior: subclasses or a strategy, not a `type` field with conditionals.
-- Ids come from outside (generated by the client) and are validated as a value object. When nobody outside creates the aggregate (a subscriber reacting to an event, a scheduled job), the use case gets the id from a `UuidGenerator` port, replaced in tests; a subscriber that must not create duplicates derives it from the event instead. Sequential business numbers are assigned by a repository method (`nextNumber`). Creating with an id that already exists never overwrites: the same content is a success, different content is a named "already exists" error that the edge maps to `409`.
+- An **entity** has identity and lifecycle; group entities into an **aggregate** only when an invariant requires consistency across them in one transaction. Keep aggregates small, reference other entities/aggregates by id (never by nested object), and split when parts change independently or loading the whole is expensive.
+- **No setters.** State changes only through operations named after business intent (`rename`, `archive`, `publish`, `addCategory`), which revalidate.
+- Separate **creation** (validates current invariants and records the business fact) from **loading persisted state** (restores historical records without re-emitting facts).
+- Read-only foreign data: copy the needed primitives at the moment of the fact and keep them updated via events, or ask the owner's public query when current state is required (`forjar-architecture`).
+- Variants with different behavior: subclasses, discriminated behavior or a strategy, not a `type` field with conditionals.
+- **Ids:** ids come from outside (generated by the client, e.g. `PUT /products/{id}`) and are validated at the boundary or as a value object. Only when nobody outside creates the entity (an event reaction, a scheduled job) does internal code take the id from an injected id generator (`UuidGenerator` port in `hexagonal`) or derive it deterministically from the triggering event to avoid duplicates. Sequential business numbers come from persistence (`nextNumber`). Creating with an id that already exists never overwrites: same content is a success, different content is a named "already exists" error that the edge maps to `409`.
+- **Hexagonal form:** `class User extends AggregateRoot` with private state and private constructor, named creation (`User.create(...)`) calling `record(event)`, `fromPrimitives(p)` (rebuilds, records no events), `toPrimitives()` (the only serialization; domain objects never leave the module), and `pullDomainEvents()` on the base.
 
 ## Value objects
 
-- Wrap every primitive that has identity, a rule or a unit: ids, email, name, amount, date range, score.
-- Validate in the constructor and throw a named domain error. An invalid value cannot be constructed.
-- Immutable. Equality by value (class and value), never by reference.
+- Wrap or validate primitives that carry identity, a business rule or a unit: ids, email, amount, date range, score.
+- Validate on construction/entry and throw (or return) a named business error: an invalid value cannot exist.
+- Immutable, with equality by value, never by reference.
 - **`Money`**: an integer in the currency's minor unit (cents) plus a currency, never a float. Rounding and splitting live in one place (`Money` or a single allocator): when splitting or pro-rating, it hands out the leftover units deterministically so the parts add up exactly to the total; which part gets the leftover unit is a money rule its owner decides (`forjar-workflow/resources/decisions.md`). Format decimals only at the edge.
-- Generic bases in the shared kernel (`ValueObject<T>`, `StringValueObject`, `Uuid`/`Identifier`, `Enum`). Concrete subclasses are empty when they only add type and name (`UserId extends Uuid`).
-- Composite value objects validate across fields (`DateRange` requires start before end). Collections with their own rule are their own type, in plural (`Reservations` prevents overlapping dates).
-- Do not wrap by reflex: if the value has no rule, identity or unit and only lives in a read model, a primitive is enough.
+- Composite types validate across fields (`DateRange` requires start before end). Collections with their own rule are their own type, in plural (`Reservations` prevents overlapping dates).
+- Do not wrap by reflex: if a value has no rule, identity or unit (or lives only in a read model or simple CRUD field), a primitive is enough.
+- **Hexagonal form:** generic bases in the shared kernel (`ValueObject<T>`, `StringValueObject`, `Uuid`/`Identifier`, `Enum`), empty concrete subclasses (`UserId extends Uuid`), and `<Aggregate>Id` for aggregate ids.
 
-## Domain events
+## Business facts and events
 
-- Class name: subject + past-tense verb + `DomainEvent` (`UserRegisteredDomainEvent`, `ProductRenamedDomainEvent`).
-- Message name: `<company>.<context>.<aggregate>.<fact>` in lowercase with dots and `snake_case` for compound words: `acme.shop.user.registered`, `acme.catalog.product.category_added`.
-- Name the business fact, not the field change: `UserArchived`, not `UserStatusUpdated`. One event per meaningful change: `UserEmailUpdated`, not a `UserUpdated` carrying the whole state.
-- Immutable. Primitives only. Always carries `aggregateId`, `eventId` and `occurredOn`, plus the data that changed or that the subscriber needs so it does not have to ask again (see event-carried state transfer in `forjar-hexagonal-architecture`). A new event gets its `eventId` and `occurredOn` from the `DomainEvent` base; a stored one is rebuilt through a named constructor (`fromPrimitives`) that receives them. Two paths, not a constructor parameter with a default. The base is the only place in `domain` that reads the clock or randomness.
-- Changing a published event depends on `Stage` (see `forjar-workflow`). `prototype` and `pre-users`: change the event and every subscriber in one PR and migrate or reset the stored ones, with no versioned twin. `live`: expand, migrate, contract: add the new attribute (or a new versioned event) beside the old one, move every subscriber, upcast old stored events when you read them (never rewrite them; say where a missing required field such as `currency` comes from), and drop the old one only when none is left.
-- Recorded inside the aggregate. Published by the use case after saving: `eventBus.publish(aggregate.pullDomainEvents())`. The domain never publishes or does input/output.
-- Subscriber: one class per reaction, named `<Action>On<Event>` (`SendWelcomeEmailOnUserRegistered`), which declares which events it subscribes to and delegates to a use case. Its stable name `<company>.<context>.<action>_on_<event>` identifies its queue (`acme.notifications.send_welcome_email_on_user_registered`).
-- Delivery is "at least once" with no guaranteed order. A subscriber that creates derives the id from the event and treats "already there" as done, not as an error. One that sets a value is already safe. One that increments or sends needs an inbox or a deduplication key. Its tests include doing nothing on a repeated event.
+- Stable public message name in past tense, lowercase with dots and `snake_case`: `<company>.<area>.<entity>.<fact>` (`<context>.<aggregate>` in `hexagonal`, e.g. `acme.shop.user.registered`, `acme.catalog.product.category_added`).
+- Name the business fact, not the field change: `UserArchived`, not `UserStatusUpdated`. One event per meaningful change, never a whole-state dump.
+- Immutable, primitives only: entity/aggregate id, `eventId` and `occurredOn`, plus the data consumers need (ECST) so they do not call back. Two construction paths (new event vs rebuilt stored event), never a constructor parameter with a default.
+- **Evolution by `Stage`** (`forjar-workflow`): `prototype` and `pre-users`: change the event and every consumer in one PR and migrate or reset stored ones, with no versioned twin. `live`: expand, migrate, contract: add the new attribute (or a new versioned event) beside the old one, move every consumer, upcast old stored events when you read them (never rewrite them; say where a missing required field such as `currency` comes from), and drop the old one only when none is left.
+- Record facts during the state change and publish them after persistence commits; domain logic never does I/O. Delivery guarantees, subscriber failure isolation and idempotent consumers live in `forjar-data-and-integration`.
+- **Hexagonal form:** `DomainEvent` base (`UserRegisteredDomainEvent`) — the only place in `domain/` that reads the clock or randomness — rebuilt via `fromPrimitives`; the aggregate records events and the use case calls `eventBus.publish(aggregate.pullDomainEvents())` after `save`.
 
-## Domain errors
+## Business errors
 
-- One class and one file per condition, with a business name, extending a common base (`DomainError`). It carries structured data (the id, the rejected value), not just text.
-- Names: `UserDoesNotExistError`, `ProductNameTooLongError`, `ReviewAlreadyExistsError`. Pick one suffix and keep it across the project.
-- Never generic errors, error codes (`-1`), `null`/`false` as a failure signal, or decisions based on the message text.
-- They are thrown in the domain (value object constructor, aggregate method, finder). In languages whose idiom is error values, return sentinel or typed errors with the same naming criteria.
-- They are translated to the protocol only at the entry point, with an explicit and exhaustive error → status mapping. Anything unrecognized is a 500 that does not leak the message. Mapping reference: 400 malformed input, 404 does not exist, 409 state conflict or duplicate, 422 business invariant violated.
+- One named error per business condition, carrying structured data (the id, the rejected value), not just text. Pick one suffix (`*Error`) and keep it across the project (`UserDoesNotExistError`, `ProductNameTooLongError`, `ReviewAlreadyExistsError`).
+- Never generic errors, error codes (`-1`), `null`/`false` as a failure signal, or decisions based on message text.
+- Raise them where the invariant lives; in languages whose idiom is error values, return sentinel or typed errors with the same naming criteria.
+- Translate to protocol only at the entry point, with an explicit and exhaustive error → status mapping (unrecognized → `500` hiding internal details). Reference: `400` malformed input, `404` does not exist, `409` state conflict or duplicate, `422` business invariant violated.
 - The error name is part of the public contract (`{ error: { type, message } }`): renaming it is a breaking change.
+- **Hexagonal form:** one class and one file per error in `domain/`, extending a shared `DomainError`.
 
-## Repositories
+## Repositories and queries
 
-- One port per aggregate root, declared in `domain`, one file each (`UserRepository`). Implementations in `infrastructure` with the technology as prefix (`PostgresUserRepository`, `InMemoryUserRepository`).
-- They receive and return whole aggregates, never rows or DTOs. Minimal API:
-  - `save(aggregate)`: create or update.
-  - `search(id)`: returns the aggregate or nothing (nullable/optional).
-  - `searchAll()`, `searchByIds(ids)`.
-  - `matching(criteria)`: queries with filters.
-- **`search` may find nothing. `find` throws if it does not exist.** `find` is not in the repository: it lives in a finder that calls `search` and throws `UserDoesNotExistError`. `get` is avoided as ambiguous. A finder has one of two jobs, and its place follows from the job:
-  - the use case `application/find/UserFinder` with the method `find(id)` (never `run` or `execute`), called by entry points; it returns primitives like any use case (see `forjar-hexagonal-architecture`);
-  - a domain service `DomainUserFinder` in `domain`, when other use cases of the module need "find it or fail" on the aggregate itself; it returns the aggregate. Create it only when a second use case needs it.
-- Do not add a method for each combination of filters. For flexible queries use Criteria.
+- Persist whole entities or aggregates, never partial rows or loose DTOs (one repository per aggregate root in `modular`/`hexagonal`; `<feature>.queries` in `feature-crud`).
+- **Explicit absence (all patterns):** `save(entity)` creates or updates; **`search(id)` may find nothing** (returns nullable/optional); **`find(id)` throws a named business error if it does not exist**; avoid ambiguous `get`.
+- Do not add a method for every combination of filters. For flexible queries, accept a filter/order/pagination object (a plain typed filter object in `plain`/`feature-crud`/`modular`; `matching(criteria)` in `hexagonal`) and give recurring business queries a business name. Read models and projections live in `forjar-data-and-integration`.
+- **Hexagonal form:** one repository port per aggregate declared in `domain/` (`UserRepository`, API `save`, `search`, `searchAll`, `searchByIds`, `matching(criteria)`), implemented in `infrastructure/` (`forjar-hexagonal-architecture`). `find` is not in the repository port: it lives in `application/find/UserFinder` (use case returning primitives) or in `domain/DomainUserFinder` (stateless domain service returning the aggregate, created only when a second use case needs it). `Criteria` = `Filters` (`Filter { field, operator, value }`) + `Order { orderBy, orderType }` + optional pagination (shared kernel, `forjar-hexagonal-architecture`); named business queries are factories in `domain/` (`InactiveCustomersCriteriaFactory.create()`).
 
-### Criteria
+## Design principle
 
-- `Criteria` = `Filters` (a list of `Filter { field, operator, value }`) + `Order { orderBy, orderType }` + optional pagination.
-- It lives in the shared kernel. Infrastructure translates it to each target with a converter per technology (SQL, Elasticsearch, ORM), always with bound parameters, never interpolating values.
-- Named business queries are factories in `domain` (`InactiveCustomersCriteriaFactory.create()`).
-
-## Read models and projections
-
-Step up one rung only when the previous one hurts:
-
-1. Compose in the query (join in the repository).
-2. SQL view.
-3. Materialized view.
-4. Projection maintained by event subscribers (derived data stored in the aggregate itself or in a read store).
-
-- A projection may reuse the same repository port with another adapter. Eventual consistency between write and read is accepted.
-
-## Ubiquitous language and `GLOSSARY.md`
-
-- Create `GLOSSARY.md` lazily: when a business term is ambiguous, has two names in the code or conversation, or a rename is debated. Not at project start.
-- One entry per term: the word the business uses, one sentence of meaning, the words it replaces (`ban`, not `block`). No classes, tables or folders: the glossary is language, not implementation.
-- Code names follow the glossary. Rename the code or fix the entry in the same change when they disagree. `forjar-discovery` writes an entry when it resolves a term.
-
-## Naming and design
-
-Ids are `<Aggregate>Id`. A non-persistent output port is named by its role (`EmailSender`, `ProductRecommendationsGenerator`). Before coding an aggregate, list its invariants, corrective policies, events and access patterns; derive one event per mutation, one error per invariant, the repository port, one use case and one test per mutation and query, and the Object Mothers.
+Model what has a real invariant or consumer. An event exists when something reacts to it or audits it; a named error exists when callers handle that failure distinctly. Do not create repository ports, use cases or extra wrappers by reflex — match the project's pattern.

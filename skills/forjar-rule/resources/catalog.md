@@ -15,7 +15,7 @@ A starting point, not a decision: the project's tooling chooses the final mechan
 | Errors are named classes, never a generic error with a message (`forjar-domain-modeling`) | 3 | Restricted syntax: forbid raising the base error type under `domain/` and `application/`. In languages whose idiom is error values, the same rule on the error constructors |
 | `find` fails when nothing is found, `search` may return nothing (`forjar-domain-modeling`) | 1 or prose | With static types: `search` returns an optional type, `find` does not. Without them it stays as prose |
 | Tests do not mock third-party libraries (`forjar-testing`) | 3 | Restricted imports of the mocking API on third-party modules inside tests |
-| Test data comes from Object Mothers (`forjar-testing`) | Prose | Telling a mother from inline data in every case needs judgment |
+| Test data comes from Object Mothers in `hexagonal` (`forjar-testing`) | Prose | Telling a mother from inline data in every case needs judgment |
 | Names reveal intent (`forjar-clean-code`) | Prose | Judgment |
 | Each rule lives in one place, as deep as possible (`forjar-domain-modeling`) | Prose | Judgment |
 | Formatting (`forjar-clean-code`) | 1 | The formatter, run in the verification command |

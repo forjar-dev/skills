@@ -1,6 +1,6 @@
 ---
-# skills/forjar-testing/SKILL.md:108
-# skills/forjar-testing/SKILL.md:109
+# skills/forjar-testing/SKILL.md:73
+# skills/forjar-testing/SKILL.md:74
 # yes: {"file_path":"/w/tests/contexts/catalog/restock-alerts/domain/MockRestockAlertRepository.js","content":"export class MockRestockAlertRepository {"}
 # yes: {"file_path":"/w/tests/shared/mockPort.js","content":"export function mockPort() {\n  return {\n    shouldSave(alert) {\n"}
 # no: {"file_path":"/w/tests/contexts/catalog/restock-alerts/application/request/RestockAlertRequester.test.js","content":"const repository = { save: mock.fn() };"}

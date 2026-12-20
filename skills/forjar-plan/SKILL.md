@@ -1,6 +1,6 @@
 ---
 name: forjar-plan
-description: "Plan a change that needs an owner's decision, changes a contract consumed outside it, spans several contexts or takes more than one PR: validate a concept, close open decisions, fix public contracts and split it into solid vertical phases, or say it needs no plan."
+description: "Plan a change needing an owner's decision, changing an external contract, spanning modules or contexts, or taking more than one PR: validate a concept, close open decisions, fix public contracts and split into vertical phases, or say it needs no plan."
 ---
 
 # Plan
@@ -15,7 +15,7 @@ The project's convention wins: where plans already live, their shape and languag
 
 ## When not to plan
 
-A fix with its test, a rename, or any change whose shape is obvious needs no plan: say so in one line and do it. Neither does a new use case inside one context that copies a neighbor: build it and list its contracts in the report. Plan when at least one holds: it needs a decision an owner has not made, it changes a contract someone outside this change already consumes (a published event, a public endpoint, stored data, approved copy), it changes code in more than one context, or it will not land as one PR.
+A fix with its test, a rename, or any change whose shape is obvious needs no plan: say so in one line and do it. Neither does a new action, endpoint or use case inside one feature, module or context that copies a neighbor: build it and list its contracts in the report. Plan when at least one holds: it needs a decision an owner has not made, it changes a contract someone outside this change already consumes (a published event, a public endpoint, stored data, approved copy), it changes code in more than one module or context, or it will not land as one PR.
 
 ## Steps
 
@@ -25,7 +25,8 @@ Done when you can state the goal in one to three sentences and what is out of sc
 
 ### 2. Research the affected areas
 
-- For each affected area, identify the relevant use cases, entities, ports, adapters and tests. Record paths, conventions, the best file to imitate and anything that contradicts the docs.
+- Read `Architecture` and `Stage` from the `# Project profile` in `AGENTS.md`, then **load** every knowledge skill relevant to this task before designing or asking questions (`forjar-architecture` for boundaries, `forjar-domain-modeling` for rules/events/glossary, `forjar-data-and-integration` for persistence/transactions/event delivery/idempotency/schema, `forjar-testing` for test strategy, `forjar-clean-code` for names, `forjar-frontend` for UI, plus `forjar-hexagonal-architecture` when `hexagonal`).
+- For each affected area, identify the relevant entry points, actions or use cases, rules/entities, data access and tests following the project's pattern. Record paths, conventions, the best file to imitate and anything that contradicts the docs.
 - Compare each implementation with its tests before settling a contract or convention. Name the neighboring suite that demonstrates the runner, doubles and test data.
 - Read only the docs the `AGENTS.md` map points to for this task, and the area's `Domain docs` first: an ADR is precedent, the product page says what was decided.
 - Before stating that something does not exist, search for it by name: a truncated listing is not evidence.
@@ -34,12 +35,12 @@ Done when you know which files the change touches, which existing feature to cop
 
 ### 3. Concept, then interview by frontier
 
-For a large or open change, write the **Concept** first: 3 to 5 lines with the problem, the approach, what the user will see and what is out. With a discovery outcome, its destination is the Concept, already confirmed: copy it, do not rewrite it or validate it again. Otherwise get it validated before any phase or contract. A small or closed change skips it.
+For a large or open change, write the **Concept** first: 4 to 6 lines with the problem, the approach, **Model** (the business terms from or for `GLOSSARY.md` and the invariants this change creates or touches), what the user will see and what is out. With a discovery outcome, its destination is the Concept, already confirmed: copy it, do not rewrite it or validate it again. Otherwise get it validated before any phase or contract. A small or closed change skips it.
 
 If discovery already asked, ask only what its answers turned into a new contract question. Owners and run modes: `forjar-workflow/resources/decisions.md`. Then ask once, one round of at most five questions, split by who can answer:
 
-- **Facts** (what the code does, what a library supports, what exists) are the agent's job: read, search or run. Never ask a human what reading or running answers; a fact only a human holds (who uses it, what exists outside the repo) is asked once, with a safe default.
-- **Decisions** (a product or architecture choice, a trade-off, a wording) are the human's: one per question, with a recommended option and a reason. Ask only what changes a contract or a phase, and nothing already decided. Never ask about the plan itself (language, location, granularity): decide that and say what you chose.
+- **Facts** (what the code does, what a library supports, what exists, and what `AGENTS.md`, an ADR or the knowledge skills already settle) are the agent's job: read, search, load the relevant knowledge skills or run. Never ask a human what reading, running or the skills already answer; a fact only a human holds (who uses it, what exists outside the repo) is asked once, with a safe default.
+- **Decisions** (a product choice, an unsettled boundary or contract, a wording, or anything in an owner's area not already settled by `AGENTS.md`, an ADR or the knowledge skills) are the human's: one per question, with a recommended option and a reason. Ask only what changes a contract or a phase; treat defaults already settled by `AGENTS.md`, ADRs or the knowledge skills (delivery semantics, `Stage` rules, pattern conventions) as Facts and state them, never as Decisions. Never ask about the plan itself (language, location, granularity): decide that and say what you chose.
 - **Empirical doubts** (will this API accept it, is this fast enough) are neither: run a cheap probe or prototype, throw it away, and record the answer under Decisions.
 
 While a decision changes a contract or the order of delivery, present the open questions on their own, then the phases once they are settled. In an asynchronous run (`forjar-workflow/resources/decisions.md`), send it all as one message instead: the Concept, the open questions with their recommendation, and the phases and contracts as they stand if every recommendation is accepted. A "yes" accepts all of it; save nothing before it.
@@ -48,7 +49,7 @@ Done when nothing that changes a contract or a phase is still open.
 
 ### 4. Propose decisions, phases and contracts
 
-Propose the phases and contracts for approval in the project's format, after the concept. Show two cuts only when both are reasonable and change what must be reviewed. Give every delivery phase a `Review:` line, a conditional one included, set by what that phase itself touches: each phase that moves money is `independent, high risk`, not only the first. Use `independent, high risk` for money, personal data stored, exported or sent somewhere new, authentication or permissions, concurrency, a migration or deleting data. Name the risk to examine. Use `independent` for the first piece of its kind, a contract change or a new collaboration between contexts, and `self` for a phase that copies a neighbor (name it).
+Propose the phases and contracts for approval in the project's format, after the concept. Show two cuts only when both are reasonable and change what must be reviewed. Give every delivery phase a `Review:` line, a conditional one included, set by what that phase itself touches: each phase that moves money is `independent, high risk`, not only the first. Use `independent, high risk` for money, personal data stored, exported or sent somewhere new, authentication or permissions, concurrency, a migration or deleting data. Name the risk to examine. Use `independent` for the first piece of its kind, a contract change or a new collaboration between modules or contexts, and `self` for a phase that copies a neighbor (name it).
 
 Done when the user has accepted the contracts and the phases explicitly.
 
@@ -69,7 +70,7 @@ Record where the approved plan lives and which phase is ready to implement. Publ
 
 ```
 Goal        1 to 3 sentences
-Concept     3 to 5 lines, validated first (large or open changes only)
+Concept     4 to 6 lines including Model (glossary terms and invariants), validated first (large or open changes only)
 Context     files to copy from and convention docs that apply, as links
 Decisions   one line per decision or assumption not requested, with the discarded alternative.
             Then the risks that change a phase or a contract (abuse, privacy, money, data loss,
@@ -95,16 +96,15 @@ Next step   one sentence: which phase comes next
 ### Phases that do not fit the mold
 
 - **A change to stored data, events or a public API**, by `Stage`: `prototype` and `pre-users` change it directly, move every caller and delete the old shape in the same phase, accepting downtime; no shims, no expand-migrate-contract. `live`: expand (the new shape beside the old, kept in step), migrate (an idempotent backfill in batches, consumers moved), contract (the old shape removed). Each phase ships alone and says how it is rolled back; only contract cannot be undone, and the plan says so.
-- **An unknown that decides a contract**: a probe before the phases, not a numbered phase. One question, a bounded effort, code that is thrown away, and the answer and the contract it settles written under Decisions. No contracts, tests, `Review:` line or evaluation for it. The phases that depend on the answer are detailed once it is known, or in one line per possible answer.
+- **An unknown that decides a contract**: a probe before the phases, not a numbered phase. One unknown, a bounded effort, code that is thrown away, and the answer and the contract it settles written under Decisions. No contracts, tests, `Review:` line or evaluation for it. The phases that depend on the answer are detailed once it is known, or in one line per possible answer.
 
 ### Public contracts
 
-What the user approves instead of code. Per phase, list only the kinds that change:
+What the user approves instead of code. Per phase, list only the kinds that change, in the public interface of the project's pattern:
 
-- use case signatures (inputs and outputs, not what is injected),
-- ports added or changed, with their method signatures,
-- subscribers (name, event subscribed to, how a redelivery is made safe) and endpoints (method, path, shapes, error to status),
-- events by message name, with the attributes they add to `aggregateId`, `eventId` and `occurredOn`,
+- public operations in the pattern's interface: functions or routes in `plain`/`feature-crud`, module public functions/types in `modular`, use case signatures and ports in `hexagonal` (inputs and outputs, not injected dependencies),
+- endpoints (method, path, shapes, named error to status) and event consumers, subscribers or webhooks (trigger/event, how duplicate delivery is made safe),
+- events by message name, with the attributes they add to entity/aggregate id, `eventId` and `occurredOn`,
 - every test case, as a behavior sentence, grouped by suite. Every business rule in the user's request is one of them or is listed as out of scope,
 - schema changes,
 - every text a user will read, because wording is a promise too.

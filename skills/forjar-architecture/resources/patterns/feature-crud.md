@@ -20,7 +20,7 @@ tests/features/<feature>/
 - The entry point holds no rule beyond input shape. Actions are plain functions that receive their connection or client as the first argument, built once in `app.ts`.
 - Features never import each other's `queries` or tables. When one needs another's data, it calls that feature's exported functions (plain data in, plain data out) or reads it through its own query.
 - Constraints belong in the database (`NOT NULL`, `UNIQUE`, `CHECK`, foreign keys). Translate the violation to one named error at the edge, never by reading engine codes in many places.
-- Ids come from the client when the write must be retried safely. Creating with an existing id never overwrites.
+- Ids follow `forjar-domain-modeling` (client-generated when writes must be retried safely; creating with an existing id never overwrites).
 
 ## Tests
 

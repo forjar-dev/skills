@@ -34,6 +34,14 @@ acme::copy_crm() {
   cp -R "$FIXTURES/acme-crm/." .
 }
 
+acme::copy_fixture() {
+  cp -R "$FIXTURES/$1/." .
+}
+
+acme::set_stage() {
+  sed -i "s/^- Stage: .*/- Stage: $1/" AGENTS.md
+}
+
 # Writes the uncommitted change, new files included, to diff.patch: the run has no git to compute it.
 acme::write_diff() {
   local tmp

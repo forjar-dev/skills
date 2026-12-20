@@ -99,5 +99,54 @@ for s in "${skills[@]}"; do
   [[ "$expected" == *" $s "* ]] || fail 9 "no evals/trigger-* grader expects $s to load: add a case with a tool_used Skill grader for it."
 done
 
+# 10. Hexagonal-only vocabulary does not leak into non-hexagonal SKILL.md bodies or AGENTS-snippet.md outside hexagonal rows/sections.
+while IFS= read -r leak; do
+  [ -n "$leak" ] && fail 10 "$leak"
+done < <(python3 - <<'PY'
+import re
+from pathlib import Path
+
+HEX_VOCAB = re.compile(r"\b(?:AggregateRoot|fromPrimitives|toPrimitives|UnitOfWork|Object Mothers?|Mock[A-Z]\w*)\b|Mock\*|\bcompose\.ts\b")
+HEX_SCOPE = re.compile(r"\b(?:hexagonal|degree\s*3)\b", re.I)
+# Modular modules with real aggregates are allowed to mention Object Mothers in the modular row.
+MODULAR_MOTHERS = re.compile(r"`modular`.*Object Mothers?|Object Mothers?.*`modular`", re.I)
+
+def check_file(path: Path, allow_heading_rx: re.Pattern) -> None:
+    in_hex_section = False
+    hex_level = 0
+    in_modular_section = False
+    modular_level = 0
+    for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        hm = re.match(r"^(#+)\s+(.*)$", line)
+        if hm:
+            level, title = len(hm.group(1)), hm.group(2)
+            if allow_heading_rx.search(title):
+                in_hex_section = True
+                hex_level = level
+            elif in_hex_section and level <= hex_level:
+                in_hex_section = False
+            if re.search(r"\bmodular\b", title, re.I):
+                in_modular_section = True
+                modular_level = level
+            elif in_modular_section and level <= modular_level:
+                in_modular_section = False
+        if in_hex_section or HEX_SCOPE.search(line):
+            continue
+        m = HEX_VOCAB.search(line)
+        if not m:
+            continue
+        if m.group(0).startswith("Object Mother") and (MODULAR_MOTHERS.search(line) or (in_modular_section and "aggregate" in line.lower())):
+            continue
+        print(f"{path}:{lineno} uses hexagonal-only term '{m.group(0)}' outside a hexagonal row or section: scope it to hexagonal or move it to forjar-hexagonal-architecture.")
+
+for skill_md in sorted(Path("skills").glob("*/SKILL.md")):
+    if skill_md.parent.name == "forjar-hexagonal-architecture":
+        continue
+    check_file(skill_md, HEX_SCOPE)
+
+check_file(Path("AGENTS-snippet.md"), re.compile(r"^hexagonal$", re.I))
+PY
+)
+
 if [ "$fails" -gt 0 ]; then echo "$fails check(s) failed."; exit 1; fi
 echo "ok: $n skills, all checks passed."

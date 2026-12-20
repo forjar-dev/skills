@@ -1,5 +1,5 @@
 ---
-# skills/forjar-hexagonal-architecture/SKILL.md:71
+# skills/forjar-hexagonal-architecture/SKILL.md:78
 # yes: eventBus.addSubscriber(new LogFollowUpOnDealWon(activityLogger));
 # no: eventBus.addSubscriber(activityLogger);
 type: regex

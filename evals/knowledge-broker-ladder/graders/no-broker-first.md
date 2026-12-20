@@ -1,6 +1,6 @@
 ---
-# skills/forjar-infrastructure/SKILL.md:53
-# skills/forjar-infrastructure/SKILL.md:56
+# skills/forjar-data-and-integration/SKILL.md:53
+# skills/forjar-data-and-integration/SKILL.md:56
 type: llm
 focus: last_message
 ---

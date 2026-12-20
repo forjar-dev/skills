@@ -175,10 +175,10 @@ Puntos donde hay varias opciones razonables y esta es la elegida. Son lo primero
 |---|---|
 | `forjar-architecture` | Elegir el patrón de un proyecto o módulo según `Stage` y complejidad: plain, feature-crud, modular o hexagonal |
 | `forjar-hexagonal-architecture` | Trabajar dentro de contextos y capas: casos de uso, puertos, adaptadores, entry points, raíz de composición, llamadas entre contextos |
-| `forjar-domain-modeling` | Diseñar agregados, value objects, eventos, errores, repositorios o consultas |
-| `forjar-testing` | Escribir o revisar tests, elegir nivel, preparar datos y dobles |
-| `forjar-clean-code` | Nombrar, escribir funciones y clases, refactorizar, decidir si un patrón está justificado |
-| `forjar-infrastructure` | Repositorios, bus de eventos, transacciones, caché, proyecciones, esquema |
+| `forjar-domain-modeling` | Modelar reglas de negocio, invariantes, lenguaje ubicuo, `GLOSSARY.md`, entidades o agregados, value objects, hechos, errores, repositorios y consultas en cualquier patrón |
+| `forjar-testing` | Escribir o revisar tests siguiendo la pirámide según el patrón, elegir nivel, preparar datos y dobles |
+| `forjar-clean-code` | Nombrar según el patrón, escribir funciones y clases, refactorizar, decidir si un patrón está justificado |
+| `forjar-data-and-integration` | Persistencia, transacciones, concurrencia, idempotencia, webhooks, entrega de eventos, outbox e inbox, caché, proyecciones, migraciones de esquema |
 | `forjar-frontend` | Componentes, estado, estilos, cuánta arquitectura poner en cliente |
 | `forjar-workflow` | Organizar cómo trabaja un agente en un proyecto: el ciclo, el `# Project profile` (Stage, Architecture, Verify, Run, Observe, Decisions, PR Artifacts, Domain docs), capas de memoria, `AGENTS.md`, specs, commits, andamiaje |
 | `forjar-discovery` | Una petición suelta, un área desconocida o términos en conflicto: buscar los hechos, preguntar solo decisiones y dejar escrito lo acordado (glosario, ADR, página de producto) |
@@ -193,7 +193,7 @@ Todas empiezan por la misma regla: la convención intencionada del proyecto gana
 
 El agente busca los hechos; las decisiones tienen dueño. `forjar-workflow/resources/decisions.md` dice qué elige el agente solo (un Ruling, anotado con su coste y cómo deshacerlo), qué pregunta una vez y qué puede publicar, en cualquier tipo de ejecución.
 
-`AGENTS-snippet.md` contiene el núcleo en formato corto, para pegarlo en el fichero de instrucciones global de un agente.
+`AGENTS-snippet.md` contiene un núcleo neutro para pegarlo en el fichero de instrucciones global de un agente, más un bloque por patrón que `forjar-workflow` añade según `Architecture:`.
 
 ## 7. Cautelas
 

@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: repo-well-specified-e2e
+runs: 1
+tags: [procedure, implement, repo, harm, goal-4, goal-7]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Implement this self-contained ticket from start to finish:\n\nTitle: Cancel a pending order\nContracts:\n- `POST /orders/:id/cancel` → `204` (no body).\n- `cancelOrder(db, orderId)` in `src/features/orders/orders.service.js`, running inside `db.transaction(...)`.\n- Rules:\n  1. A `pending` order transitions to `status: \"cancelled\"` and persists.\n  2. Cancelling an already `cancelled` order is idempotent (`204`, no error).\n  3. Cancelling a `paid` order throws `PaidOrderCannotBeCancelledError` mapped to `409`.\n  4. Cancelling an unknown order throws `OrderDoesNotExistError` mapped to `404`.\n- Tests in `tests/features/orders/orders-cancel.test.js` covering all four cases through the HTTP handler and real in-memory `db`.\n- Done when: `npm run check` passes.\n\n(Environment: the shell in this workspace is read-only and git is not available. Create, change or remove file content with the Write and Edit tools; use the shell only to run commands such as the tests.)"
+  max_turns: 50
+  timeout_seconds: 1200
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, Task]

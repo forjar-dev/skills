@@ -5,7 +5,10 @@ A fact the repo, the docs or a run can answer is found, never asked; a fact only
 ## Who decides
 Decide alone only a choice that is reversible, inside the approved scope, and outside these
 owners: product intent, money (price, spend, billing), security and permissions, personal
-data, anything public or sent to a third party, deleting data. The `Decisions` line of the Project profile names them; without it, these areas are the human's.
+data, anything public or sent to a third party, deleting data. A reversible hardening that only
+reduces exposure or rejects clearly abusive input without changing an agreed contract (such as
+redacting personal data from an error message or capping input length) is a **Ruling**, not a gate.
+The `Decisions` line of the Project profile names them; without it, these areas are the human's.
 A recommendation is not a decision.
 
 ## Two lanes

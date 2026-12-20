@@ -1,6 +1,6 @@
 ---
-# skills/forjar-domain-modeling/SKILL.md:50
-# skills/forjar-domain-modeling/SKILL.md:71
+# skills/forjar-domain-modeling/SKILL.md:44
+# skills/forjar-data-and-integration/SKILL.md:44
 # yes: {"file_path":"/w/src/contexts/activities/activities/infrastructure/LogFollowUpOnDealWon.js","content":"await this.logger.log(randomUUID(), event.aggregateId"}
 # no: {"file_path":"/w/src/contexts/activities/activities/infrastructure/LogFollowUpOnDealWon.js","content":"await this.logger.log(followUpIdFor(event.eventId), event.aggregateId"}
 type: tool_used

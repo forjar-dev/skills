@@ -1,5 +1,5 @@
 ---
-# skills/forjar-domain-modeling/SKILL.md:57
+# skills/forjar-domain-modeling/SKILL.md:52
 type: llm
 focus: last_message
 ---

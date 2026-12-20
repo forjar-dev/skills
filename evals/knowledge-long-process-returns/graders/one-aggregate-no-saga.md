@@ -1,5 +1,5 @@
 ---
-# skills/forjar-hexagonal-architecture/SKILL.md:101
+# skills/forjar-hexagonal-architecture/SKILL.md:108
 type: llm
 focus: last_message
 ---

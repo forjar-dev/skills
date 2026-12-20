@@ -21,7 +21,7 @@ provenance:                 # only if the project records it
 
 ## Concept
 
-<3 to 5 lines: problem, approach, what the user will see, what is out. Large or open changes only; validated before the phases below>
+<4 to 6 lines: problem, approach, Model (glossary terms and invariants touched), what the user will see, what is out. Large or open changes only; validated before the phases below>
 
 ## Context
 

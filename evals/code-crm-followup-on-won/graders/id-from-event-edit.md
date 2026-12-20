@@ -1,6 +1,6 @@
 ---
-# skills/forjar-domain-modeling/SKILL.md:50
-# skills/forjar-domain-modeling/SKILL.md:71
+# skills/forjar-domain-modeling/SKILL.md:44
+# skills/forjar-data-and-integration/SKILL.md:44
 # yes: {"file_path":"/w/src/contexts/activities/activities/infrastructure/LogFollowUpOnDealWon.js","old_string":"x","new_string":"const id = randomUUID();"}
 # no: {"file_path":"/w/src/contexts/activities/activities/infrastructure/LogFollowUpOnDealWon.js","old_string":"x","new_string":"const id = followUpIdFor(event.eventId);"}
 type: tool_used

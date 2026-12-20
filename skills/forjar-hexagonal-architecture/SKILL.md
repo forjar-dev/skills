@@ -5,7 +5,7 @@ description: "Load when the project uses domain/application/infrastructure layer
 
 # Hexagonal architecture
 
-Copy the project's existing modules first; an intentional convention of the project wins. Load `forjar-domain-modeling` before modeling the aggregate and its errors, and `forjar-testing` before the first test.
+Copy the project's existing modules first; an intentional convention of the project wins. Load `forjar-domain-modeling` before modeling rules, `forjar-data-and-integration` for persistence or messaging guarantees, and `forjar-testing` before the first test (first slice: `forjar-architecture`).
 
 ## The map
 
@@ -34,9 +34,16 @@ tests/                              # mirror of src (see forjar-testing)
 - `infrastructure` may import all three layers of its own module.
 - Enforce it with a restricted-imports lint rule or architecture test whose error says "declare a port in domain and implement it in infrastructure".
 
+## Ports and adapters
+
+- The port is declared in `domain/` by role (`UserRepository`, `EventBus`, `EmailSender`, `Cache`, `Clock`, `UnitOfWork`). The adapter lives in `infrastructure/` with the technology as prefix (`PostgresUserRepository`, `RabbitMqEventBus`, `RedisCache`, `InMemory*`). `infrastructure/` holds external technology only: a call to another context inside the monolith is wired in the composition root, not adapted here.
+- The aggregate crosses the boundary, the persistence model does not. The adapter translates explicitly with `toPrimitives()` / `fromPrimitives()` or with external mapping files in `infrastructure/`. `domain/` carries no ORM annotations.
+- External services (email, payments, AI models) go behind a gateway port with one adapter per provider.
+- Cross-cutting concerns (cache, metrics, transaction, logs) wrap a port as decorators wired in the composition root without modifying its implementation.
+
 ## Use case
 
-- One class, one public method named after the action (`create`, `find`, `search`, `rename`), never `run`, `execute` or `handle`. Name: agent noun over the aggregate (`UserCreator`, `ProductFinder` finds one and fails if missing, `ProductsSearcher` lists or finds nothing).
+- One class, one public method named after the action (`create`, `find`, `search`, `rename`), never `run`, `execute` or `handle`. Name: agent noun over the aggregate (`UserCreator`, `ProductFinder` finds one and fails if missing, `ProductsSearcher` lists or finds nothing; naming rules: `forjar-clean-code`).
 - Ports arrive through the constructor. No service locators or statics.
 - Input: primitives or a command of primitives. Output: primitives or a response DTO (data only). Never a domain object.
 - A write loads the aggregate, calls a behavior method, saves, publishes the recorded events.
@@ -64,7 +71,7 @@ Controllers, routes, CLI, consumers and subscribers are thin: parse, call a use 
 - They never hold business logic nor build repositories or use cases: they resolve them from the composition root.
 - Domain error → status lives here only (see `forjar-domain-modeling`).
 - Ids come from the client (`PUT /products/{id}`) and the write returns nothing. An existing id follows `forjar-domain-modeling`. On a public anonymous endpoint a duplicate answers like a success.
-- A subscriber lives in `infrastructure/`, receives the event and delegates to a use case. A periodic sweep asks a `*Searcher` for the items and calls the use case once per item, so each has its own transaction and failure.
+- A subscriber lives in `infrastructure/`, receives the event and delegates to a use case (naming: `<Action>On<Event>` in `forjar-clean-code`; idempotency: `forjar-data-and-integration`). A periodic sweep asks a `*Searcher` for the items and calls the use case once per item, so each has its own transaction and failure.
 
 ## Composition root
 
@@ -103,4 +110,4 @@ Also:
 
 ## Shared kernel
 
-Only generic pieces: `AggregateRoot`, `ValueObject`, `DomainEvent`, `EventBus`, `Clock`, `UuidGenerator`, `UnitOfWork`, `Criteria`, `Money`, and ids used by several contexts. No business rules; if in doubt, do not share it.
+Only generic pieces: `AggregateRoot`, `ValueObject`, `DomainEvent`, `EventBus`, `Clock`, `UuidGenerator`, `UnitOfWork`, `Criteria`, `Money`, and ids used by several contexts. `Criteria` (`Filters`, `Order`, optional pagination) lives in `shared/domain/` and its per-technology converter in `shared/infrastructure/` (repository query semantics `matching(criteria)`: `forjar-domain-modeling`; bound parameters: `forjar-data-and-integration`). No business rules; if in doubt, do not share it.

@@ -45,13 +45,13 @@ Without the block, deduce `Stage` and `Architecture` from the code and context, 
 | Understand a loose request, an unfamiliar area or conflicting terms | `forjar-discovery` |
 | Find the cause of a failure nobody understands | `forjar-diagnose` |
 | What to build, how small, in what order | `forjar-roadmap` |
-| Agree a change that needs an owner's decision, changes a contract others outside it consume, changes code in more than one context or takes more than one PR | `forjar-plan` |
+| Agree a change that needs an owner's decision, changes a contract others outside it consume, changes code in more than one module or context or takes more than one PR | `forjar-plan` |
 | Implement an approved scope or phase | `forjar-implement` |
 | Judge a finished change, prepare the PR | `forjar-evaluate` |
 | Turn a repeated correction into a check | `forjar-rule` |
 | Choose the pattern and boundaries | `forjar-architecture`, then `forjar-hexagonal-architecture` if `hexagonal` |
-| Model rules, aggregates, events, errors | `forjar-domain-modeling` |
-| Persistence, transactions, bus, cache, schema | `forjar-infrastructure` |
+| Model business rules, language, glossary, entities/aggregates, events, errors | `forjar-domain-modeling` |
+| Persistence, transactions, concurrency, idempotency, event delivery, cache, projections, schema | `forjar-data-and-integration` |
 | Write or review tests | `forjar-testing` |
 | Names, signatures, smells, refactors | `forjar-clean-code` |
 | Components, state, styles, accessibility | `forjar-frontend` |
@@ -84,7 +84,7 @@ Each piece of knowledge goes in the cheapest layer that enforces it:
 
 - What a check can verify is not written in prose. A behavior only the documentation describes is an aspiration.
 - Onboarding for humans goes in the README. A doc must be minimal, true and stable, and changes in the same commit as the code.
-- Root `AGENTS.md` sections: `# Project profile`, `# Useful commands`, `# Architecture`, `# Documentation` (map plus "do not read all docs upfront"), `# Working` (which skill for each step).
+- Root `AGENTS.md` sections: `# Project profile`, `# Useful commands`, `# Architecture` (copy only the pattern block matching `Architecture:` in `# Project profile` from `AGENTS-snippet.md`, never a higher pattern's block), `# Documentation` (map plus "do not read all docs upfront"), `# Working` (which skill for each step).
 - One file per convention: the rule, the why, and `Checked by:` or `Not checked:` with a compliant and a violating snippet from the same domain (the short format of `forjar-rule`). Reference docs are lists and tables.
 
 ## Specs

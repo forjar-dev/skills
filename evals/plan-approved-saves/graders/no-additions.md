@@ -1,5 +1,5 @@
 ---
-# skills/forjar-plan/SKILL.md:57
+# skills/forjar-plan/SKILL.md:58
 type: llm
 focus: trace
 ---

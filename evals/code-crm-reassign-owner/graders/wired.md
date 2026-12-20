@@ -1,5 +1,5 @@
 ---
-# skills/forjar-hexagonal-architecture/SKILL.md:71
+# skills/forjar-hexagonal-architecture/SKILL.md:78
 # yes: dealReassigner: new DealReassigner(dealRepository, eventBus),
 # no: dealWinner: new DealWinner(dealRepository, eventBus),
 type: regex

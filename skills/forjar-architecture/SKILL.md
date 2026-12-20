@@ -13,7 +13,7 @@ Before creating anything, look at how the project already solves a similar case 
 
 If `AGENTS.md` has a `# Project profile` (see `forjar-workflow`), its `Architecture:` and `Stage:` decide. Without one, deduce them from the code and ask once, only if the answer changes the result. Never assume `live` for a new project without users.
 
-When there is no precedent, what you write now becomes the pattern every later change copies. Load `forjar-domain-modeling` before modeling rules and `forjar-testing` before the first test.
+When there is no precedent, what you write now becomes the pattern every later change copies. Load `forjar-domain-modeling` before modeling rules, `forjar-data-and-integration` for persistence or messaging guarantees, and `forjar-testing` before the first test.
 
 Behavior first: write each business rule of the request as a test sentence. Implement it in this change or ask before coding, never report it missing at the end.
 
