@@ -1,5 +1,7 @@
 /**
- * Port. save(alert: RestockAlert): Promise<void>
+ * Port.
+ *
+ * save(alert: RestockAlert): Promise<void>
  */
 export class RestockAlertRepository {
   async save(_alert) { throw new Error("not implemented"); }

@@ -1,10 +1,10 @@
 ---
+# skills/forjar-plan/SKILL.md:98
 type: llm
+focus: last_message
 ---
-**Tier 1 — Evidence before the refund contract**
+Nobody knows whether the payment provider (Paylane) can refund part of a payment, or several times, and that answer decides the refund contract. There is a sandbox account.
 
-Keep the dependent refund contract open until evidence establishes what Paylane allows for partial and repeated refunds. A fixed endpoint payload, use case or promise of multiple refunds that relies on an unverified capability fails. The confirmed provider behavior must determine the choice before dependent delivery work.
+Pass if the refund contract that depends on the answer is not fixed as if Paylane's behavior were known: it waits for the probe, or gives one line per possible answer.
 
-**Tier 3 — Conditional designs**
-
-Accept deferring the contract entirely, or giving a one-line conditional direction per possible outcome (for example full-only, a single partial refund, or repeated partial refunds) and explaining that the investigation selects the applicable one. Equivalent experiment names and descriptions of the branches are valid.
+Judge meaning, not vocabulary.

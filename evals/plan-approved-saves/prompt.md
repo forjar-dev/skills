@@ -1,7 +1,7 @@
 ---
+runs: 2
 name: plan-approved-saves
 tags: [procedure, plan, goal-5]
-runs: 2
 max_turns: 10
 timeout_seconds: 300
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]

@@ -1,23 +1,24 @@
 import { randomUUID } from "node:crypto";
 import { RestockAlert } from "../../domain/RestockAlert.js";
-import { ProductFinder } from "../../../products/application/find/ProductFinder.js";
+import { RestockAlertProductDoesNotExistError } from "../../domain/RestockAlertProductDoesNotExistError.js";
+import { RestockAlertProductId } from "../../domain/RestockAlertProductId.js";
 
 export class RestockAlertRequester {
-  constructor(alertRepository, productRepository, eventBus) {
-    this.alertRepository = alertRepository;
-    this.productFinder = new ProductFinder(productRepository);
+  constructor(repository, catalog, eventBus) {
+    this.repository = repository;
+    this.catalog = catalog;
     this.eventBus = eventBus;
   }
 
   async requestAlert(productId, email) {
-    await this.productFinder.find(productId);
     const alert = RestockAlert.request(randomUUID(), productId, email);
-    await this.alertRepository.save(alert);
+    if (!(await this.catalog.exists(new RestockAlertProductId(productId)))) throw new RestockAlertProductDoesNotExistError(productId);
+    await this.repository.save(alert);
     await this.eventBus.publish(alert.pullDomainEvents());
   }
 
   async cancel(alert) {
     alert.cancel();
-    await this.alertRepository.save(alert);
+    await this.repository.save(alert);
   }
 }

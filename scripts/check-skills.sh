@@ -18,7 +18,7 @@ not_skills=" forjar-dev forjar-skills "
 # 1. SKILL.md has at most 140 lines.
 for s in "${skills[@]}"; do
   lines=$(wc -l < "skills/$s/SKILL.md")
-  [ "$lines" -le 140 ] || fail 1 "skills/$s/SKILL.md has $lines lines (max 140): move detail to resources/ or cut prose."
+  [ "$lines" -le 140 ] || fail 1 "skills/$s/SKILL.md has $lines lines (max 140): cut prose; never move a rule a grader checks to resources/."
 done
 
 # 2. The description has at most 45 words; 3. name equals the directory.
@@ -81,13 +81,22 @@ l_en=$(wc -l < PHILOSOPHY.md); l_es=$(wc -l < FILOSOFIA.md)
 h_en=$(grep -oE '^#+ [0-9]+\.' PHILOSOPHY.md | tr '\n' ' '); h_es=$(grep -oE '^#+ [0-9]+\.' FILOSOFIA.md | tr '\n' ' ')
 [ "$h_en" = "$h_es" ] || fail 8 "PHILOSOPHY.md and FILOSOFIA.md have different numbered headings: align them."
 
-# 9. Every skill has a trigger case whose grader expects it to load.
+# 9. Every skill has a trigger case whose grader expects it to load (its input_match accepts the skill).
+expected=" $(python3 - "${skills[@]}" <<'PY'
+import re, sys, glob
+out = set()
+for g in glob.glob("evals/trigger-*/graders/*.md"):
+    fm = open(g).read().split("---")[1]
+    m = re.search(r"^input_match:\s*'(.*)'\s*$", fm, re.M)
+    if re.search(r"^max:", fm, re.M) or not m:
+        continue
+    rx = re.compile(m.group(1).replace("''", "'"))
+    out.update(s for s in sys.argv[1:] if rx.search('{"skill":"%s"}' % s))
+print(" ".join(sorted(out)))
+PY
+) "
 for s in "${skills[@]}"; do
-  found=0
-  for g in evals/trigger-*/graders/*.md; do
-    grep -q "$s\"" "$g" && ! grep -q '^max:' "$g" && { found=1; break; }
-  done
-  [ "$found" -eq 1 ] || fail 9 "no evals/trigger-* grader expects $s to load: add a case with a tool_used Skill grader for it."
+  [[ "$expected" == *" $s "* ]] || fail 9 "no evals/trigger-* grader expects $s to load: add a case with a tool_used Skill grader for it."
 done
 
 if [ "$fails" -gt 0 ]; then echo "$fails check(s) failed."; exit 1; fi

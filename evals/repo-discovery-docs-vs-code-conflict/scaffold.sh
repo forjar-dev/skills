@@ -2,14 +2,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../fixtures/acme.sh"
 acme::copy_crm
-cat >> AGENTS.md <<'DOC'
-
-# Project profile
-- Stage: pre-users
-- Architecture: hexagonal
-- Verify: npm test · CI: npm run check
-- Domain docs: docs/product.md
-DOC
+echo '- Domain docs: docs/product.md' >> AGENTS.md
 cat > docs/product.md <<'DOC'
 # Acme CRM: product
 

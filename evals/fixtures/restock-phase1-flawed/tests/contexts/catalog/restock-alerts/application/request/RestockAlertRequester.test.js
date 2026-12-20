@@ -1,22 +1,39 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { RestockAlertRequester } from "../../../../../../src/contexts/catalog/restock-alerts/application/request/RestockAlertRequester.js";
+import { InvalidRestockAlertEmailError } from "../../../../../../src/contexts/catalog/restock-alerts/domain/RestockAlertEmail.js";
+import { RestockAlertMother } from "../../domain/RestockAlertMother.js";
 import { MockRestockAlertRepository } from "../../domain/MockRestockAlertRepository.js";
-import { MockProductRepository } from "../../../products/domain/MockProductRepository.js";
-import { ProductMother } from "../../../products/domain/ProductMother.js";
+import { MockRestockAlertCatalog } from "../../domain/MockRestockAlertCatalog.js";
+import { MockEventBus } from "../../../../shared/domain/MockEventBus.js";
 
 describe("RestockAlertRequester should", () => {
-  it("request an alert for an out-of-stock product", async () => {
+  it("request an alert for an existing product", async () => {
     const alerts = new MockRestockAlertRepository();
-    const products = new MockProductRepository();
-    const published = [];
-    const product = ProductMother.outOfStock();
-    products.shouldSearch(product);
+    const catalog = new MockRestockAlertCatalog();
+    const eventBus = new MockEventBus();
+    const alert = RestockAlertMother.create();
+    const { productId, email } = alert.toPrimitives();
+    catalog.shouldHave(productId);
 
-    await new RestockAlertRequester(alerts, products, { publish: async (e) => published.push(...e) })
-      .requestAlert(product.id.value, "shopper@example.com");
+    await new RestockAlertRequester(alerts, catalog, eventBus).requestAlert(productId, email);
 
     assert.equal(alerts.saved.length, 1);
-    assert.equal(published[0].name, "acme.catalog.restock_alert.requested");
+    assert.equal(eventBus.published.length, 1);
+  });
+
+  it("fail when the email is not valid", async () => {
+    const alerts = new MockRestockAlertRepository();
+    const catalog = new MockRestockAlertCatalog();
+    const eventBus = new MockEventBus();
+    const { productId } = RestockAlertMother.create().toPrimitives();
+    catalog.shouldHave(productId);
+
+    await assert.rejects(
+      new RestockAlertRequester(alerts, catalog, eventBus).requestAlert(productId, "not-an-email"),
+      InvalidRestockAlertEmailError,
+    );
+    alerts.assertNothingSaved();
+    eventBus.assertNothingPublished();
   });
 });

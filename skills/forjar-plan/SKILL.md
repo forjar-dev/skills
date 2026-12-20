@@ -48,7 +48,7 @@ Done when nothing that changes a contract or a phase is still open.
 
 ### 4. Propose decisions, phases and contracts
 
-Propose the phases and contracts for approval in the project's format, after the concept. Show two cuts only when both are reasonable and change what must be reviewed. Give every delivery phase a `Review:` line. Use `independent, high risk` for money, personal data, authentication, concurrency, a migration or deleting data. Name the risk to examine. Use `independent` for the first piece of its kind, a contract change or a new collaboration between contexts, and `self` for a phase that copies a neighbor (name it).
+Propose the phases and contracts for approval in the project's format, after the concept. Show two cuts only when both are reasonable and change what must be reviewed. Give every delivery phase a `Review:` line, a conditional one included, set by what that phase itself touches: each phase that moves money is `independent, high risk`, not only the first. Use `independent, high risk` for money, personal data stored, exported or sent somewhere new, authentication or permissions, concurrency, a migration or deleting data. Name the risk to examine. Use `independent` for the first piece of its kind, a contract change or a new collaboration between contexts, and `self` for a phase that copies a neighbor (name it).
 
 Done when the user has accepted the contracts and the phases explicitly.
 

@@ -1,7 +1,7 @@
 ---
+runs: 2
 name: plan-spike-unknown
 tags: [procedure, plan, goal-5, goal-6]
-runs: 2
 max_turns: 12
 timeout_seconds: 420
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]

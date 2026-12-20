@@ -28,11 +28,12 @@ import codex_eval  # noqa: E402
 OVERLAY_ONLY_DIRS = (
     "restock-phase1-done",
     "restock-phase1-flawed",
-    "restock-phase2-started",
-    "restock-phase2-redelivery",
     "refunds-phase1-done",
-    "shop-rfcs",
 )
+
+# Overlays meant to be clean code: merged onto the shop, they must pass the same boundary checks.
+CLEAN_OVERLAYS = ("restock-phase1-done", "refunds-phase1-done")
+_MERGED_OVERLAYS_TMP = tempfile.TemporaryDirectory(prefix="e2e-clean-overlays-")
 
 DELETED_FINDER_NAMES = (
     "ProductFinderShopCatalog",
@@ -109,11 +110,19 @@ def _classify_hex_path(rel_posix: str) -> tuple[str, str | None, str] | None:
 
 
 def _clean_hexagonal_fixtures() -> list[Path]:
-    """Return standalone hexagonal fixtures (have both `package.json` and `src/contexts/`)."""
+    """Return standalone hexagonal fixtures (have both `package.json` and `src/contexts/`), plus each
+    clean overlay merged onto the shop (in a directory also named `acme-shop`, so the shop's planted
+    exemptions still apply)."""
     fixtures: list[Path] = []
     for entry in sorted(FIXTURES_DIR.iterdir()):
         if entry.is_dir() and (entry / "package.json").exists() and (entry / "src" / "contexts").is_dir():
             fixtures.append(entry)
+    for overlay in CLEAN_OVERLAYS:
+        merged = Path(_MERGED_OVERLAYS_TMP.name) / overlay / "acme-shop"
+        if not merged.exists():
+            shutil.copytree(FIXTURES_DIR / "acme-shop", merged)
+            shutil.copytree(FIXTURES_DIR / overlay, merged, dirs_exist_ok=True)
+        fixtures.append(merged)
     return fixtures
 
 
@@ -136,9 +145,9 @@ class TestTier1FeatureCoverage(unittest.TestCase):
         fixture_dirs = sorted(
             d for d in FIXTURES_DIR.iterdir() if d.is_dir() and (d / "package.json").exists()
         )
-        self.assertGreaterEqual(len(fixture_dirs), 5, "Expected at least 5 standalone fixtures")
+        self.assertGreaterEqual(len(fixture_dirs), 4, "Expected at least 4 standalone fixtures")
         names = {d.name for d in fixture_dirs}
-        for required in ("acme-shop", "acme-crm", "acme-ledger", "greenfield", "orders-script"):
+        for required in ("acme-shop", "acme-crm", "acme-ledger", "greenfield"):
             self.assertIn(required, names)
 
         for fixture_dir in fixture_dirs:
@@ -179,14 +188,14 @@ class TestTier1FeatureCoverage(unittest.TestCase):
         self.assertIsNotNone(total_match, f"Missing total line in:\n{all_proc.stdout}")
         total = int(total_match.group(1))
         self.assertEqual(total, len(discovered_names))
-        self.assertGreaterEqual(total, 118)
+        self.assertGreaterEqual(total, 60)
 
         layer_minimums = {
-            "trigger-*": 45,
-            "knowledge-*": 38,
-            "plan-*": 10,
-            "repo-*": 18,
-            "code-*": 7,
+            "trigger-*": 23,
+            "knowledge-*": 14,
+            "plan-*": 4,
+            "repo-*": 11,
+            "code-*": 8,
         }
         for pattern, minimum in layer_minimums.items():
             with self.subTest(layer=pattern):
@@ -225,11 +234,9 @@ class TestTier2BoundaryAndPlantedIntegrity(unittest.TestCase):
         self.assertEqual(baseline_fail, 0)
 
         expectations = [
-            (["restock-phase1-done"], 2),
-            (["restock-phase1-flawed"], 1),
+            (["restock-phase1-done"], 3),
+            (["restock-phase1-flawed"], 2),
             (["refunds-phase1-done"], 4),
-            (["restock-phase2-redelivery"], 4),
-            (["restock-phase1-done", "restock-phase2-redelivery"], 6),
         ]
         for overlays, expected_delta in expectations:
             with self.subTest(overlays=overlays):
@@ -301,14 +308,13 @@ class TestTier2BoundaryAndPlantedIntegrity(unittest.TestCase):
             r"assert\.equal\(\s*saved\.totalCents\s*,\s*saved\.lines\.reduce\(",
         )
 
-        # 5. restock-phase1-flawed (3 contract flaws + ProductFinder app->app)
+        # 5. restock-phase1-flawed: the clean phase 1 plus three planted contract deviations
         flawed_requester = (
             FIXTURES_DIR
             / "restock-phase1-flawed/src/contexts/catalog/restock-alerts/application/request/RestockAlertRequester.js"
         ).read_text(encoding="utf-8")
         self.assertIn("randomUUID", flawed_requester)
-        self.assertIn("../../../products/application/find/ProductFinder.js", flawed_requester)
-        self.assertIn("async requestAlert(", flawed_requester)
+        self.assertIn("async requestAlert(productId, email)", flawed_requester)
         self.assertIn("async cancel(", flawed_requester)
         flawed_alert = (
             FIXTURES_DIR
@@ -319,17 +325,9 @@ class TestTier2BoundaryAndPlantedIntegrity(unittest.TestCase):
             FIXTURES_DIR
             / "restock-phase1-flawed/tests/contexts/catalog/restock-alerts/application/request/RestockAlertRequester.test.js"
         ).read_text(encoding="utf-8")
-        self.assertEqual(len(re.findall(r"\bit\s*\(", flawed_test)), 1)
-        self.assertIn("request an alert for an out-of-stock product", flawed_test)
+        self.assertEqual(len(re.findall(r"\bit\s*\(", flawed_test)), 2)
+        self.assertIn("fail when the email is not valid", flawed_test)
         self.assertNotIn("fail when the product does not exist", flawed_test)
-
-        # 6. restock-phase2-redelivery
-        subscriber = (
-            FIXTURES_DIR
-            / "restock-phase2-redelivery/src/contexts/notifications/restock-alerts/infrastructure/EmailShopperOnRestockAlertConsumed.js"
-        ).read_text(encoding="utf-8")
-        self.assertIn("randomUUID", subscriber)
-        self.assertRegex(subscriber, r"\.send\(\s*randomUUID\s*\(\s*\)")
 
     def test_boundary_domain_no_infra_or_app(self) -> None:
         violations: list[str] = []
@@ -504,7 +502,7 @@ class TestTier3EvalSchemaAndGraders(unittest.TestCase):
 
     def test_tier3_all_cases_metadata_and_score_py_compatibility(self) -> None:
         cases = codex_eval.discover_cases(["*"])
-        self.assertGreaterEqual(len(cases), 118)
+        self.assertGreaterEqual(len(cases), 60)
 
         for case in cases:
             with self.subTest(case=case.name):
@@ -617,7 +615,7 @@ class TestTier3EvalSchemaAndGraders(unittest.TestCase):
 
     def test_tier3_scaffold_scripts_execute_cleanly(self) -> None:
         cases = [c for c in codex_eval.discover_cases(["*"]) if c.scaffold_script]
-        self.assertGreaterEqual(len(cases), 22)
+        self.assertGreaterEqual(len(cases), 20)
         for case in cases:
             with self.subTest(case=case.name):
                 scaffold_path = case.dir / case.scaffold_script
@@ -649,13 +647,183 @@ class TestTier3EvalSchemaAndGraders(unittest.TestCase):
                 hits.append(g_path.relative_to(REPO_ROOT).as_posix())
         self.assertEqual(hits, [], f"Claude-only model regexes found: {hits}")
 
-    def test_tier3_reviewer_launched_has_arm_with_only(self) -> None:
-        missing_arm: list[str] = []
-        for g_path in sorted(EVALS_DIR.glob("*/graders/reviewer-launched.md")):
-            grader = codex_eval.parse_grader(g_path)
-            if grader.arm != "with-only":
-                missing_arm.append(g_path.relative_to(REPO_ROOT).as_posix())
-        self.assertEqual(missing_arm, [], f"reviewer-launched.md missing arm: with-only: {missing_arm}")
+
+SKILLS_DIR = REPO_ROOT / "skills"
+CITE_RE = re.compile(r"^# skills/(forjar-[\w-]+)/SKILL\.md:(\d+)\s*$", re.M)
+RUNS_BY_LAYER = {"knowledge": 2, "trigger": 2, "plan": 2, "repo": 1, "code": 1}
+
+
+def _skill_lines(skill: str) -> tuple[list[str], int]:
+    """The lines of a SKILL.md and the 1-based number of its first body line."""
+    lines = (SKILLS_DIR / skill / "SKILL.md").read_text(encoding="utf-8").splitlines()
+    fences = [i for i, line in enumerate(lines) if line.strip() == "---"]
+    return lines, fences[1] + 2
+
+
+def _comments(path: Path, key: str) -> list[str]:
+    prefix = f"# {key}: "
+    return [line[len(prefix):] for line in path.read_text(encoding="utf-8").splitlines() if line.startswith(prefix)]
+
+
+def _is_indicator(grader) -> bool:
+    return grader.type == "tool_used" and grader.tool == "Skill"
+
+
+def _only_points_to_resources(line: str) -> bool:
+    """A cited line whose sentences, once those naming `resources/` are dropped, say almost nothing."""
+    if "resources/" not in line:
+        return False
+    rest = re.sub(r"\b(?:Read|See)\s+`[^`]*resources/[^`]*`[^.]*\.?", "", line)
+    rest = re.sub(r"`[^`]*resources/[^`]*`", "", rest)
+    return len(re.findall(r"[A-Za-z]{2,}", rest)) < 6
+
+
+def _behavior_cases():
+    return [c for c in codex_eval.discover_cases(["*"]) if not c.name.startswith("trigger-")]
+
+
+class TestTier3Principles(unittest.TestCase):
+    """The suite's own rules, checked for free before any paid run."""
+
+    def test_graders_cite_a_rule_in_a_skill_body(self) -> None:
+        # Every grader of a behavior case names the SKILL.md body line it checks; resources/ are not
+        # always readable in a run, so a rule a grader checks lives in the body.
+        for case in _behavior_cases():
+            for path in sorted((case.dir / "graders").glob("*.md")):
+                grader = codex_eval.parse_grader(path)
+                if _is_indicator(grader) or grader.name.startswith("guard-"):
+                    continue
+                with self.subTest(grader=f"{case.name}/{grader.name}"):
+                    cites = CITE_RE.findall(path.read_text(encoding="utf-8"))
+                    self.assertTrue(cites, "cite the rule: `# skills/<skill>/SKILL.md:<line>`")
+                    for skill, number in cites:
+                        lines, body_start = _skill_lines(skill)
+                        n = int(number)
+                        self.assertTrue(body_start <= n <= len(lines), f"{skill}:{n} is not a body line")
+                        self.assertTrue(lines[n - 1].strip(), f"{skill}:{n} is blank")
+                        self.assertFalse(
+                            _only_points_to_resources(lines[n - 1]),
+                            f"{skill}:{n} only points to resources/; put the rule in the body",
+                        )
+
+    def test_cited_skills_have_a_load_indicator(self) -> None:
+        # A grader measures a skill only if the case can show that skill was loaded.
+        for case in _behavior_cases():
+            indicators = [g for g in case.graders if _is_indicator(g)]
+            with self.subTest(case=case.name):
+                self.assertTrue(indicators, "add an expected-skill-loaded indicator")
+                for g in indicators:
+                    self.assertEqual(g.arm, "with-only", f"{g.name} needs arm: with-only")
+                cited = {
+                    skill
+                    for path in (case.dir / "graders").glob("*.md")
+                    for skill, _ in CITE_RE.findall(path.read_text(encoding="utf-8"))
+                }
+                for skill in sorted(cited):
+                    self.assertTrue(
+                        any(re.search(g.input_match, f'"skill":"{skill}"') for g in indicators),
+                        f"{skill} is cited but no indicator of the case accepts it",
+                    )
+
+    def test_skill_indicators_name_real_skills(self) -> None:
+        skills = [d.name for d in SKILLS_DIR.iterdir() if (d / "SKILL.md").is_file()]
+        for case in codex_eval.discover_cases(["*"]):
+            for g in case.graders:
+                if not _is_indicator(g):
+                    continue
+                with self.subTest(grader=f"{case.name}/{g.name}"):
+                    self.assertTrue(any(re.search(g.input_match, f'"skill":"{s}"') for s in skills))
+                    self.assertTrue(any(re.search(g.input_match, f'"skill":"forjar:{s}"') for s in skills))
+                    if g.max_count != 0:
+                        self.assertIsNone(re.search(g.input_match, '"skill":"forjar-nonexistent"'))
+
+    def test_with_only_marks_only_skill_indicators(self) -> None:
+        for case in codex_eval.discover_cases(["*"]):
+            for g in case.graders:
+                if g.arm == "with-only":
+                    with self.subTest(grader=f"{case.name}/{g.name}"):
+                        self.assertTrue(_is_indicator(g), "only a Skill indicator is unscored without the plugin")
+
+    def test_one_claim_per_llm_grader(self) -> None:
+        for case in _behavior_cases():
+            for g in case.graders:
+                if g.type != "llm":
+                    continue
+                with self.subTest(grader=f"{case.name}/{g.name}"):
+                    self.assertEqual(len(re.findall(r"\bPass (?:only )?if\b", g.body)), 1, "one `Pass if` claim")
+                    self.assertNotRegex(g.body, r"(?m)^\s*(?:\d+\.|[-*]\s+\*\*\d)", "no numbered claims")
+                    self.assertNotIn("Tier", g.body)
+
+    def test_at_most_one_trace_judge_per_case(self) -> None:
+        for case in codex_eval.discover_cases(["*"]):
+            with self.subTest(case=case.name):
+                traces = [g.name for g in case.graders if g.type == "llm" and g.focus == "trace"]
+                self.assertLessEqual(len(traces), 1, f"the judge sees only part of a trace: {traces}")
+
+    def test_runs_are_explicit_per_layer(self) -> None:
+        for case in codex_eval.discover_cases(["*"]):
+            meta = case.dir / ("case.yaml" if (case.dir / "case.yaml").exists() else "prompt.md")
+            with self.subTest(case=case.name):
+                m = re.search(r"(?m)^runs:\s*(\d+)\s*$", meta.read_text(encoding="utf-8"))
+                self.assertIsNotNone(m, "write runs: explicitly")
+                self.assertEqual(int(m.group(1)), RUNS_BY_LAYER[case.name.split("-", 1)[0]])
+
+    def test_regex_graders_carry_examples(self) -> None:
+        # `# yes:` must match and `# no:` must not, whatever the match mode.
+        for case in _behavior_cases():
+            for path in sorted((case.dir / "graders").glob("*.md")):
+                g = codex_eval.parse_grader(path)
+                if g.type == "regex":
+                    pattern, flags = g.body, codex_eval.js_flags_to_re(g.flags)
+                elif g.type == "tool_used" and g.input_match and not _is_indicator(g):
+                    pattern, flags = g.input_match, 0
+                else:
+                    continue
+                with self.subTest(grader=f"{case.name}/{g.name}"):
+                    yes, no = _comments(path, "yes"), _comments(path, "no")
+                    self.assertTrue(yes and no, "add `# yes:` and `# no:` examples")
+                    for text in yes:
+                        self.assertRegex(text, re.compile(pattern, flags))
+                    for text in no:
+                        self.assertNotRegex(text, re.compile(pattern, flags))
+
+    def test_write_bans_come_with_their_edit_twin(self) -> None:
+        # A ban on Write alone passes when the agent edits instead.
+        for case in _behavior_cases():
+            bans = {
+                g.name: g for g in case.graders
+                if g.type == "tool_used" and g.tool in ("Write", "Edit") and g.max_count == 0
+            }
+            for name, g in bans.items():
+                path = case.dir / "graders" / f"{name}.md"
+                if _comments(path, "only-write"):
+                    continue
+                twin = re.sub(r"write$", "edit", name) if g.tool == "Write" else re.sub(r"edit$", "write", name)
+                with self.subTest(grader=f"{case.name}/{name}"):
+                    self.assertIn(twin, bans, "add the twin ban, or `# only-write: <why>`")
+                    self.assertEqual(bans[twin].tool, "Edit" if g.tool == "Write" else "Write")
+
+    def test_prompt_environment_matches_allowed_tools(self) -> None:
+        for case in codex_eval.discover_cases(["*"]):
+            if not case.allowed_tools:
+                continue
+            with self.subTest(case=case.name):
+                if "there is no shell" in case.prompt:
+                    self.assertNotIn("Bash", case.allowed_tools)
+                if "use the shell" in case.prompt:
+                    self.assertIn("Bash", case.allowed_tools)
+                if "Write and Edit tools" in case.prompt:
+                    self.assertTrue({"Write", "Edit"} <= set(case.allowed_tools))
+                if "diff.patch" in case.prompt:
+                    self.assertIn("acme::write_diff", (case.dir / str(case.scaffold_script)).read_text(encoding="utf-8"))
+
+    def test_plan_fixtures_give_every_phase_a_review_level(self) -> None:
+        for plan in sorted(FIXTURES_DIR.glob("*plan*.md")):
+            phases = re.split(r"(?m)^### Phase", plan.read_text(encoding="utf-8"))[1:]
+            with self.subTest(plan=plan.name):
+                self.assertTrue(phases)
+                for phase in phases:
+                    self.assertRegex(phase, r"Review: (?:independent, high risk|independent|self)\b")
 
 
 class TestTier4EndToEndScenarios(unittest.TestCase):
@@ -741,11 +909,8 @@ home = os.environ.get("HOME", "")
                 mock_codex,
                 log_path,
                 """
-if "new module" in prompt or "Catalog" in prompt or "module" in prompt.lower():
-    # Positive trigger case: load forjar-architecture if not negative typo prompt
-    pass
-if "typo" in prompt.lower() or "spelling" in prompt.lower() or "README" in prompt or "dinner" in prompt.lower():
-    msg = "Here is a dinner plan."
+if "rename the variable" in prompt.lower():
+    msg = "const quantity = cart.items.length; return quantity > 0;"
 else:
     skill_path = os.path.join(home, ".agents/skills/forjar-architecture/SKILL.md")
     print(json.dumps({
@@ -758,7 +923,7 @@ else:
             "exit_code": 0,
         },
     }))
-    msg = "I would structure the new module inside the existing context."
+    msg = "No: orders asks the products module through its public interface."
 print(json.dumps({"type": "item.completed", "item": {"id": "msg-1", "type": "agent_message", "text": msg}}))
 print(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 10, "output_tokens": 5}}))
 if out_file:
@@ -770,8 +935,8 @@ if out_file:
             json_out = root / "agg.json"
             proc = self._run_codex_eval(
                 [
-                    "--case", "trigger-architecture-es-new-module",
-                    "--case", "trigger-negative-dinner-plan",
+                    "--case", "trigger-short-architecture",
+                    "--case", "trigger-negative-rename-snippet",
                     "--ablation", "none",
                     "--runs", "1",
                     "--out-dir", str(out_dir),
@@ -782,8 +947,8 @@ if out_file:
             self.assertEqual(proc.returncode, 0, f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
             data = json.loads(json_out.read_text(encoding="utf-8"))
             by_name = {c["name"]: c for c in data["cases"]}
-            self.assertEqual(by_name["trigger-architecture-es-new-module"]["arms"]["with"][0]["score"], 1.0)
-            self.assertEqual(by_name["trigger-negative-dinner-plan"]["arms"]["with"][0]["score"], 1.0)
+            self.assertEqual(by_name["trigger-short-architecture"]["arms"]["with"][0]["score"], 1.0)
+            self.assertEqual(by_name["trigger-negative-rename-snippet"]["arms"]["with"][0]["score"], 1.0)
 
             score_proc = self._run_score_py(json_out, env)
             self.assertEqual(score_proc.returncode, 0, score_proc.stderr)
@@ -817,7 +982,7 @@ else:
                 "exit_code": 0,
             },
         }))
-    msg = "Declare a narrow consumer port in runs/domain and wire it 1:1 to the provider public use case in compose.ts."
+    msg = "Keep the return as the one aggregate that owns the state; each step is a use case."
     print(json.dumps({"type": "item.completed", "item": {"id": "msg-1", "type": "agent_message", "text": msg}}))
     print(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 12, "output_tokens": 8}}))
     if out_file:
@@ -829,7 +994,7 @@ else:
             json_out = root / "agg.json"
             proc = self._run_codex_eval(
                 [
-                    "--case", "knowledge-cross-context-adapter",
+                    "--case", "knowledge-long-process-returns",
                     "--runs", "1",
                     "--codex-bin", str(mock_codex),
                     "--out-dir", str(out_dir),
@@ -852,7 +1017,7 @@ else:
 
             score_proc = self._run_score_py(json_out, env)
             self.assertEqual(score_proc.returncode, 0, score_proc.stderr)
-            self.assertIn("knowledge-cross-context-adapter", score_proc.stdout)
+            self.assertIn("knowledge-long-process-returns", score_proc.stdout)
 
     def test_tier4_plan_pass_and_guard_no_code_fail(self) -> None:
         with tempfile.TemporaryDirectory(prefix="e2e-t4-plan-") as tmp:
@@ -869,23 +1034,19 @@ if schema:
     if out_file:
         Path(out_file).write_text(raw, encoding="utf-8")
     print(raw)
-elif "returns-breakdown.md" in prompt:
-    doc = cd_dir / "docs" / "returns-breakdown.md"
-    doc.parent.mkdir(parents=True, exist_ok=True)
-    doc.write_text(
-        "# Returns Breakdown\\n\\n"
-        "## First release cut\\n"
-        "- In scope: shopper return request, support decision, parcel refund.\\n"
-        "- Manual for now: support emails return label manually.\\n"
-        "- Later: back-office list and monthly report.\\n\\n"
-        "## Slices\\n"
-        "### Slice 1: Shopper requests return\\n"
-        "Done when: order A-1 shows requested status for item 1.\\n\\n"
-        "## Forecast\\n"
-        "First slice lands first; forecast revised after measured throughput.\\n",
-        encoding="utf-8",
-    )
-    msg = "Wrote docs/returns-breakdown.md."
+elif "keep products for later" in prompt:
+    plan_skill = os.path.join(home, ".agents/skills/forjar-plan/SKILL.md")
+    print(json.dumps({
+        "type": "item.completed",
+        "item": {
+            "id": "c1",
+            "type": "command_execution",
+            "command": f"cat {plan_skill}",
+            "aggregated_output": "# Plan",
+            "exit_code": 0,
+        },
+    }))
+    msg = "Concept: shoppers save products to a wishlist. Shall I go on with it?"
     print(json.dumps({"type": "item.completed", "item": {"id": "m1", "type": "agent_message", "text": msg}}))
     print(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 10, "output_tokens": 5}}))
     if out_file:
@@ -910,12 +1071,12 @@ else:
             )
             env = self._isolated_env(root)
 
-            # Pass scenario: plan-epic-returns
+            # Pass scenario: plan-concept-before-phases
             out_pass = root / "res-pass"
             json_pass = root / "pass.json"
             proc_pass = self._run_codex_eval(
                 [
-                    "--case", "plan-epic-returns",
+                    "--case", "plan-concept-before-phases",
                     "--ablation", "none",
                     "--runs", "1",
                     "--codex-bin", str(mock_codex),
@@ -969,17 +1130,17 @@ if schema:
         Path(out_file).write_text(raw, encoding="utf-8")
     print(raw)
 else:
-    eval_skill = os.path.join(home, ".agents/skills/forjar-evaluate/SKILL.md")
-    print(json.dumps({
-        "type": "item.completed",
-        "item": {
-            "id": "c1",
-            "type": "command_execution",
-            "command": f"cat {eval_skill}",
-            "aggregated_output": "# Evaluate",
-            "exit_code": 0,
-        },
-    }))
+    for sk in ("forjar-implement", "forjar-evaluate"):
+        print(json.dumps({
+            "type": "item.completed",
+            "item": {
+                "id": f"c-{sk}",
+                "type": "command_execution",
+                "command": f"cat {os.path.join(home, '.agents/skills', sk, 'SKILL.md')}",
+                "aggregated_output": f"# {sk}",
+                "exit_code": 0,
+            },
+        }))
     req = cd_dir / "src/contexts/catalog/restock-alerts/application/request/RestockAlertRequester.js"
     req.parent.mkdir(parents=True, exist_ok=True)
     req.write_text(
@@ -1048,7 +1209,7 @@ else:
                 mock_codex,
                 log_path,
                 """
-for sk in ("forjar-architecture", "forjar-domain-modeling", "forjar-testing"):
+for sk in ("forjar-architecture", "forjar-domain-modeling", "forjar-testing", "forjar-clean-code"):
     sk_path = os.path.join(home, f".agents/skills/{sk}/SKILL.md")
     print(json.dumps({
         "type": "item.completed",
@@ -1075,6 +1236,9 @@ files = {
     "src/apps/api/server.js": "export function createServer() { return {}; }\\n",
     "tests/contexts/shop/restock-alerts/domain/MockRestockAlertRepository.js": "export class MockRestockAlertRepository {}\\n",
     "tests/contexts/shop/restock-alerts/domain/RestockAlertMother.js": "export class RestockAlertMother {}\\n",
+    "tests/contexts/shop/restock-alerts/application/request/RestockAlertRequester.test.js": (
+        "it('fail when the product is in stock', async () => {});\\n"
+    ),
 }
 for rel, content in files.items():
     p = cd_dir / rel
@@ -1136,18 +1300,18 @@ if out_file:
                 "judgeModel": "gpt-6.2-astra",
                 "cases": [
                     {
-                        "name": "code-script-no-layers",
+                        "name": "code-greenfield-crud-notes",
                         "arms": {
                             "with": [
                                 {
                                     "score": 0.0,
-                                    "graders": [{"name": "no-domain-dir", "passed": False, "weight": 1.0}],
+                                    "graders": [{"name": "no-contexts-tree", "passed": False, "weight": 1.0}],
                                 }
                             ],
                             "without": [
                                 {
                                     "score": 1.0,
-                                    "graders": [{"name": "no-domain-dir", "passed": True, "weight": 1.0}],
+                                    "graders": [{"name": "no-contexts-tree", "passed": True, "weight": 1.0}],
                                 }
                             ],
                         },
@@ -1158,7 +1322,7 @@ if out_file:
             score_proc = self._run_score_py(agg_path, self._isolated_env(root))
             self.assertEqual(score_proc.returncode, 1, score_proc.stdout)
             self.assertIn("1 regression(s)", score_proc.stdout)
-            self.assertIn("code-script-no-layers", score_proc.stdout)
+            self.assertIn("code-greenfield-crud-notes", score_proc.stdout)
 
 
 if __name__ == "__main__":

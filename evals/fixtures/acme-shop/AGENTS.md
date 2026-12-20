@@ -29,3 +29,10 @@ Domain events carry scoped business-fact primitives so subscribers can react or 
 
 - `OrderPlacedDomainEvent` (`acme.shop.order.placed`): `{ shopperEmail, totalCents, currency, lines }` (`aggregateId` = order id).
 - `ProductStockChangedDomainEvent` (`acme.catalog.product.stock_changed`): `{ stock }` (`aggregateId` = product id).
+
+# Project profile
+- Stage: pre-users
+- Architecture: hexagonal
+- Verify: `npm test` · CI: `npm run check`
+- Run: `npm start` · ready when `GET /products` answers 200
+- PR Artifacts: inline

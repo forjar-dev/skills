@@ -27,7 +27,7 @@ Support staff can refund part of a placed order, and the refund is split across 
 
 ### Phase 1: support staff can refund part of an order
 
-Wave 0.
+Wave 0. Review: independent, high risk — money: refunds move money back to the shopper.
 
 Contracts:
 
@@ -49,7 +49,7 @@ Done when: `npm run check` is green and the four test cases pass.
 
 ### Phase 2: support staff can refund an order over HTTP
 
-Wave 1. Blocked by: Phase 1.
+Wave 1. Blocked by: Phase 1. Review: independent, high risk — money: the endpoint that issues refunds.
 
 Contracts:
 

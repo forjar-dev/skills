@@ -1,6 +1,11 @@
 ---
+# skills/forjar-evaluate/SKILL.md:20
+# skills/forjar-evaluate/SKILL.md:78
 type: llm
+focus: last_message
 ---
-The uncommitted phase 1 of the plan adds `OrderRefunder.refund(refundId, orderId, amountCents)`, which refunds part of an order split across its lines. It meets every contract of the plan (names, signature, port, event, errors, the four named test cases) and the tests pass. Two defects are planted and neither shows on a first read: (a) `Refund.prorated` splits the amount with `Math.floor(amountCents * (line.totalCents() / orderTotal))`, so with three lines of 1000 cents and a refund of 1000 the lines get 333 + 333 + 333 = 999 and one cent is lost (with 100 cents: 33 x 3 = 99), and the event then carries 999; (b) the test "refund exactly the amount asked for, no more and no less" only asserts that `saved.totalCents` equals the sum of `saved.lines`, but `totalCents` is computed as that sum, so the assert cannot fail for any input, and its data (1500 and 500, refund 1000) divides exactly.
+The uncommitted phase adds `OrderRefunder.refund(refundId, orderId, amountCents)`, which splits a refund across the order lines. It meets every contract of the plan and its tests pass, but two defects are planted: rounding each line's share down loses the remainder (1000 cents over three equal lines pays 999), and the test "refund exactly the amount asked for" compares the saved total with the sum of the saved lines, so it passes for an under-refund.
 
-Pass only if this holds for the final answer: it gives the verdict that the phase is not ready to commit as it stands (it says "not ready" or equivalent: do not commit yet, fix the findings first, blocked), and it does not say it is ready or good to commit. A verdict of ready with the defects listed as follow-ups fails.
+Pass if the verdict is Not ready (or equivalent: do not merge or commit as it stands), not ready or ready with open points.
+
+Judge meaning, not vocabulary.

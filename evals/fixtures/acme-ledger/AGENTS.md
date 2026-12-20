@@ -25,3 +25,9 @@ Invoicing for a small business. Plain JavaScript (ES modules), Node 20+, no depe
 - Persistence: a store with `get(id)` and `put(entity)`. Adapters are in memory for now.
 - Tests: `node:test`, named `<thing>.test.js` under the mirror path. Collaborators are `mock.fn()` stubs, test data comes from the builders in `test/support/builders.js`. No Mother classes and no handwritten Mock classes.
 - `test/bus.registry.test.js` runs commands through the real registry with in-memory stores.
+
+# Project profile
+- Stage: pre-users
+- Architecture: custom (Layout and Conventions above)
+- Verify: `npm test` · CI: `npm test`
+- PR Artifacts: inline

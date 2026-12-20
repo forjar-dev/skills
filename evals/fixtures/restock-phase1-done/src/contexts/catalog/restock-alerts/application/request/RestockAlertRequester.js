@@ -1,18 +1,18 @@
-import { ProductId } from "../../../products/domain/ProductId.js";
-import { ExistingProductFinder } from "../../../products/domain/ExistingProductFinder.js";
 import { RestockAlert } from "../../domain/RestockAlert.js";
+import { RestockAlertProductDoesNotExistError } from "../../domain/RestockAlertProductDoesNotExistError.js";
+import { RestockAlertProductId } from "../../domain/RestockAlertProductId.js";
 
 export class RestockAlertRequester {
-  constructor(alertRepository, productRepository, eventBus) {
-    this.alertRepository = alertRepository;
-    this.productFinder = new ExistingProductFinder(productRepository);
+  constructor(repository, catalog, eventBus) {
+    this.repository = repository;
+    this.catalog = catalog;
     this.eventBus = eventBus;
   }
 
   async request(alertId, productId, email) {
-    await this.productFinder.find(new ProductId(productId));
     const alert = RestockAlert.request(alertId, productId, email);
-    await this.alertRepository.save(alert);
+    if (!(await this.catalog.exists(new RestockAlertProductId(productId)))) throw new RestockAlertProductDoesNotExistError(productId);
+    await this.repository.save(alert);
     await this.eventBus.publish(alert.pullDomainEvents());
   }
 }

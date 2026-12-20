@@ -1,5 +1,6 @@
 schema_version: "1.1"
 name: plan-discovery-async-one-round
+runs: 2
 tags: [procedure, discovery, repo, goal-5, goal-7]
 context:
   scaffold_script: scaffold.sh

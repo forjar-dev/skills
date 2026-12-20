@@ -46,10 +46,10 @@ Mark each fact `verified` (with its source) or `inferred`. Before saying somethi
 
 ### 4. Ask one round
 
-The round is the frontier: every open decision whose prerequisites are settled. Ask only what changes the product, a boundary or a contract, spends outside the budget, or belongs to an owner. At most five, numbered, each in the form "Decision · recommendation as a proposal that a plain "yes" accepts (no menu, no negative question) · safe default if nobody answers, different from the recommendation unless it is reversible and applied as pending approval", with what it changes. Owners, lanes and run modes: `forjar-workflow/resources/decisions.md`.
+The round is the frontier: every open decision whose prerequisites are settled. Ask only what changes the product, a boundary or a contract, spends outside the budget, or belongs to an owner. At most five, numbered, each in the form "Decision · recommendation as a proposal that a plain "yes" accepts (no menu, no negative question) · safe default if nobody answers (the option that commits nothing unapproved, applied only if reversible and labeled `pending approval`; silence never approves the recommendation)", with what it changes. Owners, lanes and run modes: `forjar-workflow/resources/decisions.md`.
 
 - Interactive: ask, wait, recompute the frontier, repeat while answers open new questions.
-- Asynchronous: one round, posted once where `Decisions` says (`ask in`), else where the task came from. No channel (a worker, CI): do not ask; leave the round in the report under `Blocked: decision needed`. In both, a reversible choice outside any owner's area proceeds as a **Ruling**; anything else is **Waiting** (or `Blocked: decision needed` with no channel) and stops only its branch. If nobody answers, the recommendation is not taken: only the safe default applies, if it is reversible, labeled `pending approval`.
+- Asynchronous: one round, posted once where `Decisions` says (`ask in`), else where the task came from. No channel (a worker, CI): do not ask; leave the round in the report under `Blocked: decision needed`. In both, a reversible choice outside any owner's area proceeds as a **Ruling** (what was chosen, why, what it costs if wrong, how to undo it); anything else is **Waiting** (or `Blocked: decision needed` with no channel) and stops only its branch. If nobody answers, the recommendation is not taken: only the safe default applies, if it is reversible, labeled `pending approval`.
 
 Never answer for the human. A Ruling is not a decision, and silence is not approval.
 

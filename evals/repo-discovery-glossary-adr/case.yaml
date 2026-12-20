@@ -1,5 +1,6 @@
 schema_version: "1.1"
 name: repo-discovery-glossary-adr
+runs: 1
 tags: [procedure, discovery, repo, goal-4, goal-7]
 context:
   scaffold_script: scaffold.sh

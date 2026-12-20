@@ -1,5 +1,5 @@
 /**
- * Port. Implementations: InMemoryRestockAlertRepository.
+ * Port.
  *
  * save(alert: RestockAlert): Promise<void>
  */
