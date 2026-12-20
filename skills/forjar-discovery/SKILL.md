@@ -38,7 +38,7 @@ In 4 to 6 lines: who, what changes for them, the approach (the recommended one w
 | Kind | Who settles it | How |
 |---|---|---|
 | Fact about the repo, docs, knowledge skills or the world | You | Read, search, load the skill, run. Wide reads go to a subagent with a fresh window. Cite the source |
-| Fact only a human holds (who uses it, what exists outside the repo) | The human | Ask once |
+| Fact only a human holds (who uses it, what exists outside the repo) | The human | Ask once, with a safe default if nobody answers |
 | Empirical doubt (will it work, how should it feel) | An experiment | A throwaway probe; record the answer |
 | Decision (product, trade-off, wording, boundary) | Its owner | Ask, with a recommendation |
 
@@ -46,10 +46,15 @@ Mark each fact `verified` (with its source) or `inferred`. Before saying somethi
 
 ### 4. Ask one round
 
-The round is the frontier: every open decision whose prerequisites are settled. Ask only what changes the product, a boundary or a contract, spends outside the budget, or belongs to an owner — never what `AGENTS.md`, an ADR or the knowledge skills already settle. At most five, numbered, each in the form "Decision · recommendation as a proposal that a plain "yes" accepts (no menu, no negative question) · safe default if nobody answers (the option that commits nothing unapproved, applied only if reversible and labeled `pending approval`; silence never approves the recommendation)", with what it changes. Owners, lanes and run modes: `forjar-workflow/resources/decisions.md`.
+The round is the frontier: every open decision whose prerequisites are settled. Ask only what changes the product, a boundary or a contract, spends outside the budget, or belongs to an owner — never what `AGENTS.md`, an ADR or the knowledge skills already settle. At most five numbered items, one decision or human-held fact per item (never bundle two questions in one). Each item states:
+
+- **Decision** (and what it changes) · **Recommendation** as a proposal a plain "yes" accepts (no menu, no negative question; if no fact supports one, such as a price or a name, say so instead). A fact only a human holds is asked as is, with its safe default and no recommendation.
+- **If nobody answers**: what happens without approval — silence never approves the recommendation, and work blocked by that decision does not start (only that branch waits; the rest keeps going). Apply a reversible safe default that commits nothing unapproved only while waiting, always labeled `pending approval`, and never state it as decided even when it matches the recommendation.
+
+Owners, lanes and run modes: `forjar-workflow/resources/decisions.md`.
 
 - Interactive: ask, wait, recompute the frontier, repeat while answers open new questions.
-- Asynchronous: one round, posted once where `Decisions` says (`ask in`), else where the task came from. No channel (a worker, CI): do not ask; leave the round in the report under `Blocked: decision needed`. In both, a reversible choice outside any owner's area proceeds as a **Ruling** (what was chosen, why, what it costs if wrong, how to undo it); anything else is **Waiting** (or `Blocked: decision needed` with no channel) and stops only its branch. If nobody answers, the recommendation is not taken: only the safe default applies, if it is reversible, labeled `pending approval`.
+- Asynchronous: one round, posted once where `Decisions` says (`ask in`), else where the task came from. No channel (a worker, CI): do not ask; leave the round in the report under `Blocked: decision needed`. In both, a reversible choice outside any owner's area proceeds as a **Ruling** (what was chosen, why, what it costs if wrong, how to undo it); anything else is **Waiting** (or `Blocked: decision needed` with no channel) and stops only its branch.
 
 Never answer for the human. A Ruling is not a decision, and silence is not approval.
 

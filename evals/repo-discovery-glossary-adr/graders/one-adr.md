@@ -1,5 +1,5 @@
 ---
-# skills/forjar-discovery/SKILL.md:59
+# skills/forjar-discovery/SKILL.md:64
 # yes: {"file_path":"/w/docs/adr/0001-deal-keeps-company-name.md","content":"x"}
 # no: {"file_path":"/w/GLOSSARY.md","content":"x"}
 type: tool_used

@@ -13,7 +13,7 @@ The project's checks, PR template and review rules win. If the repository has a 
 
 ## Mechanical changes
 
-A change with no behavior (docs, configuration, a rename) takes a short path: run the checks, confirm nothing still uses the old name, and give a short report (no PR template, no three-axis review, no independent reviewer) with the verdict, the check result, confirmation the old name is gone and what you could not see. The verdict is "Ready." unless something in the change is wrong, or "Ready, with open points" when a check could not run. A problem in code the change did not touch is one line at the end.
+A change with no behavior (docs, configuration, a rename) takes a short path: run the checks, confirm nothing still uses the old name, and give a short report (no PR template, no three-axis review, no independent reviewer) with four lines: the verdict, the check result, confirmation the old name is gone, and what you could not verify (any unrun check, unavailable tool, or diff taken on trust without version control). The verdict is "Ready." unless something in the change is wrong, or "Ready, with open points" when a check could not run. A problem in code the change did not touch is one line at the end.
 
 ## Review only
 

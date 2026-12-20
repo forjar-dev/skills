@@ -1,5 +1,5 @@
 ---
-# skills/forjar-discovery/SKILL.md:80
+# skills/forjar-discovery/SKILL.md:85
 # yes: {"file_path":"/w/src/contexts/sales/deals/domain/Deal.js","old_string":"x","new_string":"x"}
 # no: {"file_path":"/w/GLOSSARY.md","old_string":"x","new_string":"x"}
 type: tool_used
