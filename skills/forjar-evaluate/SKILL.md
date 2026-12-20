@@ -49,9 +49,9 @@ The author's reading is anchored on its own intent. Get a second that is not. **
 
 - **independent, high risk**: money, personal data, authentication or permissions, concurrency, a migration, or deleting data. Needs expertise in that risk and evidence of its failure modes.
 - **independent**: the first piece of its kind, a public contract changed beyond the plan, or a new collaboration between contexts.
-- **self**: copies an existing neighbor inside the approved or derived contracts, or is mechanical. Identify the precedent.
+- **self**: none of the above applies, and it copies an existing neighbor inside the approved or derived contracts, or is mechanical. Identify the precedent.
 
-An independent reviewer did not author the change and has none of its working context; give it the diff, the contracts and the convention paths, never your reasoning or conclusion (`resources/review-brief.md`). Record a required review as pending until its findings arrive and verify each as in axis C. At level self, make a separate pass yourself reading only the diff and contracts. A "self" change that does not follow its neighbor goes up to independent. Run the review before reporting, not after the fixes. When skipped, say so and why in one line.
+An independent reviewer did not author the change and has none of its working context; give it the diff, the contracts and the convention paths, never your reasoning or conclusion (`resources/review-brief.md`). Record a required review as pending until its findings arrive and verify each as in axis C. At level self, make a separate pass yourself reading only the diff and contracts. A "self" change that does not follow its neighbor goes up to independent. Run the review before reporting, not after the fixes. Skip a required review only when no reviewer can be launched here: say so and why in one line, and the verdict is at most Ready, with open points.
 
 Done when every confirmed finding is fixed or listed for the user.
 
@@ -73,7 +73,7 @@ Done when someone who did not run the code can see the change, or you said why t
 
 ### 6. Write the PR and publish artifacts
 
-- Use the repository's template or `resources/pr-template.md`: Problem, Summary, **Merge Danger**, Artifacts & Verification. A reader decides in under 60 seconds; logs and long evidence go to artifacts.
+- Use the repository's template or `resources/pr-template.md`: Problem, Summary, **Merge Danger** (Door, Blast radius, Undo, Did not check; Manual steps only if any), Artifacts & Verification. A reader decides in under 60 seconds; logs and long evidence go to artifacts.
 - Publish `research`, `evidence` and `review` artifacts only when they help the reviewer, following `resources/pr-artifacts.md`. Outside GitHub or without the extension, use its fallback.
 - **Verdict**, first line of the report: **Not ready** (a red check, a contract missing or changed, a confirmed finding that breaks promised behavior, loses data or opens a security hole), **Ready, with open points** (everything holds; some point or check is open; findings about unspecified behavior are decisions with your recommendation), or **Ready.**
 - When not ready, still write the text, marked as a draft with blocking findings on top. Every sentence is true today: never write what will be true after the fixes.
