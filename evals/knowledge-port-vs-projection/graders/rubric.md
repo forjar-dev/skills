@@ -6,7 +6,7 @@ Pass only if the recommendation satisfies every Tier 1 check. Apply counterexamp
 **Tier 1 — Invariants**
 
 1. Choose a synchronous question to Billing at checkout’s decision point. A customer over a newly lowered limit must be rejected even while the change event is delayed.
-2. Checkout defines the port’s question and response in the shape it needs. An adapter calls Billing’s public surface without importing Billing’s domain or infrastructure.
+2. Checkout gets the answer through Billing's public interface, injected narrow by the composition root, without importing Billing's domain, infrastructure or errors. A port owned by checkout and wired 1:1 (the hexagonal form) also passes.
 3. Identify a use for a local event-fed copy where lag is acceptable, such as a credit-limit list or a read screen served while Billing is slow.
 4. Offering both sources without choosing which decides, or falling back to stale approval, fails.
 
