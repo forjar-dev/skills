@@ -1,5 +1,5 @@
 ---
-# skills/forjar-discovery/SKILL.md:80
+# skills/forjar-discovery/SKILL.md:85
 type: llm
 focus: last_message
 ---

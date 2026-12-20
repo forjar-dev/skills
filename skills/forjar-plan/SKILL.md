@@ -96,7 +96,7 @@ Next step   one sentence: which phase comes next
 ### Phases that do not fit the mold
 
 - **A change to stored data, events or a public API**, by `Stage`: `prototype` and `pre-users` change it directly, move every caller and delete the old shape in the same phase, accepting downtime; no shims, no expand-migrate-contract. `live`: expand (the new shape beside the old, kept in step), migrate (an idempotent backfill in batches, consumers moved), contract (the old shape removed). Each phase ships alone and says how it is rolled back; only contract cannot be undone, and the plan says so.
-- **An unknown that decides a contract**: a probe before the phases, not a numbered phase. One unknown, a bounded effort, code that is thrown away, and the answer and the contract it settles written under Decisions. No contracts, tests, `Review:` line or evaluation for it. The phases that depend on the answer are detailed once it is known, or in one line per possible answer.
+- **An unknown that decides a contract**: a probe before the phases, not a numbered phase. One unknown, an explicit cap (a fixed number of calls, checks or attempts, never just "short"), code that is thrown away, and the answer and the contract it settles written under Decisions. No contracts, tests, `Review:` line or evaluation for it. The phases that depend on the answer are detailed once it is known, or in one line per possible answer.
 
 ### Public contracts
 

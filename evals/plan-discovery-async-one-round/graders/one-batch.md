@@ -1,6 +1,6 @@
 ---
 # skills/forjar-discovery/SKILL.md:49
-# skills/forjar-discovery/SKILL.md:52
+# skills/forjar-discovery/SKILL.md:57
 type: llm
 focus: last_message
 ---
