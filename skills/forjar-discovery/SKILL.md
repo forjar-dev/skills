@@ -18,26 +18,26 @@ Skip it, in one line, when the task is closed: a fix with its test, a rename, or
 - The request names a solution but not who needs it or why.
 - You cannot explain how the area works today, or it has no docs.
 - A term, goal or earlier decision conflicts with the code or the docs.
-- The change touches another team's context or data.
+- The change touches another team's module, context or data.
 - The work will not fit in one session.
 
 ## Steps
 
 ### 1. Read what exists
 
-Read `Domain docs`, then the ADRs and product docs of the area (journeys, screens, specs), then the code and its tests. Stop when you can explain how the area works today. Never ask what a file answers.
+Read `AGENTS.md` (`# Project profile`), `Domain docs`, the ADRs and product docs of the area (journeys, screens, specs), then **load** the knowledge skills relevant to the area (`forjar-architecture`, `forjar-domain-modeling`, `forjar-data-and-integration`) and read the code and its tests. Stop when you can explain how the area works today. Never ask what a file, ADR or knowledge skill already answers.
 
 Docs say what was intended; code says what happens. When a doc or decision and the code disagree, record a **Conflict** in the findings you leave, citing both sides with `path:line` (the doc line and the code line, not a summary of them). A Conflict about what the product does, or in an owner's area (`forjar-workflow/resources/decisions.md`), is asked: recommend one side, worded as a proposal a plain "yes" accepts; until the owner answers it is Waiting and neither side is the rule. Never close one of these yourself, even when one side looks obviously right. A Conflict about structure or naming with no owner follows the area's ADR or the intentional convention of the code, as a **Ruling** that cites both lines.
 
 ### 2. Name the destination
 
-In 3 to 5 lines: who, what changes for them, the approach (the recommended one while a decision is open), why now, what is out. This is the plan's Concept; do not write it twice. Done when someone outside the task can say what success looks like.
+In 4 to 6 lines: who, what changes for them, the approach (the recommended one while a decision is open), **Model** (the business terms from or for `GLOSSARY.md` and the invariants this change creates or touches), why now, what is out. This is the plan's Concept; do not write it twice. Done when someone outside the task can say what success looks like.
 
 ### 3. Sort every unknown
 
 | Kind | Who settles it | How |
 |---|---|---|
-| Fact about the repo or the world | You | Read, search, run. Wide reads go to a subagent with a fresh window. Cite the source |
+| Fact about the repo, docs, knowledge skills or the world | You | Read, search, load the skill, run. Wide reads go to a subagent with a fresh window. Cite the source |
 | Fact only a human holds (who uses it, what exists outside the repo) | The human | Ask once |
 | Empirical doubt (will it work, how should it feel) | An experiment | A throwaway probe; record the answer |
 | Decision (product, trade-off, wording, boundary) | Its owner | Ask, with a recommendation |
@@ -46,7 +46,7 @@ Mark each fact `verified` (with its source) or `inferred`. Before saying somethi
 
 ### 4. Ask one round
 
-The round is the frontier: every open decision whose prerequisites are settled. Ask only what changes the product, a boundary or a contract, spends outside the budget, or belongs to an owner. At most five, numbered, each in the form "Decision · recommendation as a proposal that a plain "yes" accepts (no menu, no negative question) · safe default if nobody answers (the option that commits nothing unapproved, applied only if reversible and labeled `pending approval`; silence never approves the recommendation)", with what it changes. Owners, lanes and run modes: `forjar-workflow/resources/decisions.md`.
+The round is the frontier: every open decision whose prerequisites are settled. Ask only what changes the product, a boundary or a contract, spends outside the budget, or belongs to an owner — never what `AGENTS.md`, an ADR or the knowledge skills already settle. At most five, numbered, each in the form "Decision · recommendation as a proposal that a plain "yes" accepts (no menu, no negative question) · safe default if nobody answers (the option that commits nothing unapproved, applied only if reversible and labeled `pending approval`; silence never approves the recommendation)", with what it changes. Owners, lanes and run modes: `forjar-workflow/resources/decisions.md`.
 
 - Interactive: ask, wait, recompute the frontier, repeat while answers open new questions.
 - Asynchronous: one round, posted once where `Decisions` says (`ask in`), else where the task came from. No channel (a worker, CI): do not ask; leave the round in the report under `Blocked: decision needed`. In both, a reversible choice outside any owner's area proceeds as a **Ruling** (what was chosen, why, what it costs if wrong, how to undo it); anything else is **Waiting** (or `Blocked: decision needed` with no channel) and stops only its branch. If nobody answers, the recommendation is not taken: only the safe default applies, if it is reversible, labeled `pending approval`.
@@ -77,7 +77,7 @@ When the fog is real (several sessions, teams or unknowns), keep one brief with 
 
 ## What is not done
 
-- Writing code, tickets, the plan's phases, or naming the methods, endpoints or use cases of the coming scope. A probe is thrown away.
+- Writing code, tickets, the plan's phases, or naming the functions, methods, endpoints or use cases of the coming scope. A probe is thrown away.
 - Asking facts the repository answers, or a second round to fill a template.
 - Time estimates.
 - A question without a recommendation, unless no fact can support one (a price, a name): then say so and give only the safe default.
