@@ -11,3 +11,4 @@ sed -i 's|None written yet\.|None written yet; add one per convention.|' docs/co
 grep -q 'includes(term)' "$f"
 grep -q 'today it runs' AGENTS.md
 grep -q 'add one per convention' docs/conventions/README.md
+acme::write_diff

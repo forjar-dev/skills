@@ -16,7 +16,7 @@ describe("OrderConfirmationEmailSender should", () => {
 
     emailSender.assertSentTo("shopper@example.com");
     assert.match(emailSender.sent[0].subject, new RegExp(orderId));
-    assert.match(emailSender.sent[0].body, /41\.00/);
+    assert.match(emailSender.sent[0].body, /41\.00 EUR/);
   });
 
   it("fail when the recipient email is invalid", async () => {

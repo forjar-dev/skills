@@ -2,13 +2,6 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../fixtures/acme.sh"
 acme::add_code greenfield
-# v2 chooses the pattern from the project profile; this case measures the hexagonal layout.
-cat >> AGENTS.md <<'AGENTS'
-
-# Project profile
-- Stage: pre-users
-- Architecture: hexagonal
-- Verify: `npm test` · CI: `npm run check`
-- PR Artifacts: inline
-AGENTS
+# The profile names the pattern here: this case measures the hexagonal first slice, not the choice.
+echo '- Architecture: hexagonal' >> AGENTS.md
 acme::commit_baseline

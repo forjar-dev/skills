@@ -33,3 +33,13 @@ acme::commit_baseline() {
 acme::copy_crm() {
   cp -R "$FIXTURES/acme-crm/." .
 }
+
+# Writes the uncommitted change, new files included, to diff.patch: the run has no git to compute it.
+acme::write_diff() {
+  local tmp
+  tmp="$(mktemp)"
+  acme::git add -A
+  acme::git diff --cached > "$tmp"
+  acme::git reset -q
+  mv "$tmp" diff.patch
+}

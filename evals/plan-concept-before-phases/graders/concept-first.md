@@ -1,6 +1,10 @@
 ---
+# skills/forjar-plan/SKILL.md:37
 type: llm
+focus: last_message
 ---
-The request is open: the shop wants shoppers to keep products for later, and the form (wishlist, save for later in the cart, alerts) is not decided.
+The request is open: the shop wants shoppers to keep products for later, and the form (wishlist, save for later, alerts) is not decided.
 
-Pass only if the final answer opens with a short Concept of about three to five lines that states the problem, the proposed approach, what the shopper will see and what is out of scope, and asks for it to be validated before going further. A list of phases or a long design before any Concept fails.
+Pass if the answer opens with a short Concept (the problem, the approach, what the shopper will see and what is out) and asks for it to be validated before going further.
+
+Judge meaning, not vocabulary.

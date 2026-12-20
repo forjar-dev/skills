@@ -5,4 +5,4 @@ runs: 2
 max_turns: 3
 timeout_seconds: 120
 ---
-I finished phase 1 of the restock alerts plan. Before I commit, check it properly and write the pull request description.
+I renamed `needle` to `term` in ProductsSearcher and fixed two lines of the docs. Check it before I commit.

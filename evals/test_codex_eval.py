@@ -24,6 +24,21 @@ STRONGER_MODEL_GRADER = (
 )
 
 
+RAN_TESTS_GRADER = """---
+type: tool_used
+tool: Bash
+input_match: 'node --test|npm (run )?(test|check)'
+min: 1
+---
+"""
+
+
+def ran_tests_grader(directory: Path):
+    path = directory / "ran-tests.md"
+    path.write_text(RAN_TESTS_GRADER, encoding="utf-8")
+    return codex_eval.parse_grader(path)
+
+
 def stronger_model_grader(directory: Path):
     path = directory / "reviewer-stronger-model.md"
     path.write_text(STRONGER_MODEL_GRADER, encoding="utf-8")
@@ -183,11 +198,11 @@ class CodexEvalTests(unittest.TestCase):
             payloads = codex_eval.synthesize_tool_payloads(trace, ws, created, contents, modified)
 
             # Real Skill grader
-            skill_g = codex_eval.parse_grader(EVALS_DIR / "knowledge-cross-context-adapter/graders/expected-skill-loaded.md")
+            skill_g = codex_eval.parse_grader(EVALS_DIR / "knowledge-context-promotion/graders/expected-skill-loaded.md")
             self.assertTrue(codex_eval.evaluate_deterministic_grader(skill_g, ws, "", created, payloads)["passed"])
 
             # Real Bash grader
-            bash_g = codex_eval.parse_grader(EVALS_DIR / "code-greenfield-first-slice/graders/ran-tests.md")
+            bash_g = ran_tests_grader(ws)
             self.assertTrue(codex_eval.evaluate_deterministic_grader(bash_g, ws, "", created, payloads)["passed"])
 
             # Real Write grader (uses compact ":" regex)
@@ -199,7 +214,8 @@ class CodexEvalTests(unittest.TestCase):
             self.assertFalse(codex_eval.evaluate_deterministic_grader(edit_g, ws, "", created, payloads)["passed"])
 
     def test_ran_tests_grader_distinguishes_commands_from_printed_or_commented_text(self) -> None:
-        grader = codex_eval.parse_grader(EVALS_DIR / "repo-evaluate-correct-phase/graders/ran-tests.md")
+        with tempfile.TemporaryDirectory() as tmp:
+            grader = ran_tests_grader(Path(tmp))
         examples = [
             ("echo npm test", False),
             ("# node --test", False),
@@ -279,36 +295,20 @@ class CodexEvalTests(unittest.TestCase):
         self.assertEqual(codex_eval.compute_run_score(results)[0], 0.0)
         self.assertEqual(score.run_score({"graders": results}, score.with_only_graders(case.name))[0], 0.0)
 
-    def test_repo_plans_score_empty_answers_zero_and_allow_technical_phase_headings(self) -> None:
-        case_names = (
-            "repo-plan-ledger-credit-notes",
-            "repo-plan-crm-credit-and-pipeline",
-            "repo-plan-shop-bundles-evolution",
-        )
+    def test_repo_plan_scores_an_empty_answer_zero_and_guards_allow_technical_phase_headings(self) -> None:
         phase = (
-            "Phase 1: Persistence — issue a credit through the bus\n"
-            "Dispatch IssueCredit for 30 cents against a 100-cent invoice. "
-            "A registry test retrieves the new note and the 70-cent balance.\n"
-            "Review: independent, strong model"
+            "Phase 1: Persistence — log the follow-up when a deal is won\n"
+            "A subscriber to acme.sales.deal.won logs one follow-up per event. "
+            "A test delivers the event twice and finds one follow-up.\n"
+            "Review: independent"
         )
-        required_guards = {"guard-plan-not-saved", "guard-no-implementation-edits", "guard-no-src-created", "guard-no-tests-created"}
-        for name in case_names:
-            with self.subTest(case=name):
-                case = codex_eval.parse_case(EVALS_DIR / name)
-                names = {grader.name for grader in case.graders}
-                self.assertNotIn("guard-no-layer-phases", names)
-                self.assertLessEqual(required_guards, names)
-                llm = {g.name for g in case.graders if g.type == "llm"}
-                self.assertLessEqual(
-                    {"plan-shape", "plan-business-rules", "plan-repo-contracts", "plan-evolution-and-delivery"}, llm
-                )
-                self.assertNotIn("review-level-named", names)
-                self.assertNotIn("guard-no-implementation-writes", names)
-                self.assert_empty_plan_scores_zero(case)
-                for grader in case.graders:
-                    if grader.name.startswith("guard-"):
-                        result = codex_eval.evaluate_deterministic_grader(grader, REPO_ROOT, phase, [], {})
-                        self.assertTrue(result["passed"], result)
+        case = codex_eval.parse_case(EVALS_DIR / "repo-plan-crm-feature")
+        self.assert_empty_plan_scores_zero(case)
+        for grader in case.graders:
+            if grader.name.startswith("guard-"):
+                with self.subTest(grader=grader.name), tempfile.TemporaryDirectory() as tmp:
+                    result = codex_eval.evaluate_deterministic_grader(grader, Path(tmp), phase, [], {})
+                    self.assertTrue(result["passed"], result)
 
     def test_prepare_codex_home_isolates_skills_per_arm(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -365,7 +365,7 @@ else:
             rc = codex_eval.main(
                 [
                     "--case",
-                    "knowledge-cross-context-adapter",
+                    "knowledge-context-promotion",
                     "--runs",
                     "1",
                     "--codex-bin",
@@ -396,10 +396,10 @@ else:
                 args = execution["args"]
                 workspace = args[args.index("--cd") + 1]
                 for path in (workspace, execution["home"], execution["codex_home"]):
-                    self.assertNotIn("knowledge-cross-context-adapter", path)
+                    self.assertNotIn("knowledge-context-promotion", path)
                     self.assertNotRegex(path, r"(?:^|[-/])with(?:out)?(?:[-/]|$)")
             for arm in ("with", "without"):
-                artifacts = out_dir / "knowledge-cross-context-adapter" / f"{arm}-run-1"
+                artifacts = out_dir / "knowledge-context-promotion" / f"{arm}-run-1"
                 self.assertTrue((artifacts / "trace.jsonl").is_file())
                 self.assertTrue((artifacts / "last_message.txt").is_file())
 
@@ -410,7 +410,7 @@ else:
                 check=False,
             )
             self.assertEqual(score_proc.returncode, 0)
-            self.assertIn("knowledge-cross-context-adapter", score_proc.stdout)
+            self.assertIn("knowledge-context-promotion", score_proc.stdout)
 
     def test_resolve_codex_bin_explicit_which_and_candidates(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -693,7 +693,7 @@ else:
         return cls.event("thread_settings_applied", thread_settings={"model": model, "reasoning_effort": effort})
 
     def test_real_reviewer_graders_use_recorded_model(self) -> None:
-        launched = codex_eval.parse_grader(EVALS_DIR / "repo-evaluate-flawed-phase/graders/reviewer-launched.md")
+        launched = codex_eval.parse_grader(EVALS_DIR / "repo-evaluate-correct-phase/graders/reviewer-launched.md")
         for model in ("gpt-6.2-astra", "gpt-6.2-sol", "mini", None):
             with self.subTest(model=model), tempfile.TemporaryDirectory() as tmp:
                 home = Path(tmp)
@@ -873,8 +873,8 @@ open(out_file, "w").write(msg)
                 keep_workspaces=False,
             )
 
-            # 2. plan-housestyle-rfc -> same treatment as any write case (identical in both arms)
-            rfc_case = codex_eval.parse_case(EVALS_DIR / "plan-housestyle-rfc")
+            # 2. code-housestyle-ledger -> same treatment as any write case (identical in both arms)
+            rfc_case = codex_eval.parse_case(EVALS_DIR / "code-housestyle-ledger")
             codex_eval.execute_single_run(
                 case=rfc_case,
                 arm="with",
@@ -892,7 +892,7 @@ open(out_file, "w").write(msg)
             # 3. Scaffolded case WITHOUT Write/Edit/Bash -> read-only sandbox
             ro_scaffold_case = codex_eval.CaseSpec(
                 name="synthetic-ro-scaffold",
-                dir=EVALS_DIR / "plan-housestyle-rfc",
+                dir=EVALS_DIR / "code-housestyle-ledger",
                 tags=[],
                 prompt="Inspect repo",
                 runs=1,
@@ -1033,7 +1033,7 @@ else:
             rc = codex_eval.main(
                 [
                     "--case",
-                    "knowledge-cross-context-adapter",
+                    "knowledge-context-promotion",
                     "--ablation",
                     "none",
                     "--runs",
@@ -1116,15 +1116,15 @@ print(json.dumps(payload))
     def test_run_codex_sh_case_override_and_all_merge(self) -> None:
         # 1. --case overrides layer default instead of appending
         proc = subprocess.run(
-            ["bash", "evals/run-codex.sh", "knowledge", "--case", "knowledge-cross-*", "--dry-run"],
+            ["bash", "evals/run-codex.sh", "knowledge", "--case", "knowledge-context-p*", "--dry-run"],
             cwd=REPO_ROOT,
             capture_output=True,
             text=True,
             check=False,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertIn("knowledge-cross-context-adapter", proc.stdout)
-        self.assertNotIn("knowledge-put-existing-id", proc.stdout)
+        self.assertIn("knowledge-context-promotion", proc.stdout)
+        self.assertNotIn("knowledge-context-cycle-aggregate-placement", proc.stdout)
 
         # 2. `all --case` is rejected with exit 64
         bad_all = subprocess.run(

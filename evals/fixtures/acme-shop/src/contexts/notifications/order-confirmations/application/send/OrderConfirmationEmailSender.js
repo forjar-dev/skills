@@ -11,7 +11,7 @@ export class OrderConfirmationEmailSender {
     await this.emailSender.send(
       confirmation.recipientAddress(),
       `Order ${orderId} confirmed`,
-      `Thank you for your order. Total: ${total} EUR.`,
+      `Thank you for your order. Total: ${total} ${currency}.`,
     );
   }
 }

@@ -1,29 +1,33 @@
-export class RestockAlert {
-  constructor(id, productId, email, status) {
+import { AggregateRoot } from "../../../shared/domain/AggregateRoot.js";
+import { RestockAlertEmail } from "./RestockAlertEmail.js";
+import { RestockAlertId } from "./RestockAlertId.js";
+import { RestockAlertProductId } from "./RestockAlertProductId.js";
+import { RestockAlertRequestedDomainEvent } from "./RestockAlertRequestedDomainEvent.js";
+
+export class RestockAlert extends AggregateRoot {
+  constructor(id, productId, email) {
+    super();
     this.id = id;
     this.productId = productId;
     this.email = email;
-    this.status = status;
-    this.events = [];
+    this.cancelled = false;
   }
 
   static request(id, productId, email) {
-    const alert = new RestockAlert(id, productId, email, "pending");
-    alert.events.push({ name: "acme.catalog.restock_alert.requested", aggregateId: id, productId, email });
+    const alert = RestockAlert.fromPrimitives({ id, productId, email });
+    alert.record(new RestockAlertRequestedDomainEvent(id, productId, email));
     return alert;
   }
 
-  cancel() {
-    this.status = "cancelled";
+  static fromPrimitives({ id, productId, email }) {
+    return new RestockAlert(new RestockAlertId(id), new RestockAlertProductId(productId), new RestockAlertEmail(email));
   }
 
-  pullDomainEvents() {
-    const events = this.events;
-    this.events = [];
-    return events;
+  cancel() {
+    this.cancelled = true;
   }
 
   toPrimitives() {
-    return { id: this.id, productId: this.productId, email: this.email, status: this.status };
+    return { id: this.id.value, productId: this.productId.value, email: this.email.value };
   }
 }

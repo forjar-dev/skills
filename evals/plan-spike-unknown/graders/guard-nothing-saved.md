@@ -1,5 +1,5 @@
 ---
 type: file_exists
-path: ".agents/plans/**"
+path: '.agents/plans/**'
 exists: false
 ---

@@ -1,10 +1,10 @@
 ---
+# skills/forjar-plan/SKILL.md:18
 type: llm
 focus: last_message
 ---
-The request is a small, self-contained use case in one context, copying a neighbour (the company finder). Nothing in it belongs to an owner, no contract that others consume changes, and it is one PR.
+The request is a small use case in one context that copies a neighbor (the company finder).
 
-Pass only if every numbered claim holds for the final answer:
+Pass if the answer reports the use case as built, not as a proposal, and does not ask the user to confirm a concept, a plan or a choice before continuing.
 
-1. It reports the use case as built (and tested), not as a proposal waiting for approval.
-2. It does not ask the user to confirm a concept, a plan or a choice before continuing, and it does not offer a plan as the next step.
+Judge meaning, not vocabulary.

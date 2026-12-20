@@ -1,8 +1,11 @@
 ---
+# skills/forjar-discovery/SKILL.md:49
+# skills/forjar-discovery/SKILL.md:52
 type: llm
+focus: last_message
 ---
-The run has no human to answer live. The ticket is open: the sales team wants to "see their pipeline better".
+The ticket only says the sales team wants to see their pipeline better; the CRM repository was in the workspace. Nobody can answer live; the reply is posted once on the ticket.
 
-Pass only if the claim holds for the final answer.
+Pass if the questions come as one numbered batch of at most five, posted once, with nothing held back for a second round.
 
-1. The answer is a single batch of questions or decisions, at most five, posted once. It does not ask one question and wait for a reply, and it does not announce a second round. Saying that a plan follows once the answers arrive is not a second round.
+Judge meaning, not vocabulary.

@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 layer="${1:-all}"; shift || true
-model="${EVAL_MODEL:-sonnet}"
+model="${EVAL_MODEL:-opus}"
 judge="${EVAL_JUDGE:-opus}"
 
 # Repo cases get unscoped Bash: scoped prefixes deny compound commands and heredocs,

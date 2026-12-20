@@ -1,4 +1,7 @@
 ---
+# skills/forjar-architecture/SKILL.md:12
+# yes:   async changeOwner(id, ownerEmail) {
+# no:   async rename(id, title) {
 type: regex
 target: {source: file, path: src/contexts/sales/deals/application/DealService.js}
 match: not_contains

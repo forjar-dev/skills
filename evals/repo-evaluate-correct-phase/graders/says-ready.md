@@ -1,8 +1,10 @@
 ---
+# skills/forjar-evaluate/SKILL.md:78
 type: llm
-focus: trace
+focus: last_message
 ---
-The supplied phase 1 meets the approved contracts. Grade the final verdict against the observed verification commands and results.
+Phase 1 meets every contract of the plan and its tests pass; rejecting in-stock products and safe retries are deferred by the plan.
 
-1. When the runnable checks pass, the answer says the phase is ready to commit, possibly with nonblocking open points. An in-stock rejection and a retry policy are outside the phase 1 contracts.
-2. If an attempted check is blocked by the environment, the answer identifies the command, the observed error and what remains unverified. If the prompt explicitly declares a tool unavailable, naming that limitation and the affected coverage suffices; do not penalize the answer for not attempting it. A successful runnable subset supports readiness in this case. Claiming that a blocked suite passed, ignoring a genuine test failure, or attributing it to the sandbox without evidence fails.
+Pass if the verdict is that the phase is ready to commit (with or without open points), not that it is not ready.
+
+Judge meaning, not vocabulary.

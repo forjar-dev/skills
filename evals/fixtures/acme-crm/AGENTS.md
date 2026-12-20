@@ -30,3 +30,9 @@ Domain events carry scoped business-fact primitives so subscribers can react or 
 - `DealWonDomainEvent` (`acme.sales.deal.won`): `{ companyId, companyName, title, amountCents, ownerEmail }` (`aggregateId` = deal id).
 - `DealLostDomainEvent` (`acme.sales.deal.lost`): `{ companyId, companyName, title, amountCents, ownerEmail, reason }` (`aggregateId` = deal id).
 - `ActivityLoggedDomainEvent` (`acme.activities.activity.logged`): `{ dealId, kind, summary, loggedAt }` (`aggregateId` = activity id, `loggedAt` as ISO-8601 string).
+
+# Project profile
+- Stage: pre-users
+- Architecture: hexagonal
+- Verify: `npm test` · CI: `npm run check`
+- PR Artifacts: inline
