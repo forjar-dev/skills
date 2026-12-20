@@ -31,7 +31,7 @@ src/
   design-system/ (or ui/)        # generic components, with no knowledge of the application
 ```
 
-- The domain does not import the UI library, the DOM or `fetch`.
+- Inside `modules/` (degree 3): the domain does not import the UI library, the DOM or `fetch`.
 - `fetch`, local storage and SDKs only in `infrastructure`.
 - The design system imports nothing from the application.
 - The paradigm is free: classes with constructor injection, or types plus functions that receive the repository as the first argument. Choose one per project.
