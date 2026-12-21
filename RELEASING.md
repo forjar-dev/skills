@@ -19,7 +19,7 @@ The version in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json
    ```bash
    gh release create vX.Y.Z --verify-tag --title "vX.Y.Z" --notes-file docs/releases/vX.Y.Z.md
    ```
-6. **Update the external indexes** (see below): the Claude directory listing, skills.sh and Cult of Claude. Check each one.
+6. **Check the external indexes:** skills.sh and Cult of Claude. Optional: the Claude directory listing, only once the plugin is submitted there (it is not today).
 7. **Run the checks in the next section.**
 
 ## Skill names
@@ -49,7 +49,7 @@ diff <(git ls-tree --name-only vX.Y.Z skills/ | xargs -n1 basename | sort) \
 curl -sL -A "Mozilla/5.0" https://skills.sh/forjar-dev/skills | grep -oE '(forjar|erxonxi)-[a-z-]+' | sort -u
 ```
 
-The Claude directory and Cult of Claude need a browser or a login. Check them by hand: the developer portal at `claude.ai/directory/manage` shows the tracked branch or tag, the version live and its status; Cult of Claude's listing for each skill folder must carry the same name as the folder.
+Cult of Claude and the Claude directory need a browser or a login. Check them by hand: Cult of Claude's listing for each skill folder must carry the same name as the folder. The developer portal at `claude.ai/directory/manage` (only if the plugin is listed there) shows the tracked branch or tag, the version live and its status.
 
 ### Stale names in external indexes
 
