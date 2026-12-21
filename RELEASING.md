@@ -46,7 +46,7 @@ diff <(git ls-tree --name-only vX.Y.Z skills/ | xargs -n1 basename | sort) \
      <(grep -oE '^\| `forjar-[a-z-]+`' README.md | tr -d '|` ' | sort) && echo "skill names ok"
 
 # skills.sh: every name it shows exists at the tag (stale names are listed in the next section).
-curl -s https://skills.sh/forjar-dev/skills | grep -oE 'forjar-[a-z-]+' | sort -u
+curl -sL -A "Mozilla/5.0" https://skills.sh/forjar-dev/skills | grep -oE '(forjar|erxonxi)-[a-z-]+' | sort -u
 ```
 
 The Claude directory and Cult of Claude need a browser or a login. Check them by hand: the developer portal at `claude.ai/directory/manage` shows the tracked branch or tag, the version live and its status; Cult of Claude's listing for each skill folder must carry the same name as the folder.
