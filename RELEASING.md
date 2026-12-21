@@ -2,13 +2,13 @@
 
 ## The rule
 
-The version in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, the tag `vX.Y.Z` and the GitHub release always name the same version. A version that exists in one of them and not in the others is a broken release. `scripts/check-skills.sh` already enforces that the two manifests match; the tag and the release are on you.
+The version in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, the tag `vX.Y.Z` and the GitHub release always name the same version. A version that exists in one of them and not in the others is a broken release. `scripts/check-skills.sh` already enforces that the two manifests match, and the check enforces the notes file: `docs/releases/vX.Y.Z.md` must exist for the manifest version. The tag and the release are on you.
 
 ## Checklist
 
 1. **Bump the manifests.** Set the same `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, and update the skill count wherever the check requires it. Add `docs/releases/vX.Y.Z.md`, the notes for this version.
 2. **Open a PR to `main`.** Run `bash scripts/check-skills.sh` and `uv run --with pytest pytest evals/` before you open it. CI runs the same checks.
-3. **Rubén merges the PR.** Nobody else merges a release PR.
+3. **Only the maintainer merges the PR; no auto-merge.** `scripts/check-skills.sh` enforces that the notes file exists.
 4. **Tag the merge commit.** Tag the commit that `main` has after the merge, not a branch tip:
    ```bash
    git fetch origin main
