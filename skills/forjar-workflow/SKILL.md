@@ -56,7 +56,7 @@ Without the block, deduce `Stage` and `Architecture` from the code and context, 
 | Names, signatures, smells, refactors | `forjar-clean-code` |
 | Components, state, styles, accessibility | `forjar-frontend` |
 
-Who decides, how to ask in each kind of run and what may be published: `resources/decisions.md`.
+Who decides, how to ask in each kind of run, how to explain it to the owner and what may be published: `resources/decisions.md`.
 
 ## Context boundaries
 
