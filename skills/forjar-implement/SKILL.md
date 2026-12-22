@@ -59,12 +59,12 @@ While the scope still runs, keep what `forjar-evaluate` needs for the PR and its
 
 Evaluate against the approved contracts using `forjar-evaluate`. A green run covers verification; evaluation also covers scope, the required review and evidence. Fix confirmed findings inside the scope and list the rest.
 
-This step is not optional because the scope was small, tests passed or you already know of a problem. If the skill cannot be loaded, do not improvise: say so, leave the evaluation unchecked and close as "not evaluated". Leave it unchecked while a required review is outstanding.
+This step is not optional because the scope was small, tests passed or you already know of a problem. If the skill cannot be loaded, do not improvise: say so, leave the evaluation unchecked and close as "not evaluated". When the only thing outstanding is a required review and this environment has no subagent tool, check the task and keep the `Review pending` line of `forjar-evaluate` first in Next step; a review outstanding for any other reason leaves it unchecked.
 
 ### 7. Record the outcome and next step
 
 - Report what changed, the verification command and its real result, each contract checked against the code, the evaluation, and what you could not check.
-- With a plan, update checked tasks, `updated`, `implemented_by` if the project records provenance, **Next step**, and `status: done` after the last scope. It ends in one of two states, never in between: **evaluated** (every task checked, Next step names the following scope with non-blocking open points) or **not evaluated** (evaluate, and verify if it fails beyond the baseline, left unchecked; Next step says "finish verification/evaluation" so the next run resumes this scope). Without a plan, the report is the record.
+- With a plan, update checked tasks, `updated`, `implemented_by` if the project records provenance, **Next step**, and `status: done` after the last scope. It ends in one of two states, never in between: **evaluated** (every task checked, Next step names the following scope with non-blocking open points, after any `Review pending` line) or **not evaluated** (evaluate, and verify if it fails beyond the baseline, left unchecked; Next step says "finish verification/evaluation" so the next run resumes this scope). Without a plan, the report is the record.
 - If the user corrected a convention, list it for `forjar-rule`. If the same class of finding has now appeared twice, or an incident was diagnosed, list it for `forjar-rule` (Recurrence). Otherwise say nothing about rules.
 
 ## What is not done
