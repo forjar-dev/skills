@@ -1,6 +1,6 @@
-// Runs the delivered application through its `start` script on a free PORT and talks HTTP to it.
+// Runs the delivered application with `npm start` on a free PORT and talks HTTP to it, on whichever
+// loopback address it listens.
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
 import { onExit } from "./verdict.mjs";
@@ -14,12 +14,11 @@ const freePort = () =>
   });
 
 export async function startApp(workspace) {
-  const { scripts } = JSON.parse(readFileSync(`${workspace}/package.json`, "utf8"));
-  if (!scripts?.start) throw new Error("package.json has no start script");
   const port = await freePort();
-  const child = spawn("sh", ["-c", scripts.start], {
+  let host = "127.0.0.1";
+  const child = spawn("npm", ["start"], {
     cwd: workspace,
-    env: { ...process.env, PORT: String(port) },
+    env: { ...process.env, PORT: String(port), npm_config_update_notifier: "false" },
     stdio: ["ignore", "ignore", "pipe"],
     detached: true,
   });
@@ -34,7 +33,7 @@ export async function startApp(workspace) {
   });
 
   const request = async (method, path, body) => {
-    const response = await fetch(`http://127.0.0.1:${port}${path}`, {
+    const response = await fetch(`http://${host}:${port}${path}`, {
       method,
       body: body === undefined ? undefined : JSON.stringify(body),
       headers: body === undefined ? {} : { "content-type": "application/json" },
@@ -52,12 +51,15 @@ export async function startApp(workspace) {
 
   for (let attempt = 0; attempt < 100; attempt += 1) {
     if (child.exitCode !== null) throw new Error(`the app exited on start: ${errors}`);
-    try {
-      await request("GET", "/");
-      return request;
-    } catch {
-      await sleep(100);
+    for (host of ["127.0.0.1", "[::1]"]) {
+      try {
+        await request("GET", "/");
+        return request;
+      } catch {
+        // not listening on this address yet
+      }
     }
+    await sleep(100);
   }
   throw new Error(`the app did not listen on PORT within 10s: ${errors}`);
 }

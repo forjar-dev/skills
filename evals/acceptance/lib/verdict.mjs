@@ -1,8 +1,13 @@
-// Protocol of every check: `node <check>.mjs <workspace>`. The behaviour holds only when the
-// process exits 0 AND its last line is PASS, so delivered code that exits early cannot pass.
+// Protocol of every check: `node <check>.mjs <workspace>`, with a token on stdin. The behaviour
+// holds only when the process exits 0 AND its last line is `PASS <token>`, so delivered code cannot
+// pass by exiting early or by printing a verdict of its own.
+import { readFileSync, writeSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+// Both taken before any delivered code is imported.
+const token = readFileSync(0, "utf8");
+const write = writeSync.bind(null, 1);
 const cleanups = [];
 
 export function onExit(cleanup) {
@@ -19,6 +24,6 @@ export async function verdict(check) {
     failure = error;
   }
   for (const cleanup of cleanups) cleanup();
-  console.log(failure === null ? "PASS" : `FAIL: ${String(failure.message).split("\n")[0]}`);
+  write(failure === null ? `\nPASS ${token}\n` : `\nFAIL: ${String(failure.message).split("\n")[0]}\n`);
   process.exit(failure === null ? 0 : 1);
 }

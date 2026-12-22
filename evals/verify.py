@@ -4,20 +4,23 @@
 Usage: evals/verify.py RESULT.json [--no-sandbox] [--clean]
 
 `claude plugin eval` has no script grader, but with `--keep-temp` it keeps every workspace. For
-each run of a case that has `acceptance/<case>.{mjs,py}`, this runs the check against a copy of
+each run of a case that has `acceptance/<case>.mjs`, this runs the check against a copy of
 that workspace and records it as the grader `guard-behaviour`, so `score.py` scores a failed run
 0 whatever the other graders say. RESULT.json is rewritten in place; `--clean` then removes the
 kept directories.
 
-The check executes code written by the agent: it runs under bubblewrap, with no network and only
-the workspace copy writable. `--no-sandbox` is for hosts without bubblewrap.
+The check executes code written by the agent: it runs under bubblewrap, with no network, only the
+workspace copy writable and, of the host's tools, `/usr`, the node binary and npm. `--no-sandbox` is
+for hosts without bubblewrap.
 
 A check may start with `requires-prompt: <sentence>`: the entry point it drives, which the prompt
 has to fix. While the case prompt lacks that sentence the check does not apply.
 """
+import functools
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -28,6 +31,8 @@ EVALS = Path(__file__).resolve().parent
 ACCEPTANCE = EVALS / "acceptance"
 GUARD = "guard-behaviour"
 TIMEOUT_SECONDS = 90
+SANDBOX_NODE = "/opt/node"
+HOSTS = "127.0.0.1 localhost\n::1 localhost ip6-localhost ip6-loopback\n"
 
 
 class CannotCheck(RuntimeError):
@@ -35,7 +40,8 @@ class CannotCheck(RuntimeError):
 
 
 def check_for(case):
-    return next((p for p in (ACCEPTANCE / f"{case}.mjs", ACCEPTANCE / f"{case}.py") if p.is_file()), None)
+    check = ACCEPTANCE / f"{case}.mjs"
+    return check if check.is_file() else None
 
 
 def case_text(case):
@@ -67,7 +73,22 @@ def has_bubblewrap():
     return subprocess.run([bwrap, "--unshare-all", "--ro-bind", "/", "/", "true"], capture_output=True, check=False).returncode == 0
 
 
-def sandboxed(command, work, interpreter_prefix):
+def node_runtime():
+    """The node binary and the npm package, which is all of node the sandbox gets."""
+    node = shutil.which("node")
+    if node is None:
+        raise CannotCheck("node is not on PATH")
+    node = Path(node).resolve()
+    candidates = [node.parent.parent / "lib" / "node_modules" / "npm"]
+    if shutil.which("npm"):
+        candidates.append(Path(shutil.which("npm")).resolve().parent.parent)
+    npm = next((p for p in candidates if (p / "bin" / "npm-cli.js").is_file()), None)
+    if npm is None:
+        raise CannotCheck("npm was not found beside node")
+    return node, npm
+
+
+def sandboxed(command, *binds):
     args = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--ro-bind", "/usr", "/usr"]
     for name in ("bin", "sbin", "lib", "lib64"):
         path = f"/{name}"
@@ -75,43 +96,63 @@ def sandboxed(command, work, interpreter_prefix):
             args += ["--symlink", os.readlink(path), path]
         elif os.path.isdir(path):
             args += ["--ro-bind", path, path]
+    node, npm = node_runtime()
     args += ["--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache", "--ro-bind-try", "/etc/alternatives", "/etc/alternatives",
              "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
-             "--ro-bind", str(interpreter_prefix), str(interpreter_prefix), "--ro-bind", str(ACCEPTANCE), str(ACCEPTANCE),
-             "--bind", str(work), str(work), "--chdir", str(work),
-             "--setenv", "PATH", f"{interpreter_prefix}/bin:/usr/bin", "--setenv", "HOME", "/tmp"]
+             "--ro-bind", str(node), f"{SANDBOX_NODE}/bin/node",
+             "--ro-bind", str(npm), f"{SANDBOX_NODE}/lib/node_modules/npm",
+             "--symlink", "../lib/node_modules/npm/bin/npm-cli.js", f"{SANDBOX_NODE}/bin/npm",
+             *binds,
+             "--setenv", "PATH", f"{SANDBOX_NODE}/bin:/usr/bin", "--setenv", "HOME", "/tmp"]
     return args + command
 
 
-def run_check(check, workspace, sandbox):
-    """Returns (passed, last line of the check). `sandbox` is False only for trusted code."""
-    if sandbox and not has_bubblewrap():
+@functools.cache
+def require_sandbox():
+    """A sandbox that cannot start npm is the host's problem, never a failed delivery."""
+    if not has_bubblewrap():
         raise CannotCheck("bubblewrap is not usable here; rerun with --no-sandbox if you trust the delivered code")
-    if check.suffix == ".py":
-        prefix = Path(sys.base_prefix).resolve()
-        interpreter = [str(Path(sys.executable).resolve()), "-I"]
-    else:
-        node = shutil.which("node")
-        if node is None:
-            raise CannotCheck("node is not on PATH")
-        prefix = Path(node).resolve().parent.parent
-        interpreter = [str(Path(node).resolve())]
+    proc = subprocess.run(sandboxed(["npm", "--version"]), capture_output=True, text=True, errors="replace", check=False)
+    if proc.returncode != 0:
+        raise CannotCheck(f"npm does not start in the sandbox: {proc.stderr.strip()[-200:]}")
+
+
+def run_check(check, workspace, sandbox):
+    """Returns (passed, last line of the check). `sandbox` is False only for trusted code.
+
+    A pass is the line `PASS <token>`. The token is new in every run and reaches the check on
+    stdin, which it has read before it imports any delivered code.
+    """
+    if sandbox:
+        require_sandbox()
+    node, _ = node_runtime()
+    token = secrets.token_hex(16)
     with tempfile.TemporaryDirectory(prefix="acceptance-") as tmp:
         work = Path(tmp) / "workspace"
         shutil.copytree(workspace, work, symlinks=True, ignore=shutil.ignore_patterns(".git"))
-        command = interpreter + [str(check), str(work)]
         if sandbox:
-            command = sandboxed(command, work, prefix)
+            hosts = Path(tmp) / "hosts"
+            hosts.write_text(HOSTS)
+            command = sandboxed(
+                [f"{SANDBOX_NODE}/bin/node", str(check), str(work)],
+                "--ro-bind", str(hosts), "/etc/hosts", "--ro-bind", str(check.parent), str(check.parent),
+                "--bind", str(work), str(work), "--chdir", str(work))
+        else:
+            command = [str(node), str(check), str(work)]
         try:
-            proc = subprocess.run(command, capture_output=True, text=True, errors="replace",
+            proc = subprocess.run(command, input=token, capture_output=True, text=True, errors="replace",
                                   timeout=TIMEOUT_SECONDS, check=False, start_new_session=True)
         except subprocess.TimeoutExpired:
             return False, f"FAIL: the check did not finish in {TIMEOUT_SECONDS}s"
     if proc.stderr.startswith("bwrap:"):
         raise CannotCheck(proc.stderr.strip())
     lines = proc.stdout.strip().splitlines()
-    last = lines[-1] if lines else f"FAIL: exit {proc.returncode}: {proc.stderr.strip()[-200:]}"
-    return proc.returncode == 0 and last == "PASS", last
+    last = lines[-1] if lines else ""
+    if proc.returncode == 0 and last == f"PASS {token}":
+        return True, "PASS"
+    if last.startswith("FAIL:"):
+        return False, last
+    return False, f"FAIL: the check reached no verdict (exit {proc.returncode}): {(last or proc.stderr.strip())[-200:]}"
 
 
 def guard(passed, explanation):

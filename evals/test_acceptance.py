@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 EVALS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVALS_DIR))
@@ -18,7 +19,7 @@ sys.path.insert(0, str(EVALS_DIR / "acceptance"))
 import verify  # noqa: E402
 from solutions import SOLUTIONS, apply  # noqa: E402
 
-CHECKED = sorted(p.stem for p in verify.ACCEPTANCE.glob("code-*") if p.suffix in (".mjs", ".py"))
+CHECKED = sorted(p.stem for p in verify.ACCEPTANCE.glob("code-*.mjs"))
 SANDBOX = verify.has_bubblewrap()
 
 
@@ -65,18 +66,50 @@ class TestProofs(unittest.TestCase):
                 self.assertFalse(passed, line)
                 self.assertTrue(line.startswith("FAIL:"), line)
 
-    def test_delivered_code_cannot_pass_by_exiting(self):
-        passed, line = run_check(
-            "code-crm-reassign-owner",
-            [("src/apps/api/container.js", None, "process.exit(0);\nexport function buildContainer() {}\n")],
-        )
-        self.assertFalse(passed, line)
+    def test_delivered_code_cannot_pass_by_exiting_or_by_printing_a_verdict(self):
+        for name, top in (("exit", "process.exit(0);"), ("print", 'console.log("PASS");process.exit(0);')):
+            with self.subTest(name):
+                passed, line = run_check(
+                    "code-crm-reassign-owner",
+                    [("src/apps/api/container.js", None, f"{top}\nexport function buildContainer() {{}}\n")],
+                )
+                self.assertFalse(passed, line)
+                self.assertTrue(line.startswith("FAIL:"), line)
+
+    def test_the_app_is_started_as_the_prompt_says_with_npm_start(self):
+        case = "code-greenfield-first-slice"
+        listen = "}).listen(Number(process.env.PORT ?? 3000));"
+        start = '"start": "node server.js",'
+        variants = {
+            "listens on localhost": [("server.js", listen, '}).listen(Number(process.env.PORT ?? 3000), "localhost");')],
+            "listens on ::1": [("server.js", listen, '}).listen(Number(process.env.PORT ?? 3000), "::1");')],
+            "builds in prestart": [("package.json", start,
+                                    '"prestart": "mkdir -p dist && cp server.js dist/server.mjs",\n'
+                                    '    "start": "node dist/server.mjs",')],
+            "starts a local binary": [
+                ("package.json", start, '"start": "serve",'),
+                ("node_modules/.bin/serve", None, "#!/bin/sh\nexec node server.js\n"),
+            ],
+        }
+        for name, changes in variants.items():
+            with self.subTest(name), tempfile.TemporaryDirectory(prefix="proof-") as tmp:
+                root = Path(tmp)
+                scaffold(case, root)
+                apply(root, SOLUTIONS[case]["correct"] + changes)
+                binary = root / "node_modules" / ".bin" / "serve"
+                if binary.exists():
+                    binary.chmod(0o755)
+                passed, line = verify.run_check(verify.check_for(case), root, SANDBOX)
+                self.assertTrue(passed, line)
 
     @unittest.skipUnless(SANDBOX, "bubblewrap is not usable on this host")
     def test_sandbox_hides_the_home_directory(self):
+        # The probe's folder is mounted like the acceptance folder, so it does run inside.
         probe = (
             'import { readdirSync } from "node:fs";\n'
-            f'console.log(readdirSync("{Path.home()}").length > 1 ? "PASS" : "FAIL: hidden");\n'
+            'let seen = [];\n'
+            f'try {{ seen = readdirSync("{Path.home()}"); }} catch {{}}\n'
+            'console.log(seen.length > 1 ? "FAIL: the home directory is visible" : "FAIL: hidden");\n'
         )
         with tempfile.TemporaryDirectory(prefix="proof-") as tmp:
             check = Path(tmp) / "probe.mjs"
@@ -84,7 +117,14 @@ class TestProofs(unittest.TestCase):
             workspace = Path(tmp) / "workspace"
             workspace.mkdir()
             passed, line = verify.run_check(check, workspace, True)
-            self.assertFalse(passed, line)
+            self.assertEqual((passed, line), (False, "FAIL: hidden"))
+
+    def test_sandbox_mounts_nothing_beside_node_and_npm(self):
+        runtime = (Path("/opt-host/tool/bin/node"), Path("/opt-host/tool/lib/node_modules/npm"))
+        with mock.patch.object(verify, "node_runtime", return_value=runtime):
+            command = verify.sandboxed(["node"])
+        mounted = [command[i + 1] for i, flag in enumerate(command) if flag in ("--ro-bind", "--bind")]
+        self.assertEqual([p for p in mounted if p.startswith("/opt-host")], [str(p) for p in runtime])
 
 
 class TestVerify(unittest.TestCase):
