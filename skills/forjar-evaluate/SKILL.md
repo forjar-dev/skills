@@ -13,25 +13,25 @@ The project's checks, template and review rules win. Fill its PR template and us
 
 ## Mechanical changes
 
-A change with no behavior (docs, configuration, a rename) takes a short path: run the checks, confirm nothing still uses the old name, and give a short report (no PR template, no three-axis review, no independent reviewer) with four lines: the verdict, the check result, confirmation the old name is gone, and what you could not verify (any unrun check, unavailable tool, or diff taken on trust without version control). The verdict is "Ready." unless something in the change is wrong, or "Ready, with open points" when a check could not run or is red only in the recorded baseline. A problem in code the change did not touch is one line at the end.
+A change with no behavior (docs, configuration, a rename) takes a short path: run the checks, confirm nothing still uses the old name, and report in four lines (no PR template, three-axis review or independent reviewer): the verdict, the check result, confirmation the old name is gone, and what you could not verify (any unrun check, unavailable tool, or diff taken on trust without version control). The verdict is "Ready." unless something in the change is wrong, or "Ready, with open points" when a check could not run or is red only in the recorded baseline. A problem in code the change did not touch is one line at the end.
 
 ## Review only
 
-When asked only to review a change you did not write (a PR, a branch, a diff), not to prepare its commit or PR, you are the independent review. Do steps 1 to 3 with the questions of `resources/review-brief.md` and the baseline of `forjar-implement` step 2, then report with the verdict of step 6 on the first line, and stop: do not delegate it, fix it, write its PR or publish. Without a plan, rebuild the contracts from the PR and its ticket and mark them `unapproved`. A finding in an owner's area (`forjar-workflow/resources/decisions.md`) is never "Ready."; a confirmed defect is "Not ready" whoever owns the fix.
+When asked only to review a change you did not write (a PR, a branch, a diff), and not to help your user commit or merge it, you are the independent review. Do steps 1 to 3 with the questions of `resources/review-brief.md` and the baseline of `forjar-implement` step 2, then report with the verdict of step 6 on the first line, and stop: do not delegate it, fix it, write its PR or publish. Without a plan, rebuild the contracts from the PR and its ticket and mark them `unapproved`. A finding in an owner's area (`forjar-workflow/resources/decisions.md`) is never "Ready."; a confirmed defect is "Not ready" whoever owns the fix.
 
 ## Steps
 
 ### 1. Gather what the change promised
 
 - The scope's contracts and "done when" (a plan phase or a ticket). Without either, the task as the user stated it.
-- The diff of this change only: the working tree against `HEAD` while uncommitted (new files included), or against the commit where it started once committed on its own branch. Never against an older base that mixes in earlier work. If a comparison is unavailable, review the supplied diff and leave Git metadata alone.
+- The diff of this change only: the working tree against `HEAD` while uncommitted (new files included), or against the commit where it started once committed on its own branch. Never against an older base that mixes in earlier work. Without a comparison, review the supplied diff and leave Git metadata alone.
 - The verification command: `CI` in the `# Project profile`, else the project configuration. `Verify` alone does not verify a finished change.
 
 Done when you can say in one sentence what the change was meant to do, against which base.
 
 ### 2. Run the checks
 
-Run the verification command and record the exact command and its real result. Fix what fails beyond the recorded baseline (`forjar-implement` step 2) and run again, or stop and report. Only a green check counts as verified. For a missing prerequisite, try the relevant read-only check once when permitted; record the command, its diagnostic and the coverage lost. A prohibited command is unrun: quote the restriction. An environment limitation is an open point.
+Run the verification command and record the exact command and its real result. Fix what fails beyond the recorded baseline (`forjar-implement` step 2) and run again, or stop and report. Only a green check counts as verified. For a missing prerequisite, try the read-only check once if permitted; record the command, its diagnostic and the coverage lost. A prohibited command is unrun: quote the restriction. An environment limitation is an open point.
 
 ### 3. Review on three separate axes
 
@@ -51,7 +51,7 @@ The author's reading is anchored on its intent: get a second one. **Level:** the
 - **independent**: the first piece of its kind, a public contract changed beyond the plan, or a new collaboration between modules or contexts.
 - **self**: none of the above applies, and it copies an existing neighbor inside the approved or derived contracts (identify the precedent), is a small fix with its test, or is mechanical.
 
-An independent reviewer neither wrote the change nor shares your context: give it the diff, contracts, convention paths and baseline, never your reasoning or conclusion (`resources/review-brief.md`). Launch it once axis A finds every contract met (otherwise the verdict is Not ready and it reviews the fixed version), before the verdict, and verify each finding as in axis C. At level self, make your own pass over only the diff and contracts. A copy that does not follow its neighbor goes up to independent. Only when this environment has no subagent tool, say so in one line, add to the phase an unchecked `- [ ] Review pending: <level>, by a person` (no plan: a report line), first in Next step, and check the evaluate task if nothing else is outstanding. Until a person or a session with the tool reviews it, nothing merges and the plan is not `done`; the verdict is at most Ready, with open points.
+An independent reviewer neither wrote the change nor shares your context: give it the diff, contracts, convention paths and baseline, never your reasoning or conclusion (`resources/review-brief.md`). Launch it before the verdict, once axis A finds every contract met (else: Not ready, and it reviews the fixed version), and verify each finding as in axis C. At level self, make your own pass over only the diff and contracts. A copy that does not follow its neighbor goes up to independent. Outside Review only, your pass is never that review, even on code you did not write. Without a subagent tool, say so in one line, add to the phase an unchecked `- [ ] Review pending: <level>, by a person` (no plan: a report line), first in Next step, and check the evaluate task if nothing else is outstanding. Until a person or a session with the tool reviews it, nothing merges and the plan is not `done`; the verdict is at most Ready, with open points.
 
 Done when every confirmed finding is fixed or listed for the user.
 
@@ -69,7 +69,7 @@ First write the one sentence the evidence must support. Choose by the kind of ch
 
 A fix needs its failure on record. Both sides share input and setup. Captures stay out of the repository. Reuse what `forjar-implement` kept.
 
-Done when someone who did not run the code can see the change, or you said why there is nothing to see.
+Done when someone who did not run the code can see the change, or knows why not.
 
 ### 6. Write the PR and publish artifacts
 
