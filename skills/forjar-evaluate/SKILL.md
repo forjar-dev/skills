@@ -17,7 +17,7 @@ A change with no behavior (docs, configuration, a rename) takes a short path: ru
 
 ## Review only
 
-When you were asked only to review a change you did not write (a PR, a branch, a diff), and not to prepare it for commit or write its PR, you are the independent review. Do steps 1 to 3 with the questions of `resources/review-brief.md`, then report with the verdict of step 6 on the first line, and stop: do not delegate it, fix it, write its PR or publish. Without a plan, rebuild the contracts from the PR and its ticket and mark them `unapproved`. A finding in an owner's area (`forjar-workflow/resources/decisions.md`) is never "Ready."; a confirmed defect is "Not ready" whoever owns the fix.
+When asked only to review a change you did not write (a PR, a branch, a diff), not to prepare its commit or PR, you are the independent review. Do steps 1 to 3 with the questions of `resources/review-brief.md` and the baseline of `forjar-implement` step 2, then report with the verdict of step 6 on the first line, and stop: do not delegate it, fix it, write its PR or publish. Without a plan, rebuild the contracts from the PR and its ticket and mark them `unapproved`. A finding in an owner's area (`forjar-workflow/resources/decisions.md`) is never "Ready."; a confirmed defect is "Not ready" whoever owns the fix.
 
 ## Steps
 
@@ -75,7 +75,7 @@ Done when someone who did not run the code can see the change, or you said why t
 
 - Use the repository's template or `resources/pr-template.md`: Problem, Summary, **Merge Danger** (Door: two-way or one-way, and why; Blast radius; Undo; Did not check; Manual steps only if any), Artifacts & Verification. A reader decides in under 60 seconds; logs and long evidence go to artifacts.
 - Publish `research`, `evidence` and `review` artifacts only when they help the reviewer, following `resources/pr-artifacts.md`. Outside GitHub or without the extension, put compact evidence in the PR body and say under Did not check that none was published.
-- **Verdict**, first line of the report: **Not ready** (a red check outside the recorded baseline, a contract missing or changed, a confirmed finding that breaks promised behavior, loses data or opens a security hole), **Ready, with open points** (everything holds; some point or check is open; findings about unspecified behavior are decisions with your recommendation; a red baseline allows at most this), or **Ready.**
+- **Verdict**, first line of the report: **Not ready** (a red check outside the recorded baseline of unrelated and owner-accepted failures, a contract missing or changed, a confirmed finding that breaks promised behavior, loses data or opens a security hole), **Ready, with open points** (everything holds; some point or check is open; findings about unspecified behavior are decisions with your recommendation; a red baseline allows at most this), or **Ready.**
 - When not ready, still write the text, marked as a draft with blocking findings on top. Every sentence is true today: never write what will be true after the fixes.
 
 ### 7. Report the result

@@ -25,7 +25,7 @@ Done when you can name the scope, its contracts, its tasks and its "done when".
 
 Read the scope, the files it says to copy and the convention docs listed in its context. Read `Stage`, `Verify`, `Run` and `CI` in the `# Project profile` of `AGENTS.md`. If the working tree holds unrelated changes, say so before touching anything.
 
-Run `CI` before changing anything and record any pre-existing failure. One unrelated to the scope is the baseline: record it as a **Ruling** and continue. One that touches the scope's files or behavior, or hides whether the change works, is resolved separately or accepted by a decision first. Never fix, skip or silence it inside the scope.
+Run `CI` before changing anything and record any pre-existing failure. One unrelated to the scope is the baseline: record it as a **Ruling** and continue. One that touches the scope's files or behavior, or hides whether the change works, is resolved separately or accepted by a decision first; an accepted one joins the recorded baseline. Never fix, skip or silence it inside the scope.
 
 ### 3. Implement
 
