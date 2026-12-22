@@ -148,5 +148,9 @@ check_file(Path("AGENTS-snippet.md"), re.compile(r"^hexagonal$", re.I))
 PY
 )
 
+# 11. The release notes for the manifest version exist (the check enforces the notes file).
+notes="docs/releases/v$v_plugin.md"
+[ -n "$v_plugin" ] && [ -f "$notes" ] || fail 11 "$notes does not exist: write the release notes for version '$v_plugin' before bumping the manifest."
+
 if [ "$fails" -gt 0 ]; then echo "$fails check(s) failed."; exit 1; fi
 echo "ok: $n skills, all checks passed."
