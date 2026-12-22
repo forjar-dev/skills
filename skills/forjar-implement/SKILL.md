@@ -30,7 +30,7 @@ Run `CI` before changing anything and record any pre-existing failure. One unrel
 ### 3. Implement
 
 - With a plan, set its `status` to `in-progress` if it was `approved`, and check each task as it is done.
-- Minimal, focused changes. Copy the pattern of the neighboring feature. Keep the contracts exactly as approved: names, signatures, event attributes, test case names, copy. Implement and test every business rule stated in the request or scope (using the simplest in-memory source or constant the pattern allows when backing data does not exist yet): never leave a stated rule unbuilt or turn it into a question at the end.
+- Minimal, focused changes. Copy the pattern of the neighboring feature. Keep the contracts exactly as approved: names, signatures, event attributes, test case names, copy. Implement and test every business rule stated in the request or scope (using the simplest in-memory source or constant the pattern allows when backing data does not exist yet): never leave a stated rule unbuilt or turn it into a question at the end. In `Stage: prototype`, test only the rules the experiment must prove and list the rest as untested.
 - Keep refactors and behavior changes separately reviewable. Update the docs the scope affects in the same change.
 - Delegate only independent work on disjoint files, with a subagent that starts with a **fresh window**: it gets the brief of `resources/worker-brief.md` and nothing of this conversation. Its internal tasks converge on the same branch and the same PR. Its report is a claim to verify.
 

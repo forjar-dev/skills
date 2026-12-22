@@ -105,7 +105,7 @@ What the user approves instead of code. Per phase, list only the kinds that chan
 - public operations in the pattern's interface: functions or routes in `plain`/`feature-crud`, module public functions/types in `modular`, use case signatures and ports in `hexagonal` (inputs and outputs, not injected dependencies),
 - endpoints (method, path, shapes, named error to status) and event consumers, subscribers or webhooks (trigger/event, how duplicate delivery is made safe),
 - events by message name, with the attributes they add to entity/aggregate id, `eventId` and `occurredOn`,
-- every test case, as a behavior sentence, grouped by suite. Every business rule in the user's request is one of them or is listed as out of scope,
+- every test case, as a behavior sentence, grouped by suite. Every business rule in the user's request is one of them or is listed as out of scope (or untested, in `prototype`),
 - schema changes,
 - every text a user will read, because wording is a promise too.
 
