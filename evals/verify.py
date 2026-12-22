@@ -11,7 +11,8 @@ kept directories.
 
 The check executes code written by the agent: it runs under bubblewrap, with no network, only the
 workspace copy writable and, of the host's tools, `/usr`, the node binary and npm. `--no-sandbox` is
-for hosts without bubblewrap.
+for hosts without bubblewrap. Exits 1 when a run of a checked case was left without a verdict or
+when nothing was verified.
 
 A check may start with `requires-prompt: <sentence>`: the entry point it drives, which the prompt
 has to fix. While the case prompt lacks that sentence the check does not apply.
@@ -180,6 +181,7 @@ def unseal(kept):
 
 
 def remove(kept):
+    unseal(kept)
     for root, dirs, _ in os.walk(kept):
         for name in dirs:
             path = Path(root) / name
@@ -196,19 +198,39 @@ def main(argv):
         sys.exit(__doc__)
     result_path = Path(paths[0])
     document = json.loads(result_path.read_text(encoding="utf-8"))
-    missing, finished = 0, []
+    try:
+        verified, missing, finished = verify_runs(document, sandbox)
+    except CannotCheck as error:
+        sys.exit(f"error: nothing was verified: {error}\n{result_path} is unchanged and the workspaces are kept.")
+    result_path.write_text(json.dumps(document, indent=2), encoding="utf-8")
+    if clean:
+        for kept in finished:
+            remove(kept)
+    if not verified:
+        sys.exit(f"error: nothing was verified in {result_path}")
+    if missing:
+        sys.exit(f"error: {missing} runs of checked cases have no verdict in {result_path}")
+    print(f"verified results: {result_path}")
+
+
+def verify_runs(document, sandbox):
+    """Adds the verdicts to `document`. Returns (verified, missing, kept directories to remove)."""
+    verified, missing, finished = 0, 0, []
     for case in document["cases"]:
         name = case["name"]
         if not name.startswith("code-"):
             continue
         state = status(name, case.get("promptMarkdown"))
-        if state != "active":
+        unchecked = state != "active"
+        if unchecked:
             reason = "the prompt lacks the check's `requires-prompt` sentence" if state == "pending" else "no acceptance check"
             print(f"not verified: {name} ({reason})")
-            continue
         for arm, runs in case.get("arms", {}).items():
             for number, run in enumerate(runs, 1):
                 kept = kept_directory(run)
+                if unchecked:
+                    finished += [kept] if kept else []
+                    continue
                 workspace = unseal(kept) if kept else None
                 if workspace is not None:
                     passed, line = run_check(check_for(name), workspace, sandbox)
@@ -220,13 +242,10 @@ def main(argv):
                     continue
                 apply_guard(run, guard(passed, line))
                 print(f"{name} {arm} #{number}: {line}")
+                verified += 1
                 if kept:
                     finished.append(kept)
-    result_path.write_text(json.dumps(document, indent=2), encoding="utf-8")
-    if clean:
-        for kept in finished:
-            remove(kept)
-    sys.exit(1 if missing else 0)
+    return verified, missing, finished
 
 
 if __name__ == "__main__":

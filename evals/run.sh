@@ -39,7 +39,6 @@ code() {
   run_eval --case 'code-*' --scaffold --allow-tools "${repo_tools[@]}" -j 3 --keep-temp --json "$json" "${args[@]+"${args[@]}"}" || status=$?
   [[ -f "$json" ]] || return "$status"
   python3 evals/verify.py "$json" --clean || status=1
-  echo "verified results: $json"
   return "$status"
 }
 

@@ -166,6 +166,41 @@ class TestVerify(unittest.TestCase):
                                    capture_output=True, text=True, check=False)
             self.assertIn("code-webhook-plain                        0.50", score.stdout)
 
+    def verify_result(self, root, cases):
+        result = root / "result.json"
+        result.write_text(json.dumps({"cases": cases}))
+        flags = ["--clean"] + ([] if SANDBOX else ["--no-sandbox"])
+        return subprocess.run([sys.executable, str(EVALS_DIR / "verify.py"), str(result), *flags],
+                              capture_output=True, text=True, check=False)
+
+    def test_clean_removes_the_workspace_of_an_unchecked_case_too(self):
+        with tempfile.TemporaryDirectory(prefix="verify-") as tmp:
+            root = Path(tmp)
+            kept = self.kept(root, "unchecked", [])
+            run = {"graders": [], "tracePath": str(kept / "out" / "trace.jsonl")}
+            proc = self.verify_result(root, [{"name": "code-without-a-check", "arms": {"with": [run]}}])
+            self.assertFalse(kept.exists())
+            self.assertEqual(proc.returncode, 1, proc.stdout)
+            self.assertIn("nothing was verified", proc.stderr)
+            self.assertNotIn("verified results", proc.stdout)
+
+    def test_a_host_that_cannot_check_says_so_without_a_traceback(self):
+        with tempfile.TemporaryDirectory(prefix="verify-") as tmp:
+            root = Path(tmp)
+            kept = self.kept(root, "good", SOLUTIONS["code-webhook-plain"]["correct"])
+            run = {"graders": [], "tracePath": str(kept / "out" / "trace.jsonl")}
+            result = root / "result.json"
+            result.write_text(json.dumps({"cases": [{"name": "code-webhook-plain", "arms": {"with": [run]}}]}))
+            proc = subprocess.run([sys.executable, str(EVALS_DIR / "verify.py"), str(result), "--clean"],
+                                  env={"PATH": str(root)}, capture_output=True, text=True, check=False)
+            self.assertEqual(proc.returncode, 1, proc.stdout)
+            self.assertIn("error: nothing was verified:", proc.stderr)
+            self.assertNotIn("Traceback", proc.stderr)
+            self.assertNotIn("verified results", proc.stdout)
+            self.assertTrue(kept.exists(), "a paid run is kept to be verified later")
+            kept.chmod(0o700)
+            (kept / "sealed").chmod(0o700)
+
     def test_score_refuses_a_checked_case_that_was_not_verified(self):
         run = {"score": 1.0, "graders": [{"name": "named-error", "passed": True, "weight": 1.0}]}
         with tempfile.TemporaryDirectory(prefix="verify-") as tmp:
