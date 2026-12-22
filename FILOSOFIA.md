@@ -193,7 +193,7 @@ Todas empiezan por la misma regla: la convención intencionada del proyecto gana
 
 El agente busca los hechos; las decisiones tienen dueño. `forjar-workflow/resources/decisions.md` dice qué elige el agente solo (un Ruling, anotado con su coste y cómo deshacerlo), qué pregunta una vez y qué puede publicar, en cualquier tipo de ejecución.
 
-`AGENTS-snippet.md` contiene un núcleo neutro para pegarlo en el fichero de instrucciones global de un agente, más un bloque por patrón que `forjar-workflow` añade según `Architecture:`.
+`AGENTS-snippet.md` contiene un núcleo neutro para pegarlo en el fichero de instrucciones global de un agente. El bloque por patrón que `forjar-workflow` añade según `Architecture:` está en `forjar-workflow/resources/pattern-blocks.md`.
 
 ## 7. Cautelas
 

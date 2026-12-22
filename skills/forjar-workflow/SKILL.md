@@ -84,7 +84,7 @@ Each piece of knowledge goes in the cheapest layer that enforces it:
 
 - What a check can verify is not written in prose. A behavior only the documentation describes is an aspiration.
 - Onboarding for humans goes in the README. A doc must be minimal, true and stable, and changes in the same commit as the code.
-- Root `AGENTS.md` sections: `# Project profile`, `# Useful commands`, `# Architecture` (copy only the pattern block matching `Architecture:` in `# Project profile` from `AGENTS-snippet.md`, never a higher pattern's block), `# Documentation` (map plus "do not read all docs upfront"), `# Working` (which skill for each step).
+- Root `AGENTS.md` sections: `# Project profile`, `# Useful commands`, `# Architecture` (copy only the pattern block matching `Architecture:` in `# Project profile` from `resources/pattern-blocks.md`, never a higher pattern's block), `# Documentation` (map plus "do not read all docs upfront"), `# Working` (which skill for each step).
 - A convention a check covers exactly needs no file: the check's error message says what to do. Only the rest gets one short file (format: `forjar-rule` step 6). Reference docs are lists and tables.
 
 ## Specs

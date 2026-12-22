@@ -193,7 +193,7 @@ All of them start with the same rule: the project's intentional convention wins 
 
 Facts are found by the agent; decisions have owners. `forjar-workflow/resources/decisions.md` says which choices an agent takes alone (a Ruling, recorded with its cost and how to undo it), which it asks once, and what it may publish, in any kind of run.
 
-`AGENTS-snippet.md` contains a neutral core to paste into an agent's global instructions file, plus one block per pattern that `forjar-workflow` adds by `Architecture:`.
+`AGENTS-snippet.md` contains a neutral core to paste into an agent's global instructions file. The block per pattern that `forjar-workflow` adds by `Architecture:` is in `forjar-workflow/resources/pattern-blocks.md`.
 
 ## 7. Caveats
 
