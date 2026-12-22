@@ -1,6 +1,6 @@
 ---
 name: forjar-plan
-description: "Plan a change needing an owner's decision, changing an external contract, spanning modules or contexts, or taking more than one PR: validate a concept, close open decisions, fix public contracts and split into vertical phases, or say it needs no plan."
+description: "Plan a change needing an owner's decision, changing an external contract, spanning contexts or modules whose contracts are still open, or taking more than one PR: validate a concept, close decisions, fix public contracts and split into vertical phases, or say it needs no plan."
 ---
 
 # Plan
