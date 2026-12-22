@@ -15,7 +15,7 @@ The project's convention wins: where plans already live, their shape and languag
 
 ## When not to plan
 
-A fix with its test, a rename, or any change whose shape is obvious needs no plan: say so in one line and do it. Neither does a new action, endpoint or use case inside one feature, module or context that copies a neighbor: build it and list its contracts in the report. Plan when at least one holds: it needs a decision an owner has not made, it changes a contract someone outside this change already consumes (a published event, a public endpoint, stored data, approved copy), it changes code in more than one module or context, or it will not land as one PR.
+A fix with its test, a rename, or any change whose shape is obvious needs no plan: say so in one line and do it. Neither does a new action, endpoint or use case inside one feature, module or context that copies a neighbor: build it and list its contracts in the report. Plan when at least one holds: it needs a decision an owner has not made, it changes a contract someone outside this change already consumes (a published event, a public endpoint, stored data, approved copy), it changes code in more than one context, or in more than one module when the request does not already fix the contracts between them, or it will not land as one PR.
 
 ## Steps
 
