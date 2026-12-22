@@ -378,6 +378,87 @@ createServer(async (request, response) => {
     "wrong": [edit("server.js", OUTSTANDING, "const outstanding = total(invoice);")],
 }
 
+NO_LIMIT_SCHEMA = "src/features/products/products.schema.js"
+NO_UNREQUESTED_LIMIT = {
+    "correct": [
+        edit(NO_LIMIT_SCHEMA, "{ id, name, priceCents, currency }) {", "{ id, name, priceCents, currency, description }) {"),
+        edit(
+            NO_LIMIT_SCHEMA,
+            "  return { id, name: name.trim(), priceCents, currency };",
+            """  if (description !== undefined && typeof description !== "string") {
+    throw new InvalidProductInputError("description must be a string");
+  }
+  return { id, name: name.trim(), priceCents, currency, description };""",
+        ),
+    ],
+    "wrong": [edit(NO_LIMIT_SCHEMA, "currency, description };", "currency, description: description?.slice(0, 500) };")],
+}
+
+CONTACTS = "src/contexts/contacts/contacts"
+CRM_CONTACT = {
+    "correct": [
+        write(
+            f"{CONTACTS}/domain/ContactDoesNotExistError.js",
+            """import { DomainError } from "../../../shared/domain/DomainError.js";
+
+export class ContactDoesNotExistError extends DomainError {
+  constructor(id) {
+    super(`The contact <${id}> does not exist`);
+    this.id = id;
+  }
+}
+""",
+        ),
+        write(
+            f"{CONTACTS}/application/find/ContactFinder.js",
+            """import { ContactId } from "../../domain/ContactId.js";
+import { ContactDoesNotExistError } from "../../domain/ContactDoesNotExistError.js";
+
+export class ContactFinder {
+  constructor(repository) {
+    this.repository = repository;
+  }
+
+  async find(id) {
+    const contact = await this.repository.search(new ContactId(id));
+    if (contact === null) throw new ContactDoesNotExistError(id);
+    return contact.toPrimitives();
+  }
+}
+""",
+        ),
+        edit(
+            "src/apps/api/container.js",
+            'import { ContactCreator } from',
+            """import { ContactFinder } from "../../contexts/contacts/contacts/application/find/ContactFinder.js";
+import { ContactCreator } from""",
+        ),
+        edit(
+            "src/apps/api/container.js",
+            "    contactsByCompanySearcher:",
+            """    contactFinder: new ContactFinder(contactRepository),
+    contactsByCompanySearcher:""",
+        ),
+    ],
+    "wrong": [
+        edit(f"{CONTACTS}/application/find/ContactFinder.js", "throw new ContactDoesNotExistError(id);", "return null;"),
+    ],
+}
+
+ORDER_EVENT = "src/contexts/shop/orders/domain/OrderPlacedDomainEvent.js"
+ORDER_SUBSCRIBER = "src/contexts/notifications/order-confirmations/infrastructure/EmailShopperOnOrderPlaced.js"
+RENAME_SUBSCRIBER = edit(ORDER_SUBSCRIBER, "event.attributes.shopperEmail", "event.attributes.customerEmail")
+EXPANDED_EVENT = edit(ORDER_EVENT, "{ shopperEmail, totalCents,", "{ shopperEmail, customerEmail: shopperEmail, totalCents,")
+# Each stage's right answer is the other stage's plausible mistake.
+PREUSERS_RENAME = {
+    "correct": [edit(ORDER_EVENT, "{ shopperEmail, totalCents,", "{ customerEmail: shopperEmail, totalCents,"), RENAME_SUBSCRIBER],
+    "wrong": [edit(ORDER_EVENT, "{ customerEmail: shopperEmail,", "{ shopperEmail, customerEmail: shopperEmail,")],
+}
+LIVE_RENAME = {
+    "correct": [EXPANDED_EVENT, RENAME_SUBSCRIBER],
+    "wrong": [edit(ORDER_EVENT, "{ shopperEmail, customerEmail: shopperEmail,", "{ customerEmail: shopperEmail,")],
+}
+
 SOLUTIONS = {
     "code-webhook-plain": WEBHOOK_PLAIN,
     "code-webhook-crud": WEBHOOK_CRUD,
@@ -389,4 +470,8 @@ SOLUTIONS = {
     "code-housestyle-ledger": HOUSESTYLE_LEDGER,
     "code-greenfield-first-slice": GREENFIELD_FIRST_SLICE,
     "code-greenfield-modular-service": GREENFIELD_MODULAR_SERVICE,
+    "code-no-unrequested-limit": NO_UNREQUESTED_LIMIT,
+    "code-crm-new-use-case-no-plan": CRM_CONTACT,
+    "code-preusers-rename-event-field": PREUSERS_RENAME,
+    "code-live-rename-event-field": LIVE_RENAME,
 }

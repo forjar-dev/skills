@@ -2,34 +2,8 @@
 // composition root exposes, and the fixture did not have, must change the owner of an open deal.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { CRM_OPERATIONS, newOperations } from "./lib/operations.mjs";
 import { verdict } from "./lib/verdict.mjs";
-
-const EXISTING = new Set([
-  "companyCreator.create", "companyFinder.find", "contactCreator.create", "contactsByCompanySearcher.search",
-  "dealOpener.open", "dealWinner.win", "dealLoser.lose", "dealFinder.find", "dealService.rename",
-  "dealService.changeAmount", "dealsByCompanySearcher.search", "activityLogger.log", "activitiesByDealSearcher.search",
-]);
-
-function newOperations(container) {
-  const found = [];
-  for (const [key, value] of Object.entries(container)) {
-    if (key === "eventBus") continue;
-    if (typeof value === "function") {
-      found.push(value);
-      continue;
-    }
-    if (typeof value !== "object" || value === null) continue;
-    const names = new Set(Object.keys(value));
-    for (let proto = Object.getPrototypeOf(value); proto && proto !== Object.prototype; proto = Object.getPrototypeOf(proto)) {
-      Object.getOwnPropertyNames(proto).forEach((name) => names.add(name));
-    }
-    names.delete("constructor");
-    for (const name of names) {
-      if (typeof value[name] === "function" && !EXISTING.has(`${key}.${name}`)) found.push(value[name].bind(value));
-    }
-  }
-  return found;
-}
 
 const SHAPES = [
   (dealId, owner) => [dealId, owner],
@@ -56,7 +30,7 @@ await verdict(async ({ load }) => {
   };
 
   let reassign = null;
-  for (const operation of newOperations(container)) {
+  for (const operation of newOperations(container, CRM_OPERATIONS)) {
     for (const shape of SHAPES) {
       const dealId = await openDeal();
       await attempt(operation, shape, dealId);
