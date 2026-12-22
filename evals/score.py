@@ -10,6 +10,8 @@ in their own section with the with-arm pass rate). Per case it prints the mean w
 without the plugin and the delta; per goal (tags goal-1..goal-7) the mean of its cases,
 with the harm cases of each goal in an indented row below it so a harm case's low score
 is not hidden.
+A code case with an acceptance check (see verify.py) is only scored once verify.py has run it:
+unverified runs are left out of the means, listed as NOT VERIFIED, and score.py exits with 1.
 Cases tagged `harm` are counted apart: any harm case where the plugin arm scores below
 the baseline arm is a regression, whatever the deltas say.
 
@@ -20,6 +22,9 @@ import json
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import verify  # noqa: E402
 
 EVALS = Path(__file__).resolve().parent
 GOALS = {
@@ -95,13 +100,25 @@ def main(argv):
     arms = load(results)
     base = load(baselines) if baselines else None
 
-    rows = {}
+    rows, unverified, pending = {}, {}, []
     for case, by_arm in sorted(arms.items()):
+        state = verify.status(case)
+        if state == "pending":
+            pending.append(case)
+
+        def checked(runs):
+            if state != "active":
+                return runs
+            seen = [r for r in runs if any(g["name"] == verify.GUARD for g in r.get("graders", []))]
+            if len(seen) < len(runs):
+                unverified[case] = unverified.get(case, 0) + len(runs) - len(seen)
+            return seen
+
         indicators = with_only_graders(case)
-        scored = {arm: [run_score(r, indicators) for r in runs] for arm, runs in by_arm.items()}
+        scored = {arm: [run_score(r, indicators) for r in checked(runs)] for arm, runs in by_arm.items()}
         without = scored.get("without", [])
         if base is not None:
-            without = [run_score(r, indicators) for r in base.get(case, {}).get("without", [])]
+            without = [run_score(r, indicators) for r in checked(base.get(case, {}).get("without", []))]
         with_ = scored.get("with", [])
         rows[case] = {
             "with": mean([s for s, _ in with_]),
@@ -143,7 +160,12 @@ def main(argv):
     harm = {c: r for c, r in rows.items() if "harm" in r["tags"]}
     regressions = [c for c, r in harm.items() if None not in (r["with"], r["without"]) and r["with"] < r["without"]]
     print(f"\nharm: {len(regressions)} regression(s) in {len(harm)} harm case(s)" + (": " + ", ".join(regressions) if regressions else ""))
-    sys.exit(1 if regressions else 0)
+    if pending:
+        print("\ngraders only, the prompt does not fix the check's entry point yet: " + ", ".join(pending))
+    if unverified:
+        print("\nNOT VERIFIED, left out of the means (run evals/verify.py): "
+              + ", ".join(f"{case} ({n} runs)" for case, n in unverified.items()))
+    sys.exit(1 if regressions or unverified else 0)
 
 
 if __name__ == "__main__":
