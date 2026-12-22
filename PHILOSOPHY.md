@@ -115,7 +115,7 @@ Why: implementation stopped being the bottleneck. Review is the serial part, so 
 
 The above, turned into a way of working for coding agents.
 
-- **Layered memory.** A short root `AGENTS.md` with commands, architecture in a few lines and a map of `docs/`, with the explicit order not to read all the docs at the start. Conventions in `docs/`, one short file per convention: the rule, the why and the check that enforces it. Procedures in skills. Everything checkable in types, lint, architecture tests and hooks.
+- **Layered memory.** A short root `AGENTS.md` with commands, architecture in a few lines and a map of `docs/`, with the explicit order not to read all the docs at the start. A convention no check covers exactly gets one short file in `docs/`: the rule, the why and why no check can. Procedures in skills. Everything checkable in types, lint, architecture tests and hooks.
 - **Research, plan, implement**, with a human gate where a decision has an owner or the change is large. Exploration is delegated to subagents with cheap models. The plan is not written until phases and contracts are agreed.
 - **The plan carries its state.** A file (or a parent issue with one child per phase) whose checkboxes say what is done, so any agent or session can resume it. The current phase is the first one with work left.
 - **Delegation has a brief.** A subagent gets the contracts verbatim, the files it owns, the pattern to copy, the verification command and its limits. Its report is a claim to verify, not proof. Parallel agents only on phases of the same wave, with disjoint files.

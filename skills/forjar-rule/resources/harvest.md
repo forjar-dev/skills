@@ -20,7 +20,7 @@ Sort every statement of the documents into one of four piles:
 |---|---|---|
 | Checkable | A complete and precise check exists for it | Keep |
 | Needs judgment | A person must decide ("names reveal intent") | Leave as prose |
-| Already checked | A working check covers it | Add the `Checked by:` line to its doc if missing |
+| Already checked | A working check covers it | Delete the prose that repeats it |
 | In conflict | Two statements settle the same question differently | Becomes a question |
 
 The team already decided the checkable ones. They need no vote.

@@ -115,7 +115,7 @@ Por qué: implementar dejó de ser el cuello de botella. La revisión es la part
 
 Lo anterior, convertido en forma de trabajo para agentes de código.
 
-- **Memoria por capas.** Un `AGENTS.md` raíz corto con comandos, arquitectura en pocas líneas y un mapa de `docs/`, con la orden explícita de no leer todos los docs al empezar. Convenciones en `docs/`, un fichero corto por convención: la regla, el porqué y el check que la hace cumplir. Procedimientos en skills. Todo lo comprobable en tipos, lint, tests de arquitectura y hooks.
+- **Memoria por capas.** Un `AGENTS.md` raíz corto con comandos, arquitectura en pocas líneas y un mapa de `docs/`, con la orden explícita de no leer todos los docs al empezar. La convención que ningún check cubre por completo tiene un fichero corto en `docs/`: la regla, el porqué y por qué ningún check puede. Procedimientos en skills. Todo lo comprobable en tipos, lint, tests de arquitectura y hooks.
 - **Investigar, planificar, implementar**, con una puerta humana donde una decisión tiene dueño o el cambio es grande. La exploración se delega en subagentes con modelos baratos. El plan no se escribe hasta acordar fases y contratos.
 - **El plan lleva su estado.** Un fichero (o una issue padre con una hija por fase) cuyas casillas dicen qué está hecho, para que cualquier agente o sesión lo retome. La fase actual es la primera con trabajo pendiente.
 - **Delegar lleva un brief.** Un subagente recibe los contratos literales, los ficheros que posee, el patrón a copiar, el comando de verificación y sus límites. Su informe es una afirmación a comprobar, no una prueba. Agentes en paralelo solo en fases de la misma ola, con ficheros disjuntos.

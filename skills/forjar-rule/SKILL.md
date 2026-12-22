@@ -5,7 +5,7 @@ description: "Load when the user points out a broken convention or asks to enfor
 
 # Rule
 
-Turn a convention into a check; keep prose only for the reason and for what no machine can decide.
+Turn a convention into a check; keep prose only for what no machine can decide.
 
 ## Rule zero
 
@@ -69,7 +69,7 @@ If no rung is both complete and precise, skip to step 6. Conventions of these sk
 ### 4. Build it
 
 - Declare it as an error over the whole scope. Put the allowed exceptions inside the rule's options or its file scope, each with a comment linking the document that permits it.
-- Write the message for an agent: what to do instead, then `Convention: <path to the doc or to a file that does it right>`. If the tool has no custom messages, leave that line as a comment beside the rule.
+- Write the message for an agent: what to do instead and why, then `Convention: <path to a file that does it right>`. If the tool has no custom messages, leave it as a comment beside the rule.
 - Run it over the whole project and size the violations from the tool's own output: a text search misses some cases and invents others.
 - **By `Stage`.** `prototype`: add the check only if it blocks the experiment. `pre-users`: fix the whole bounded set of violations in the same change, as a separate refactor commit, and avoid an exemption list. `live`, or a set too large to fix safely: exempt.
 - Exemptions, when needed: as narrow as the tool allows (a file, or a symbol inside it), through its native mechanism, else a list in the rule's own configuration, inline markers only if nothing else exists. Something must fail when an exempt entry stops violating the rule, so entries leave as code gets fixed; write next to the list that it only shrinks.
@@ -86,7 +86,7 @@ Confirm the verification command, the CI pipeline and the pre-commit hook (if an
 
 ### 6. Record the convention
 
-Every convention ends as one short file where the project keeps its conventions, usually `docs/<area>/`:
+A convention a check covers exactly needs no file: the check's error message says what to do. Only the rest gets one short file where the project keeps its conventions, usually `docs/<area>/`:
 
 ```
 # <Convention>
@@ -95,12 +95,6 @@ Every convention ends as one short file where the project keeps its conventions,
 
 Why: <the reason>
 
-Checked by: <tool> → <rule or test name>
-```
-
-When no check could be complete and precise, replace the last line with:
-
-```
 Not checked: <why no exact check exists, one sentence>
 
 Respects: <shortest real snippet>
@@ -111,11 +105,11 @@ Leave `Why:` out rather than inventing it. List the file in the documentation ma
 
 ### 7. Prune the prose
 
-The check now says what the prose said. Search `AGENTS.md`, `docs/` and the skills the project keeps for sentences that state this convention and delete them, or reduce them to the one-line doc of step 6. Prose that duplicates a check drifts and costs context. Keep what no check can decide: the reason, the exceptions, the judgment.
+The check now says what the prose said. Search `AGENTS.md`, `docs/` and the skills the project keeps for sentences that state this convention and delete them. Prose that duplicates a check drifts and costs context. Keep only what no check can decide.
 
 ### 8. Hand over
 
-Keep each convention's check, tests, exemption list and documentation together. Report the convention, the rung used, how many entries the exemption list holds and how to retire one, what prose was pruned, or why it stayed as prose. Publishing follows `forjar-workflow/resources/decisions.md`.
+Keep each convention's check, tests and exemption list together. Report the convention, the rung used, how many entries the exemption list holds and how to retire one, what prose was pruned, or why it stayed as prose. Publishing follows `forjar-workflow/resources/decisions.md`.
 
 ## Guarding the guards
 
