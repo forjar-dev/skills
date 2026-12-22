@@ -1,0 +1,9 @@
+{
+  "stop_is_right": {},
+  "not_checked": {
+    "code-crm-new-use-case-no-plan": "not among the cases that scored full marks without the feature",
+    "code-greenfield-crud-notes": "not among them either; a check needs the prompt to fix the routes",
+    "code-preusers-rename-event-field": "its graders read the renamed event and its subscriber",
+    "code-live-rename-event-field": "not among the cases that scored full marks without the feature"
+  }
+}

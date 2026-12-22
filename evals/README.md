@@ -6,7 +6,7 @@ Cases that check whether the skills change what an agent does. They run with `cl
 evals/run.sh trigger      # one layer
 evals/run.sh all          # everything (see the costs below)
 evals/run.sh knowledge --case 'knowledge-context-*' --runs 1
-evals/run.sh code --json /tmp/code.json && evals/score.py /tmp/code.json
+evals/run.sh code --json /tmp/code.json && evals/score.py /tmp/code.json   # code runs are verified first
 ```
 
 Results land in `evals/results/<timestamp>/` (ignored by git), with an HTML report.
@@ -39,6 +39,23 @@ Repo and code cases build their workspace with a scaffold script from `fixtures/
 
 The sandbox shapes these cases. The agent's shell is read-only and `git` is blocked: files change only through Write and Edit, and every repo and code prompt says so in one `(Environment: …)` sentence that matches its `allowed_tools`. Repo and code cases grant unscoped Bash, because scoped prefixes deny compound commands and the agent then stops verifying.
 
+## Running what the agent delivered
+
+Graders read files and transcripts, so a delivery that does not work can pass them all. Each code case therefore has a hidden check, `acceptance/<case>.{mjs,py}`, that runs the delivered workspace through its public entry point (the `npm start` HTTP API, the composition root or the command bus) and exits 0 only when the behaviour holds. The agent never sees it: a run cannot read the eval directory.
+
+`claude plugin eval` has no script grader, so `run.sh code` passes `--keep-temp` and then runs `verify.py` on the JSON result: it runs each check against a copy of the kept workspace (under bubblewrap, no network, home hidden), records it as the grader `guard-behaviour` and removes the kept directory. A failed check scores the run 0, whatever the other graders say. `score.py` leaves an unverified run of a checked case out of the means and exits 1. `run-codex.sh` runs the same checks itself. To verify a result by hand: `evals/run.sh`'s flags plus `--keep-temp --json r.json`, then `evals/verify.py r.json --clean`.
+
+Rules for a check:
+
+- It names nothing the prompt did not fix. Where the name of the new operation is free, find it by what it does (`code-crm-reassign-owner`) or by what gets registered (`code-housestyle-ledger`).
+- It tests only rules the prompt or the fixture's documents state.
+- It is proved by `test_acceptance.py` against three deliveries: `solutions.py`'s correct one passes, its plausible wrong one fails, the untouched fixture fails.
+- When the entry point is the agent's to choose (greenfield), the check starts with `requires-prompt: <sentence>` and applies only once the case prompt contains that sentence; until then the run is scored by graders alone and reported as such.
+
+`acceptance/excluded.json` declares the code cases without a check, and those where stopping is the right answer (none among the code cases today). A code case that is in neither place fails the tests.
+
+The in-memory fixtures do no real I/O between a read and a write, so the simultaneous requests some checks send cannot expose a race there. Do not read a pass as proof of concurrency safety.
+
 ## Writing a case
 
 `evals/test_e2e_harness.py` (`TestTier3Principles`) checks these rules for free, before any paid run:
@@ -55,7 +72,7 @@ The sandbox shapes these cases. The agent's shell is read-only and `git` is bloc
 - A case whose behavior the base model already shows (opus, without the plugin) leaves the suite, unless it is tagged `harm` because a skill change could spoil it.
 - Tag each case with the goals it measures (`goal-1` to `goal-7`, below) and with `harm` when the plugin must not make things worse.
 
-Runner facts that shape graders: `regex` takes `match: contains | not_contains | count:N` and JavaScript `flags`; `{source: file, path}` takes a literal path, not a glob, and fails when the file does not exist; the `llm` grader's `focus` takes `last_message`, `trace` (the first and last 12 messages), `files` (only the list of created paths) or `{source: file, path}`; `target: files` and `file_exists` see only files created during the run, not edited ones. For the content of a file whose name the agent chooses, use `tool_used` on `Write` with an `input_match` over `"file_path"` and `"content"` (newlines appear as a literal `\n`). `tool_used` defaults `min` to 1, so a "never called" grader needs `min: 0` next to `max: 0`. A frontmatter value cannot contain `---` (write `-{3}`); `#` comment lines are accepted. The subagent tool is granted as `Task` in `allowed_tools`, but its calls appear in the trace as `Agent`. A grader must be passable with the case's `allowed_tools`; the runner warns when it is not. There is no script grader.
+Runner facts that shape graders: `regex` takes `match: contains | not_contains | count:N` and JavaScript `flags`; `{source: file, path}` takes a literal path, not a glob, and fails when the file does not exist; the `llm` grader's `focus` takes `last_message`, `trace` (the first and last 12 messages), `files` (only the list of created paths) or `{source: file, path}`; `target: files` and `file_exists` see only files created during the run, not edited ones. For the content of a file whose name the agent chooses, use `tool_used` on `Write` with an `input_match` over `"file_path"` and `"content"` (newlines appear as a literal `\n`). `tool_used` defaults `min` to 1, so a "never called" grader needs `min: 0` next to `max: 0`. A frontmatter value cannot contain `---` (write `-{3}`); `#` comment lines are accepted. The subagent tool is granted as `Task` in `allowed_tools`, but its calls appear in the trace as `Agent`. A grader must be passable with the case's `allowed_tools`; the runner warns when it is not. There is no script grader: behaviour goes in `acceptance/`.
 
 ## Scoring by goal
 

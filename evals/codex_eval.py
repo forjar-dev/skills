@@ -32,6 +32,9 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import verify  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EVALS_DIR = REPO_ROOT / "evals"
 SKILLS_DIR = REPO_ROOT / "skills"
@@ -1683,6 +1686,23 @@ def compute_run_score(grader_results: list[dict[str, Any]]) -> tuple[float, bool
     return score, all_passed
 
 
+def behaviour_guard(case: CaseSpec, workspace: Path, error_msg: str | None) -> dict[str, Any] | None:
+    """The acceptance check of a code case over the delivered workspace (see verify.py).
+
+    None when the case has no active check, or the host cannot sandbox it: score.py then
+    reports the run as not verified instead of scoring it.
+    """
+    if not case.name.startswith("code-") or verify.status(case.name, case.prompt) != "active":
+        return None
+    if error_msg:
+        return verify.guard(False, f"run error: {error_msg}")
+    try:
+        return verify.guard(*verify.run_check(verify.check_for(case.name), workspace, sandbox=True))
+    except verify.CannotCheck as exc:
+        print(f"not verified: {case.name}: {exc}", file=sys.stderr)
+        return None
+
+
 def execute_single_run(
     case: CaseSpec,
     arm: str,
@@ -1941,6 +1961,11 @@ def execute_single_run(
                     )
                 grader_results.append(res)
 
+            score, passed = compute_run_score(grader_results)
+
+        guard = behaviour_guard(case, workspace, error_msg)
+        if guard is not None:
+            grader_results.append(guard)
             score, passed = compute_run_score(grader_results)
     except Exception as exc:  # noqa: BLE001
         error_msg = str(exc)
