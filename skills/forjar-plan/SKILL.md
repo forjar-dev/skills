@@ -90,7 +90,7 @@ Next step   one sentence: which phase comes next
 - **Few tests.** Prove each behavior with as few tests as possible, at the lowest level.
 - **Done when.** Each phase ends with observable checks. When the phase changes behavior at a public entry point, name the check that exercises it there and the result it should produce. A command and its result, a screen and what it shows, or a request and its response can be sufficient. When the scope carries a `Signal` from its roadmap ticket, the phase that ships it emits it.
 - **Fixed ending.** Each phase ends with these two tasks, in order. `forjar-implement` runs them as its own closing steps, so they are the last thing done in the phase:
-  1. Run the project's full verification command (`CI` in the profile) and fix what fails.
+  1. Run the project's full verification command (`CI` in the profile) and fix what fails beyond the recorded baseline.
   2. Evaluate the contracts, review and evidence with `forjar-evaluate` at the level stated in the phase. Record the outcome and the next step.
 
 ### Phases that do not fit the mold

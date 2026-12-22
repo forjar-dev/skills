@@ -13,7 +13,7 @@ The project's checks, PR template and review rules win. If the repository has a 
 
 ## Mechanical changes
 
-A change with no behavior (docs, configuration, a rename) takes a short path: run the checks, confirm nothing still uses the old name, and give a short report (no PR template, no three-axis review, no independent reviewer) with four lines: the verdict, the check result, confirmation the old name is gone, and what you could not verify (any unrun check, unavailable tool, or diff taken on trust without version control). The verdict is "Ready." unless something in the change is wrong, or "Ready, with open points" when a check could not run. A problem in code the change did not touch is one line at the end.
+A change with no behavior (docs, configuration, a rename) takes a short path: run the checks, confirm nothing still uses the old name, and give a short report (no PR template, no three-axis review, no independent reviewer) with four lines: the verdict, the check result, confirmation the old name is gone, and what you could not verify (any unrun check, unavailable tool, or diff taken on trust without version control). The verdict is "Ready." unless something in the change is wrong, or "Ready, with open points" when a check could not run or is red only in the recorded baseline. A problem in code the change did not touch is one line at the end.
 
 ## Review only
 
@@ -31,7 +31,7 @@ Done when you can state what the change was supposed to do, in one sentence, and
 
 ### 2. Run the checks
 
-Run the verification command and record the exact command and its real result. Fix what fails and run again, or stop and report. Only a green check counts as verified. For a missing prerequisite, try the relevant read-only check once when permitted; record the command, its diagnostic and the coverage lost. A prohibited command is unrun: quote the restriction. An environment limitation is an open point.
+Run the verification command and record the exact command and its real result. Fix what fails beyond the recorded baseline (`forjar-implement` step 2) and run again, or stop and report. Only a green check counts as verified. For a missing prerequisite, try the relevant read-only check once when permitted; record the command, its diagnostic and the coverage lost. A prohibited command is unrun: quote the restriction. An environment limitation is an open point.
 
 ### 3. Review on three separate axes
 
@@ -75,7 +75,7 @@ Done when someone who did not run the code can see the change, or you said why t
 
 - Use the repository's template or `resources/pr-template.md`: Problem, Summary, **Merge Danger** (Door: two-way or one-way, and why; Blast radius; Undo; Did not check; Manual steps only if any), Artifacts & Verification. A reader decides in under 60 seconds; logs and long evidence go to artifacts.
 - Publish `research`, `evidence` and `review` artifacts only when they help the reviewer, following `resources/pr-artifacts.md`. Outside GitHub or without the extension, put the compact evidence in the PR body and say in Did not check that no artifact was published.
-- **Verdict**, first line of the report: **Not ready** (a red check, a contract missing or changed, a confirmed finding that breaks promised behavior, loses data or opens a security hole), **Ready, with open points** (everything holds; some point or check is open; findings about unspecified behavior are decisions with your recommendation), or **Ready.**
+- **Verdict**, first line of the report: **Not ready** (a red check outside the recorded baseline, a contract missing or changed, a confirmed finding that breaks promised behavior, loses data or opens a security hole), **Ready, with open points** (everything holds; some point or check is open; findings about unspecified behavior are decisions with your recommendation; a red baseline allows at most this), or **Ready.**
 - When not ready, still write the text, marked as a draft with blocking findings on top. Every sentence is true today: never write what will be true after the fixes.
 
 ### 7. Report the result

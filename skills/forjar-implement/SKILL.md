@@ -25,7 +25,7 @@ Done when you can name the scope, its contracts, its tasks and its "done when".
 
 Read the scope, the files it says to copy and the convention docs listed in its context. Read `Stage`, `Verify`, `Run` and `CI` in the `# Project profile` of `AGENTS.md`. Check the working tree: if it holds unrelated changes, say so before touching anything.
 
-Run `CI` before changing anything. Record any pre-existing failure. Resolve the baseline separately or get a decision to proceed with it recorded. Never fix, skip or silence it inside the scope.
+Run `CI` before changing anything and record any pre-existing failure. One unrelated to the scope is the baseline: record it as a **Ruling** and continue. One that touches the scope's files or behavior, or hides whether the change works, is resolved separately or accepted by a decision first. Never fix, skip or silence it inside the scope.
 
 ### 3. Implement
 
@@ -49,7 +49,7 @@ Iterate cheap to expensive, never skipping to the last:
 2. **Affected:** `Verify` from the profile, else the tests and checks of everything that depends on what changed.
 3. **Final suite:** the `CI` command of the profile (types, lint, tests), once the scope is complete.
 
-Fix what fails at the level where it appears. "Done" requires level 3 green, the scope's "done when" checks and, when behavior changed and there is an entry point, a check in the running application, started with `Run` when the profile has it, with the seed data. Without an entry point, say that nothing can be run yet.
+Fix what fails at the level where it appears. "Done" requires level 3 green, or with no failure beyond the recorded baseline, the scope's "done when" checks and, when behavior changed and there is an entry point, a check in the running application, started with `Run` when the profile has it, with the seed data. Without an entry point, say that nothing can be run yet.
 
 ### 5. Capture raw material
 
@@ -64,7 +64,7 @@ This step is not optional because the scope was small, tests passed or you alrea
 ### 7. Record the outcome and next step
 
 - Report what changed, the verification command and its real result, each contract checked against the code, the evaluation, and what you could not check.
-- With a plan, update checked tasks, `updated`, `implemented_by` if the project records provenance, **Next step**, and `status: done` after the last scope. It ends in one of two states, never in between: **evaluated** (every task checked, Next step names the following scope with non-blocking open points) or **not evaluated** (evaluate, and verify if not green, left unchecked; Next step says "finish verification/evaluation" so the next run resumes this scope). Without a plan, the report is the record.
+- With a plan, update checked tasks, `updated`, `implemented_by` if the project records provenance, **Next step**, and `status: done` after the last scope. It ends in one of two states, never in between: **evaluated** (every task checked, Next step names the following scope with non-blocking open points) or **not evaluated** (evaluate, and verify if it fails beyond the baseline, left unchecked; Next step says "finish verification/evaluation" so the next run resumes this scope). Without a plan, the report is the record.
 - If the user corrected a convention, list it for `forjar-rule`. If the same class of finding has now appeared twice, or an incident was diagnosed, list it for `forjar-rule` (Recurrence). Otherwise say nothing about rules.
 
 ## What is not done

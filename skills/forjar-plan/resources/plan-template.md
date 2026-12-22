@@ -52,7 +52,7 @@ Contracts:
 Tasks:
 
 - [ ] <task>, copying `<existing file or class>`
-- [ ] Run the full verification command (`CI`) and fix what fails
+- [ ] Run the full verification command (`CI`) and fix what fails beyond the recorded baseline
 - [ ] Evaluate the approved contracts, review and evidence, then update the next step
 
 Done when: <observable check>

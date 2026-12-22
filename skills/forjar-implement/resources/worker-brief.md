@@ -23,7 +23,7 @@ Tasks
   <the tasks, in order>
 
 Done when
-  Local loop: the file's checks after each edit, then the affected tests, then <the verification command> green. Plus <the observable checks>.
+  Local loop: the file's checks after each edit, then the affected tests, then <the verification command> with no failure beyond <the recorded baseline, or none>. Plus <the observable checks>.
 
 Limits
   - Delivery permissions: <the `may publish` of `Decisions`, or what the harness grants>. If unspecified, publish nothing and report what is ready.
