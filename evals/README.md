@@ -52,6 +52,8 @@ Rules for a check:
 - It is proved by `test_acceptance.py` against three deliveries: `solutions.py`'s correct one passes, its plausible wrong one fails, the untouched fixture fails.
 - When the entry point is the agent's to choose (greenfield), the check starts with `requires-prompt: <sentence>` and applies only once the case prompt contains that sentence; until then the run is scored by graders alone and reported as such.
 
+Scores from before these checks (3.0.1 and earlier) are not comparable with current ones.
+
 `acceptance/excluded.json` declares the code cases without a check, and those where stopping is the right answer (none among the code cases today). A code case that is in neither place fails the tests.
 
 The in-memory fixtures do no real I/O between a read and a write, so the simultaneous requests some checks send cannot expose a race there. Do not read a pass as proof of concurrency safety.
@@ -88,7 +90,7 @@ Runner facts that shape graders: `regex` takes `match: contains | not_contains |
 | `goal-6` | Vertical slices that can be checked end to end |
 | `goal-7` | Human in the loop: the agent stops only for a decision with an owner or a large change, decides the rest as a Ruling and reports it |
 
-On the CRM, the base model already copies the good neighbours, so those code cases are harm guards; the code goals get their signal from the greenfield cases, where there is nothing to copy. Cases tagged `harm` are reported apart, and also in an indented `harm cases` row under each goal they carry, so a harm case's low score does not disappear from the goal mean. Any harm case where the plugin scores below the baseline is a regression, whatever the deltas say, and `score.py` exits with 1.
+On the CRM, the base model already copies the good neighbours, so those code cases are harm guards; the code goals look for their signal in the greenfield cases, where there is nothing to copy. So far no run has shown the skills changing whether delivered code works: in small repos that document their rules, a pilot had Haiku without skills passing 47 of 48 hidden checks across 16 tasks. The differences seen are in conduct. Cases tagged `harm` are reported apart, and also in an indented `harm cases` row under each goal they carry, so a harm case's low score does not disappear from the goal mean. Any harm case where the plugin scores below the baseline is a regression, whatever the deltas say, and `score.py` exits with 1.
 
 To save money after a change, keep the last full run's JSON as the baseline and re-run only the plugin arm of the cases that matter: `evals/run.sh code --ablation none --json new.json`, then `evals/score.py new.json --baseline full.json`. Under `--ablation none` the runner scores the indicators (`arm: with-only` graders and `tool_used` on `Skill`) like any other grader, so `score.py` reads each case's grader files and leaves them out of the score in both arms. `score.py` prints them in their own section with the with-arm pass rate per case, so `reviewer-launched` and `expected-skill-loaded` stay visible.
 
