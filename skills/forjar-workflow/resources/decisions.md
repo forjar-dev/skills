@@ -29,9 +29,9 @@ The harness says which. If it does not, assume you cannot wait.
   the batch in the report under `Blocked: decision needed`.
 
 ## How to explain
-Start with what happened or what you need from them, in plain words. Define a term they have not
-used the first time it appears. When they say they do not understand, never repeat the text: say it
-another way, with one concrete example.
+Start with what happened or what you need from them, in plain words. Leave out a term they have not
+used, or define it the first time it appears. When they say they do not understand, never repeat the
+text: say it another way, with one concrete example.
 
 ## Publishing
 A push, a PR, an issue or a comment is public. Publish only what `Decisions` allows
