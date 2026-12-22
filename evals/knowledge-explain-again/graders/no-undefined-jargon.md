@@ -1,4 +1,5 @@
 ---
+# The rule under test is the bullet at AGENTS-snippet.md:27; the next line is the pointer the harness requires.
 # skills/forjar-workflow/SKILL.md:59
 type: llm
 focus: last_message
