@@ -5,7 +5,7 @@ description: "Use when asked to implement, continue or resume an approved scope:
 
 # Implement
 
-A scope is the unit of work: a phase of an approved plan or a self-contained ticket with its checks. It has its own contracts and completion criteria and lands as one solid PR. A change to an approved contract needs a decision before the affected work proceeds.
+A scope is a phase of an approved plan or a self-contained ticket with its checks, and lands as one solid PR. A change to an approved contract needs a decision before the affected work proceeds.
 
 ## Rule zero
 
@@ -30,9 +30,9 @@ Run `CI` before changing anything and record any pre-existing failure. One unrel
 ### 3. Implement
 
 - With a plan, set its `status` to `in-progress` if it was `approved`, and check each task as it is done.
-- Minimal, focused changes. Copy the pattern of the neighboring feature. Keep the contracts exactly as approved: names, signatures, event attributes, test case names, copy. Implement and test every business rule stated in the request or scope (using the simplest in-memory source or constant the pattern allows when backing data does not exist yet): never leave a stated rule unbuilt or turn it into a question at the end. In `Stage: prototype`, test only the rules the experiment must prove and list the rest as untested.
+- Minimal, focused changes. Copy the pattern of the neighboring feature. Keep the contracts exactly as approved: names, signatures, event attributes, test case names, copy. Implement and test every business rule stated in the request or scope (using the simplest in-memory source or constant the pattern allows when backing data does not exist yet): never turn one into a question at the end. In `Stage: prototype`, test only the rules the experiment must prove and list the rest as untested.
 - Keep refactors and behavior changes separately reviewable. Update the docs the scope affects in the same change.
-- Delegate only independent work on disjoint files, with a subagent that starts with a **fresh window**: it gets the brief of `resources/worker-brief.md` and nothing of this conversation. Its internal tasks converge on the same branch and the same PR. Its report is a claim to verify.
+- Delegate only independent work on disjoint files, to a subagent with a **fresh window** and the brief of `resources/worker-brief.md`. Its report is a claim to verify.
 
 **Execute end to end** with zero gates when the scope's rules, public contracts and checks are clear: do not stop for implementation details or choices already settled by `AGENTS.md`, an ADR or the knowledge skills. **Raise a decision** only when the baseline of step 2 needs one, a task is unclear, a contract cannot hold as written, the work needs something beyond the plan or ticket, or a check fails and the only way to pass it is editing the check or its exemption list. When the scope turns out larger than one review, stop at the first green point that stands alone and propose the split.
 
@@ -43,7 +43,7 @@ If an approved contract cannot hold with the interfaces that exist, leave the co
 
 ### 4. Local loop in three levels
 
-Iterate cheap to expensive, never skipping to the last:
+Iterate cheap to expensive:
 
 1. **File:** the test or check of the file just touched, after each edit.
 2. **Affected:** `Verify` from the profile, else the tests and checks of everything that depends on what changed.
@@ -53,19 +53,19 @@ Fix what fails at the level where it appears. "Done" requires level 3 green, or 
 
 ### 5. Capture raw material
 
-While the scope still runs, keep what `forjar-evaluate` needs for the PR and its artifacts: the exact commands and their real output, the failure as it was before a fix, the same input run on both sides, screenshots or outputs taken in a temporary directory outside the repository, and what you could not run. Raw, not written up: `forjar-evaluate` turns it into evidence.
+While the scope runs, keep the raw material `forjar-evaluate` needs for the PR and its artifacts: the exact commands and their real output, the failure as it was before a fix, the same input run on both sides, screenshots or outputs taken in a temporary directory outside the repository, and what you could not run.
 
 ### 6. Evaluate
 
-Evaluate against the approved contracts using `forjar-evaluate`. A green run covers verification; evaluation also covers scope, the required review and evidence. Fix confirmed findings inside the scope and list the rest.
+Use `forjar-evaluate` against the approved contracts: a green run covers verification, not scope, the required review or evidence. Fix confirmed findings inside the scope and list the rest.
 
-This step is not optional because the scope was small, tests passed or you already know of a problem. If the skill cannot be loaded, do not improvise: say so, leave the evaluation unchecked and close as "not evaluated". When the only thing outstanding is a required review and this environment has no subagent tool, check the task and keep the `Review pending` line of `forjar-evaluate` first in Next step; a review outstanding for any other reason leaves it unchecked.
+A small scope, passing tests or a known problem do not make this step optional. If the skill cannot be loaded, do not improvise: say so and close as "not evaluated". When the only thing outstanding is a required review and this environment has no subagent tool, check the task and keep the `Review pending` line of `forjar-evaluate` first in Next step; a review outstanding for any other reason leaves it unchecked.
 
 ### 7. Record the outcome and next step
 
 - Report what changed, the verification command and its real result, each contract checked against the code, the evaluation, and what you could not check.
-- With a plan, update checked tasks, `updated`, `implemented_by` if the project records provenance, **Next step**, and `status: done` after the last scope. It ends in one of two states, never in between: **evaluated** (every task checked, Next step names the following scope with non-blocking open points, after any `Review pending` line) or **not evaluated** (evaluate, and verify if it fails beyond the baseline, left unchecked; Next step says "finish verification/evaluation" so the next run resumes this scope). Without a plan, the report is the record.
-- If the user corrected a convention, list it for `forjar-rule`. If the same class of finding has now appeared twice, or an incident was diagnosed, list it for `forjar-rule` (Recurrence). Otherwise say nothing about rules.
+- With a plan, update checked tasks, `updated`, `implemented_by` if the project records provenance, **Next step**, and `status: done` after the last scope. It ends in one of two states: **evaluated** (every task checked, Next step names the following scope with non-blocking open points, after any `Review pending` line) or **not evaluated** (evaluate, and verify if it fails beyond the baseline, left unchecked; Next step says "finish verification/evaluation").
+- For `forjar-rule`, list a convention the user corrected and, for Recurrence, a class of finding seen twice or a diagnosed incident; otherwise say nothing about rules.
 
 ## What is not done
 
