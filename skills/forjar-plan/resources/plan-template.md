@@ -21,7 +21,7 @@ provenance:                 # only if the project records it
 
 ## Concept
 
-<4 to 6 lines: problem, approach, Model (glossary terms and invariants touched), what the user will see, what is out. Large or open changes only; validated before the phases below>
+<4 to 6 lines: problem, approach, Model (glossary terms and invariants touched), what the user will see, what is out. Large or open changes only; validated before the phases>
 
 ## Context
 
@@ -56,7 +56,7 @@ Tasks:
 - [ ] Evaluate the approved contracts, review and evidence, then update the next step
 
 Done when: <observable check>
-Signal: <the event, log or metric that shows it working in production; only when the scope comes from a roadmap bet>
+Signal: <event, log or metric showing it works in production; only for a scope from a roadmap bet>
 
 ### Phase 2: <...>
 
@@ -78,6 +78,6 @@ A probe has no `Review:` line. `Wave` and `Blocked by` lines appear only when th
 ## Updating it
 
 - When a task is done, check it in the same change.
-- When a phase ends, set `updated`, add the `implemented_by` line if the project records provenance, and rewrite **Next step**.
-- When every task is checked, set `status: done`.
-- If implementing reveals that a contract or a phase must change, do not edit it silently: propose the change to the user, and record it under **Decisions** once accepted.
+- When a phase ends, set `updated`, add `implemented_by` if provenance is recorded, and rewrite **Next step**.
+- When every task is checked, set `status: done`. `Review pending` counts (`forjar-implement` step 6).
+- If implementing shows a contract or phase must change, never edit it silently: propose it and record it under **Decisions** once accepted.
