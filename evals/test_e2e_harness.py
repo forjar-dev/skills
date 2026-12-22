@@ -23,6 +23,7 @@ SCORE_PY = EVALS_DIR / "score.py"
 
 sys.path.insert(0, str(EVALS_DIR))
 import codex_eval  # noqa: E402
+import verify  # noqa: E402
 
 
 OVERLAY_ONLY_DIRS = (
@@ -1325,8 +1326,14 @@ if out_file:
             self.assertEqual(proc.returncode, 0, f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
             data = json.loads(json_out.read_text(encoding="utf-8"))
             run_entry = data["cases"][0]["arms"]["with"][0]
-            self.assertEqual(run_entry["score"], 1.0)
-            self.assertTrue(run_entry["passed"])
+            graders = {g["name"]: g["passed"] for g in run_entry["graders"] if g.get("scored", True)}
+            checked = graders.pop(verify.GUARD, None)
+            self.assertTrue(all(graders.values()), graders)
+            # The stub app does not start, so where the check can run it scores the run 0.
+            sandbox = verify.has_bubblewrap()
+            self.assertEqual(checked, False if sandbox else None)
+            self.assertEqual(run_entry["score"], 0.0 if sandbox else 1.0)
+            self.assertEqual(run_entry["passed"], not sandbox)
 
             invocations = [json.loads(ln) for ln in log_path.read_text(encoding="utf-8").splitlines()]
             self.assertEqual(len(invocations), 1)
