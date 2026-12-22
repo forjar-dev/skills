@@ -18,7 +18,7 @@ tests/features/<feature>/
 
 - One folder per feature. Everything a feature needs is next to it; a change to a feature touches one folder.
 - The entry point holds no rule beyond input shape. Actions are plain functions that receive their connection or client as the first argument, built once in `app.ts`.
-- Features never import each other's `queries` or tables. When one needs another's data, it calls that feature's exported functions (plain data in, plain data out) or reads it through its own query.
+- Features never import each other's `queries` or tables. When one needs another's data, it calls that feature's exported functions (plain data in, plain data out).
 - Constraints belong in the database (`NOT NULL`, `UNIQUE`, `CHECK`, foreign keys). Translate the violation to one named error at the edge, never by reading engine codes in many places.
 - Ids follow `forjar-domain-modeling` (client-generated when writes must be retried safely; creating with an existing id never overwrites).
 
