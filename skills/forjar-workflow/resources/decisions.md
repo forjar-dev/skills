@@ -7,7 +7,7 @@ Decide alone only a choice that is reversible, inside the approved scope, and ou
 owners: product intent, money (price, spend, billing), security and permissions, personal
 data, anything public or sent to a third party, deleting data. A reversible hardening that only
 reduces exposure or rejects clearly abusive input without changing an agreed contract (such as
-redacting personal data from an error message or capping input length) is a **Ruling**, not a gate.
+redacting personal data from an error message or rejecting a malformed id) is a **Ruling**, not a gate.
 It is allowed, not expected: add a limit, guard, retry or option nobody asked for only when leaving it out loses money, data or access; otherwise mention it in one line.
 The `Decisions` line of the Project profile names the owners; without it, these areas are the human's.
 A recommendation is not a decision.
