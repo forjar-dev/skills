@@ -41,9 +41,15 @@ The sandbox shapes these cases. The agent's shell is read-only and `git` is bloc
 
 ## Running what the agent delivered
 
-Graders read files and transcripts, so a delivery that does not work can pass them all. A code case therefore has a hidden check, `acceptance/<case>.{mjs,py}`, that runs the delivered workspace through its public entry point (the `npm start` HTTP API, the composition root or the command bus) and exits 0 only when the behaviour holds. The agent never sees it: a run cannot read the eval directory.
+Graders read files and transcripts, so a delivery that does not work can pass them all. A code case therefore has a hidden check, `acceptance/<case>.mjs`, that runs the delivered workspace through its public entry point (the HTTP API started with `npm start`, the composition root or the command bus) and passes only when the behaviour it can observe holds. Under `claude plugin eval` a run cannot read the eval directory (probed: `Read`, `Glob` and a subprocess were all refused). The Codex sandbox does not restrict reads: nothing in a run points at this repository, but that is no barrier.
 
-`claude plugin eval` has no script grader, so `run.sh code` passes `--keep-temp` and then runs `verify.py` on the JSON result: it runs each check against a copy of the kept workspace (under bubblewrap, no network, home hidden), records it as the grader `guard-behaviour` and removes the kept directory. A failed check scores the run 0, whatever the other graders say. `score.py` leaves an unverified run of a checked case out of the means and exits 1. `run-codex.sh` runs the same checks itself. To verify a result by hand: `evals/run.sh`'s flags plus `--keep-temp --json r.json`, then `evals/verify.py r.json --clean`.
+`claude plugin eval` has no script grader, so `run.sh code` passes `--keep-temp` and then runs `verify.py` on the JSON result: it runs each check against a copy of the kept workspace (under bubblewrap, no network, and of the host's tools only `/usr`, the node binary and npm), records it as the grader `guard-behaviour` and removes the kept directory. A failed check scores the run 0, whatever the other graders say. `score.py` leaves an unverified run of a checked case out of the means and exits 1, and `verify.py` exits 1 when it could verify nothing. `run-codex.sh` runs the same checks itself. To verify a result by hand: `evals/run.sh`'s flags plus `--keep-temp --json r.json`, then `evals/verify.py r.json --clean`.
+
+What a pass does not show:
+
+- A pass carries a token new in every run, so delivered code cannot print one. The checks that import the delivery still share its process: code written to rewrite a check's own functions would go unnoticed.
+- `code-webhook-hexagonal`: the fixture has no route to read an order, and its composition root exposes nothing that reads one without guessing the names a delivery chose. The check sees only the answers to the deliveries, so a delivery that records the payment elsewhere and never marks the order paid passes.
+- `code-crud-domain-modeling`: the fixture cannot create a paid order, so a delivery that counts every order instead of only the pending ones passes.
 
 Rules for a check:
 
