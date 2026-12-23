@@ -17,7 +17,7 @@ The degrees use the pattern names of `forjar-architecture`; the profile's `Archi
 | 2 · thin client over server rendering | Server rendering and server actions | The view calls the backend from the server. Thin pages. `hexagonal` only in the backend. |
 | 3 · `hexagonal` on the client | Real business rules on the client, several data sources, or a core shared between applications | `modules/<module>/{domain,application,infrastructure}` + `sections/` for the interface. See `forjar-hexagonal-architecture`. |
 
-Pick the lowest degree that works and climb when the client domain justifies it.
+Pick the lowest degree that works and climb when the client domain justifies it. Outside `live`, moving a degree is a clean cut: migrate the screens and delete the old structure in the same PR, with no adapter between the two.
 
 ## Structure
 
@@ -40,10 +40,12 @@ src/
 
 ## Components
 
+- Components as functions. Props typed next to the component.
 - A component does one thing. A screen's state and effects logic is extracted into its own `use<Feature>` hook and the component stays a view.
 - One status, never several booleans that can contradict each other. For server data, the framework or the data-cache library owns loading and error: render from its single status with an exhaustive `switch` and do not derive booleans from it. An enumeration of your own (`Initial`, `Loading`, `Success`, `Error`) only for flows the client owns, such as a wizard or an upload.
 - Validation lives in the domain. The form shows the message the domain gives and does not duplicate the rule.
 - Domain constants (lengths, limits) are exported by name and reused in the UI and in tests.
+- No floating promises in state hooks: await the result before marking success and catch the error to mark failure.
 - Files together per component: `Component.tsx` and its stylesheet. Tests go in the mirrored `tests/` tree.
 - Pages and routes are thin: they fetch data and delegate to tested components.
 
@@ -64,6 +66,7 @@ src/
 
 ## Tests
 
+- Test like a user: query by role, label or visible text, and interact with user events. No test ids except as a last resort. No snapshots. Do not test internal state.
 - Degrees 1 and 2: render the component with the network replaced at the boundary and inline data. Degree 3: the real provider, a repository replaced through a prop, and data with Object Mothers built from the domain constants (`ProductMother.createWithTooLongTitle()`).
 - Accessibility is checked automatically in component tests.
 - End-to-end browser tests only for the critical happy path, if at all.
@@ -75,7 +78,7 @@ src/
 - Design tokens as custom properties in a single place. No loose colors or sizes in components.
 - One class per component part. Flat selectors. Do not style by element type or by descendant chains. No `!important` or ids.
 - Component-scoped styles (CSS modules) or a block, element and modifier naming convention. Only one per project.
-- Intrinsic layout: `min`/`max`, `gap`, `aspect-ratio`, grids with `auto-fill` and `minmax`, `sticky` instead of `fixed`.
+- Intrinsic layout: `min`/`max`, `gap`, `aspect-ratio`, grids with `auto-fill` and `minmax`, `sticky` instead of `fixed`. Avoid fixed widths and heights.
 - Named `z-index` scale, never magic numbers.
 - Theme with custom properties at the root, respecting the system preference and declaring `color-scheme`.
 - Reusable components expose their customization as custom properties with a default value.
@@ -84,7 +87,7 @@ src/
 
 ## Accessibility and performance
 
-- Every interactive control is keyboard-operable and has an accessible name.
+- Semantic HTML first: the right element before a `div` with a role. Every interactive control is keyboard-operable and has an accessible name.
 - Measure before optimizing.
 
 ## What to avoid
