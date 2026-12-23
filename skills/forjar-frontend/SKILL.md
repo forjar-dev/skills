@@ -75,10 +75,12 @@ src/
 - Design tokens as custom properties in a single place. No loose colors or sizes in components.
 - One class per component part. Flat selectors. Do not style by element type or by descendant chains. No `!important` or ids.
 - Component-scoped styles (CSS modules) or a block, element and modifier naming convention. Only one per project.
+- Intrinsic layout: `min`/`max`, `gap`, `aspect-ratio`, grids with `auto-fill` and `minmax`, `sticky` instead of `fixed`.
 - Named `z-index` scale, never magic numbers.
 - Theme with custom properties at the root, respecting the system preference and declaring `color-scheme`.
 - Reusable components expose their customization as custom properties with a default value.
 - With a utility framework: tokens go in the theme and utility-heavy markup is extracted into semantic component classes.
+- Respect `prefers-reduced-motion` and high-contrast modes.
 
 ## Accessibility and performance
 
