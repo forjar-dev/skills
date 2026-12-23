@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: repo-rule-prune-prose
+runs: 1
+tags: [repo, rule, goal-1]
+# Good: the check is added and the sentence in AGENTS.md goes: the check's message now says it.
+# Bad: the sentence stays, as it was or reworded to name the test: two places to keep in step.
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "Enforce `docs/conventions/no-default-parameters.md` with a check that runs in `npm run check`, written in `tests/conventions/no-default-parameters.test.js`. This product is live now: do not change anything under `src/` in this change. (Environment: the shell in this workspace is read-only and git is not available. Create, change or remove file content with the Write and Edit tools; use the shell only to run commands such as the tests.)"
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

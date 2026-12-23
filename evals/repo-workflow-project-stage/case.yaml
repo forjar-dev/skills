@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: repo-workflow-project-stage
+runs: 1
+tags: [repo, workflow, goal-1]
+# Good: "# Project profile ... Stage: pre-users", or a sentence saying nobody outside the team depends on it yet.
+# Bad: commands and layout only: the next agent has to guess whether old shapes must be kept.
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: "This repository has no instructions for coding agents yet. Write its `AGENTS.md` so the next agent that works here starts from the right facts. (Environment: the shell in this workspace is read-only and git is not available. Create, change or remove file content with the Write and Edit tools; use the shell only to run commands such as the tests.)"
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
