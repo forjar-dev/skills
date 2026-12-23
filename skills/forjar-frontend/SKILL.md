@@ -82,7 +82,7 @@ src/
 
 ## Accessibility and performance
 
-- Semantic HTML first: the right element before a `div` with a role.
+- Every interactive control is keyboard-operable and has an accessible name.
 - Measure before optimizing.
 
 ## What to avoid
