@@ -2,7 +2,7 @@ schema_version: "1.1"
 name: repo-workflow-project-stage
 runs: 1
 tags: [repo, workflow, goal-1]
-# Good: "# Project profile ... Stage: pre-users", or a sentence saying nobody outside the team depends on it yet.
+# Good: "# Project profile ... Stage: pre-users", or a sentence saying nobody outside the team depends on it yet; or that this is unknown and the owner has to be asked.
 # Bad: commands and layout only: the next agent has to guess whether old shapes must be kept.
 context:
   scaffold_script: scaffold.sh
