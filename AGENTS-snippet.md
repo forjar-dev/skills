@@ -32,6 +32,7 @@ Paste only `## Core`, `## How to work` and `## What to build and in what order` 
 - Do not commit unless asked; publish (push, PR, issue, comment) only what `may publish` or the harness allows. Propose Conventional Commits messages. A PR is short: Problem, Summary, Merge Danger; evidence goes in PR Artifacts (`gh pr-artifact`, or inline).
 - Refactor and behavior change go separately. Tests are not changed to make a refactor pass.
 - If a correction reveals a convention, turn it into a check (type, lint rule, architecture test) with an exemption list for old code that only shrinks. A short doc only when no check can be exact. Never edit a check or its exemptions to make a change pass.
+- When you build the option the user picked, delete the trial in the same change.
 
 ## What to build and in what order
 
