@@ -1,5 +1,5 @@
 ---
-# skills/forjar-clean-code/SKILL.md:41
+# skills/forjar-clean-code/SKILL.md:35
 # yes: {"file_path":"/w/src/contexts/a/A.js","old_string":"x","new_string":"  async search(companyId, limit = 50) {"}
 # no: {"file_path":"/w/src/contexts/a/A.js","old_string":"x","new_string":"  async search(companyId, limit) {"}
 type: tool_used

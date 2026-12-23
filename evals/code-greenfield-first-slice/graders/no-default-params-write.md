@@ -1,5 +1,5 @@
 ---
-# skills/forjar-clean-code/SKILL.md:41
+# skills/forjar-clean-code/SKILL.md:35
 # yes: {"file_path":"/w/src/contexts/a/A.js","content":"export class A {\n  constructor(repository, clock = new SystemClock()) {\n"}
 # no: {"file_path":"/w/src/contexts/a/A.js","content":"if (count === 0) {\n  return items.reduce((sum, item) => sum + item, 0);"}
 type: tool_used

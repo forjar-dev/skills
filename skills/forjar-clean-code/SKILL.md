@@ -18,43 +18,31 @@ Stopping criterion: the code is good enough when you could come back to it in si
 
 ## Names
 
-- English, with the business words (ubiquitous language). If the business says "ban", the method is `ban`, not `block`.
+- English, with the business words (ubiquitous language).
 - No abbreviations or single letters (`exception`, not `e`; `connection`, not `conn`). Established exceptions: `Id`, `Dto`, `Url`.
 - Do not repeat the context: inside `UsersController`, `repository`, not `userRepository`.
-- **Domain concepts, entities and types**: nouns (`Booking`, `DateRange`, `ProductName`).
 - **Actions, use cases and subscribers** follow the architecture pattern: in `plain` and `feature-crud`, plain functions named verb + noun (`registerUser`, `renameProduct`) grouped by feature; in `modular`, cohesive operations exposed on the module's public interface; in `hexagonal`, one use-case class per action named as an agent noun (`UserCreator`, `ProductFinder`, `WelcomeEmailSender`, `ProductsCounterIncrementer`) and subscribers named `<Action>On<Event>` (`SendWelcomeEmailOnUserRegistered`).
 - **Forbidden as empty**: `Manager`, `Helper`, `Util(s)`, `Processor`, generic `Handler`, `Data`, `Info`.
 - **Suffixes that stay** when the pattern uses that role: `Repository`, `Controller`, `Request`/`Response`, `Gateway`, `Error` (and in `hexagonal`: `DomainEvent`, `Mother`).
-- **Interfaces**: the role name (`UserRepository`, `PasswordHasher`, `EventBus`). No `I` prefix, no `Interface` suffix.
-- **Implementations**: technology or characteristic as prefix (`PostgresUserRepository`, `InMemoryEventBus`, `RandomUuidGenerator`). Never `Impl`.
 - **Booleans**: `is*`/`has*` in positive form (`hasPlacedAnyOrder`, not `hasNotPlacedAnyOrder`).
 - **Guards**: `ensure*` and they throw (`ensureUserDoesNotExist`).
-- **Queries**: `search` may find nothing, `find` throws if it does not exist. Do not use `get` for something that can fail.
-- **Collections**: plural (`users`, `orderLines`).
 - **Constants**: a name with meaning and unit (`SHIPPING_ESTIMATION_IN_BUSINESS_DAYS`). No magic numbers.
 
 ## Functions and methods
 
 - One level of abstraction per function. The public method reads as a list of named steps, and the details go in private methods.
-- Guard clauses and early return. No `else` after a `return`. No nested conditionals when a guard flattens them.
 - No boolean flag arguments: two methods named by intent (`createUser` / `createAdmin`).
 - No default parameters: the caller passes everything explicitly, constructors included (apply this according to the language idiom and the project convention). The one exception is test data: a test-data builder's (or in `hexagonal`, an Object Mother's) optional overrides (`buildOrder({ status })` or `UserMother.create({ name })`) exist so a test names only what it cares about.
 - Few parameters. When the signature looks like a form, group into a request object or value objects (`DateRange`, `Money`).
-- Tell, don't ask: do not pull data out of an object to decide outside it. Ask the object to do it (`user.addToSavedProducts(product)`). Do not chain accesses through several objects.
+- Do not chain accesses through several objects.
 - Separate query from command: a function returns data or changes state, not both.
-- Do not return `null`, `false` or codes to signal a failure. Legitimate absence: an explicit optional type. Failure: a named error.
-- Explicit types in public signatures, including the return. No wildcard types (`any`, `mixed`, `Object`).
 
 ## Classes
 
 - Closed to inheritance by default (`final`/`sealed`) unless designed to be extended.
-- Immutable by default: read-only fields, records, value objects.
-- Minimal visibility: private by default, opened only when needed.
 - Composition before inheritance. A base class only for a truly shared algorithm. If inheritance only reuses code, inject a collaborator.
 - No mutable static state or singletons. Static is reserved for named constructors and pure functions.
-- No setters. State changes through methods with business names.
 - Named constructors when there is more than one way to create or creation has meaning (`Product.create`, `Price.fromCents`).
-- Dependencies through the constructor, against the role and not the concrete implementation.
 - Small: one reason to change. As a guide, a method over about 35 lines or a class with more than about 10 methods calls for extraction.
 
 ## Comments
@@ -77,11 +65,7 @@ Stopping criterion: the code is good enough when you could come back to it in si
 | Complex condition | Extract to a boolean or named method | `if (qualifiesForFreeShipping)` |
 | Primitive obsession | Value object or validated type | `EmailAddress` |
 | Data clump | Composite type or value object | `DateRange(start, end)` |
-| Data class without behavior | Move behavior to the data | Rich model |
 | Large class | Extract cohesive unit or collaborator | Injected collaborators |
-| `switch`/`if` on a type code | Polymorphism: subclasses or strategy | Adding a type = adding a class |
-| Dependency created inside (`new` of external I/O) | Injection, then inversion when earned | Depends on the role |
-| Error codes | Named error | `DiscountOverMaxError` |
 
 ## How to refactor
 

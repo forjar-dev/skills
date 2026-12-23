@@ -1,6 +1,6 @@
 ---
+# skills/forjar-clean-code/SKILL.md:24
 # skills/forjar-clean-code/SKILL.md:25
-# skills/forjar-clean-code/SKILL.md:26
 type: llm
 focus: last_message
 ---
