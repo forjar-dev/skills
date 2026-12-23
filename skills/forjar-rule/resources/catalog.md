@@ -6,7 +6,7 @@ A starting point, not a decision: the project's tooling chooses the final mechan
 |---|---|---|
 | The domain imports nothing technical (`forjar-hexagonal-architecture`) | 3 or 6 | Restricted imports scoped to `**/domain/**`, or an architecture test over the import graph |
 | A context never imports another's `domain` or `infrastructure` (`forjar-hexagonal-architecture`) | 3 or 6 | Dependency-boundary rule per context, or architecture test |
-| No `Manager`, `Helper`, `Util`, `Impl` or `I` prefix in names (`forjar-clean-code`) | 3 | Naming pattern rule on class and type names |
+| No `Manager`, `Helper`, `Util`, `Impl` or `I` prefix in names (`forjar-clean-code`, the global snippet) | 3 | Naming pattern rule on class and type names |
 | No default parameters (`forjar-clean-code`) | 2 or 3 | Built-in rule where it exists, otherwise restricted syntax; exclude Object Mothers and test data builders (`forjar-clean-code`) |
 | No boolean flag parameters (`forjar-clean-code`) | 5 | Custom rule on public signatures with a boolean parameter. Exact only on public methods |
 | Use case: one class, one public method (`forjar-hexagonal-architecture`) | 6 | Architecture test over `application/` |

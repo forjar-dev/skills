@@ -1,6 +1,6 @@
 {
   "name": "forjar-skills",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Language-agnostic engineering skills for coding agents (fifteen): architecture by pattern, hexagonal architecture, domain modeling, clean code, testing, data and integration, frontend, agent workflow, discovery, diagnosis, planning, implementation, evaluation, convention checks and lean roadmapping.",
   "author": {
     "name": "Ruben Ruiz Pedreira",
