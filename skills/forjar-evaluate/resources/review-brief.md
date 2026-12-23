@@ -1,6 +1,6 @@
 # Brief for an independent reviewer
 
-The reviewer must judge the change, not the author's story about it. Give it the material and the questions, never the conclusion.
+Give the reviewer the material and the questions, never the conclusion.
 
 ```
 You review a change in <repository>. You did not write it.
@@ -9,6 +9,7 @@ Material
   - The diff of this change only: <uncommitted changes against HEAD plus new files, or the change's own commits>
   - The approved contracts: <pasted verbatim from the plan>
   - The conventions that apply: <doc paths>. Read only these.
+  - The recorded baseline: <checks already failing, unrelated or accepted by an owner; or none>
 
 Questions (answer each axis apart; never blend them in one verdict)
   A. Contracts/Spec: does the change do what the contracts promise? Anything missing, different or unlisted?
@@ -28,6 +29,6 @@ Report
 
 ## Rules
 
-- Do not include the author's summary, reasoning, plan discussion or "I think it is fine".
+- Never include the author's summary, reasoning or plan discussion.
 - For a sensitive change, name the specific risk the review must cover.
-- The findings are claims. Reproduce or read each one against the code before reporting it, fix or list the confirmed ones (in review only, list them; never fix) and report "confirmed N, dropped M".
+- Findings are claims: reproduce or read each against the code, fix or list the confirmed ones (review only never fixes) and report "confirmed N, dropped M".

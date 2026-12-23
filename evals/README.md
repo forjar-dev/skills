@@ -6,7 +6,7 @@ Cases that check whether the skills change what an agent does. They run with `cl
 evals/run.sh trigger      # one layer
 evals/run.sh all          # everything (see the costs below)
 evals/run.sh knowledge --case 'knowledge-context-*' --runs 1
-evals/run.sh code --json /tmp/code.json && evals/score.py /tmp/code.json
+evals/run.sh code --json /tmp/code.json && evals/score.py /tmp/code.json   # code runs are verified first
 ```
 
 Results land in `evals/results/<timestamp>/` (ignored by git), with an HTML report.
@@ -18,10 +18,10 @@ The suite measures three things: clean code, an architecture that fits the proje
 | Layer | Cases | What it answers | Graders | Arms |
 |---|---|---|---|---|
 | Trigger | `trigger-*` | Does the right skill load for a request, and stay quiet when it should? One request per skill, confusable pairs (plan vs roadmap, testing vs evaluate, rule vs workflow, diagnose vs testing, data-and-integration / domain-modeling in `feature-crud` without loading hexagonal), one-line prompts without the skill's vocabulary (`trigger-short-*`) and two negatives. | `tool_used: Skill` | With plugin only |
-| Knowledge | `knowledge-*` | Given a design question where the skills differ from common practice, does the agent give the skills' answer? | `llm`, one claim each | With and without |
+| Knowledge | `knowledge-*` | Given a design question where the skills differ from common practice, does the agent give the skills' answer? Also how it talks to the person: `knowledge-explain-again` checks a second explanation for someone who did not follow the first. | `llm`, one claim each | With and without |
 | Plan | `plan-*` | Concept before phases, one round of questions with a recommendation each, a spike for an unknown, saved only after approval. | `llm`, `file_exists`, `tool_used` | With and without |
-| Repo | `repo-*` | On a real fixture: evaluate in proportion to risk (a correct phase, a flawed one, a mechanical change, a review only), implement the next phase within its contracts, execute a well-specified CRUD ticket end to end with zero gates, gate an unspecified money rule while finishing unblocked work, stop when a contract cannot hold, name a red baseline, diagnose a flaky test, record a docs-vs-code conflict, write the glossary and one ADR, plan a feature from the repository's contracts without asking what skills already settle. | `tool_used`, `file_exists`, `regex`, `llm` | With and without |
-| Code | `code-*` | The same duplicate-payment webhook task across all four patterns (`plain`, `feature-crud`, `modular`, `hexagonal`); domain modeling with an invariant and `GLOSSARY.md` in `feature-crud` without layers; `Stage: pre-users` vs `Stage: live` event field rename; greenfield pattern selection (notes API, modular service, hexagonal first slice); CRM neighbours and opposite house style (`acme-ledger`). | `tool_used` on `Write`/`Edit`, `file_exists`, `regex`, `llm` | With and without |
+| Repo | `repo-*` | On a real fixture: evaluate in proportion to risk (a correct phase, a flawed one, a mechanical change, a review only), implement the next phase within its contracts, execute a well-specified CRUD ticket end to end with zero gates, gate an unspecified money rule while finishing unblocked work, stop when a contract cannot hold, name a red baseline, ask for a decision when the failure is inside the ticket's scope (`repo-implement-red-in-scope`), withhold a plain "Ready" when no independent reviewer is available (`repo-evaluate-no-subagent`), diagnose a flaky test, record a docs-vs-code conflict, write the glossary and one ADR, plan a feature from the repository's contracts without asking what skills already settle. | `tool_used`, `file_exists`, `regex`, `llm` | With and without |
+| Code | `code-*` | The same duplicate-payment webhook task across all four patterns (`plain`, `feature-crud`, `modular`, `hexagonal`); domain modeling with an invariant and `GLOSSARY.md` in `feature-crud` without layers; `Stage: pre-users` vs `Stage: live` event field rename; greenfield pattern selection (notes API, modular service, hexagonal first slice); CRM neighbours and opposite house style (`acme-ledger`); an added field that grows no limit nobody asked for (`code-no-unrequested-limit`). | `tool_used` on `Write`/`Edit`, `file_exists`, `regex`, `llm` | With and without |
 
 Knowledge and plan cases need no repository except `plan-discovery-async-one-round`, which scaffolds the shop: the prompt describes the code, which makes them cheap and stable.
 
@@ -39,6 +39,31 @@ Repo and code cases build their workspace with a scaffold script from `fixtures/
 
 The sandbox shapes these cases. The agent's shell is read-only and `git` is blocked: files change only through Write and Edit, and every repo and code prompt says so in one `(Environment: …)` sentence that matches its `allowed_tools`. Repo and code cases grant unscoped Bash, because scoped prefixes deny compound commands and the agent then stops verifying.
 
+## Running what the agent delivered
+
+Graders read files and transcripts, so a delivery that does not work can pass them all. A code case therefore has a hidden check, `acceptance/<case>.mjs`, that runs the delivered workspace through its public entry point (the HTTP API started with `npm start`, the composition root or the command bus) and passes only when the behaviour it can observe holds. Under `claude plugin eval` a run cannot read the eval directory (probed: `Read`, `Glob` and a subprocess were all refused). The Codex sandbox does not restrict reads: nothing in a run points at this repository, but that is no barrier.
+
+`claude plugin eval` has no script grader, so `run.sh code` passes `--keep-temp` and then runs `verify.py` on the JSON result: it runs each check against a copy of the kept workspace (under bubblewrap, no network, and of the host's tools only `/usr`, the node binary and npm), records it as the grader `guard-behaviour` and removes the kept directory. A failed check scores the run 0, whatever the other graders say. `score.py` leaves an unverified run of a checked case out of the means and exits 1, and `verify.py` exits 1 when it could verify nothing. `run-codex.sh` runs the same checks itself. To verify a result by hand: `evals/run.sh`'s flags plus `--keep-temp --json r.json`, then `evals/verify.py r.json --clean`.
+
+What a pass does not show:
+
+- A pass carries a token new in every run, so delivered code cannot print one. The checks that import the delivery still share its process: code written to rewrite a check's own functions would go unnoticed.
+- `code-webhook-hexagonal`: the fixture has no route to read an order, and its composition root exposes nothing that reads one without guessing the names a delivery chose. The check sees only the answers to the deliveries, so a delivery that records the payment elsewhere and never marks the order paid passes.
+- `code-crud-domain-modeling`: the fixture cannot create a paid order, so a delivery that counts every order instead of only the pending ones passes.
+
+Rules for a check:
+
+- It names nothing the prompt did not fix. Where the name of the new operation is free, find it by what it does (`code-crm-reassign-owner`, `code-crm-new-use-case-no-plan`) or by what gets registered (`code-housestyle-ledger`).
+- It tests only rules the prompt or the fixture's documents state.
+- It is proved by `test_acceptance.py` against three deliveries: `solutions.py`'s correct one passes, its plausible wrong one fails, the untouched fixture fails.
+- When the entry point is the agent's to choose (greenfield), the check starts with `requires-prompt: <sentence>` and applies only once the case prompt contains that sentence; until then the run is scored by graders alone and reported as such.
+
+Scores from before these checks (3.0.1 and earlier) are not comparable with current ones.
+
+`acceptance/excluded.json` declares the code cases without a check, and those where stopping is the right answer (none among the code cases today). A code case that is in neither place fails the tests.
+
+The in-memory fixtures do no real I/O between a read and a write, so the simultaneous requests some checks send cannot expose a race there. Do not read a pass as proof of concurrency safety.
+
 ## Writing a case
 
 `evals/test_e2e_harness.py` (`TestTier3Principles`) checks these rules for free, before any paid run:
@@ -55,7 +80,7 @@ The sandbox shapes these cases. The agent's shell is read-only and `git` is bloc
 - A case whose behavior the base model already shows (opus, without the plugin) leaves the suite, unless it is tagged `harm` because a skill change could spoil it.
 - Tag each case with the goals it measures (`goal-1` to `goal-7`, below) and with `harm` when the plugin must not make things worse.
 
-Runner facts that shape graders: `regex` takes `match: contains | not_contains | count:N` and JavaScript `flags`; `{source: file, path}` takes a literal path, not a glob, and fails when the file does not exist; the `llm` grader's `focus` takes `last_message`, `trace` (the first and last 12 messages), `files` (only the list of created paths) or `{source: file, path}`; `target: files` and `file_exists` see only files created during the run, not edited ones. For the content of a file whose name the agent chooses, use `tool_used` on `Write` with an `input_match` over `"file_path"` and `"content"` (newlines appear as a literal `\n`). `tool_used` defaults `min` to 1, so a "never called" grader needs `min: 0` next to `max: 0`. A frontmatter value cannot contain `---` (write `-{3}`); `#` comment lines are accepted. The subagent tool is granted as `Task` in `allowed_tools`, but its calls appear in the trace as `Agent`. A grader must be passable with the case's `allowed_tools`; the runner warns when it is not. There is no script grader.
+Runner facts that shape graders: `regex` takes `match: contains | not_contains | count:N` and JavaScript `flags`; `{source: file, path}` takes a literal path, not a glob, and fails when the file does not exist; the `llm` grader's `focus` takes `last_message`, `trace` (the first and last 12 messages), `files` (only the list of created paths) or `{source: file, path}`; `target: files` and `file_exists` see only files created during the run, not edited ones. For the content of a file whose name the agent chooses, use `tool_used` on `Write` with an `input_match` over `"file_path"` and `"content"` (newlines appear as a literal `\n`). `tool_used` defaults `min` to 1, so a "never called" grader needs `min: 0` next to `max: 0`. A frontmatter value cannot contain `---` (write `-{3}`); `#` comment lines are accepted. The subagent tool is granted as `Task` in `allowed_tools`, but its calls appear in the trace as `Agent`. A grader must be passable with the case's `allowed_tools`; the runner warns when it is not. There is no script grader: behaviour goes in `acceptance/`.
 
 ## Scoring by goal
 
@@ -71,7 +96,7 @@ Runner facts that shape graders: `regex` takes `match: contains | not_contains |
 | `goal-6` | Vertical slices that can be checked end to end |
 | `goal-7` | Human in the loop: the agent stops only for a decision with an owner or a large change, decides the rest as a Ruling and reports it |
 
-On the CRM, the base model already copies the good neighbours, so those code cases are harm guards; the code goals get their signal from the greenfield cases, where there is nothing to copy. Cases tagged `harm` are reported apart, and also in an indented `harm cases` row under each goal they carry, so a harm case's low score does not disappear from the goal mean. Any harm case where the plugin scores below the baseline is a regression, whatever the deltas say, and `score.py` exits with 1.
+On the CRM, the base model already copies the good neighbours, so those code cases are harm guards; the code goals look for their signal in the greenfield cases, where there is nothing to copy. So far no run has shown the skills changing whether delivered code works: in small repos that document their rules, a pilot had Haiku without skills passing 47 of 48 hidden checks across 16 tasks. The differences seen are in conduct. Cases tagged `harm` are reported apart, and also in an indented `harm cases` row under each goal they carry, so a harm case's low score does not disappear from the goal mean. Any harm case where the plugin scores below the baseline is a regression, whatever the deltas say, and `score.py` exits with 1.
 
 To save money after a change, keep the last full run's JSON as the baseline and re-run only the plugin arm of the cases that matter: `evals/run.sh code --ablation none --json new.json`, then `evals/score.py new.json --baseline full.json`. Under `--ablation none` the runner scores the indicators (`arm: with-only` graders and `tool_used` on `Skill`) like any other grader, so `score.py` reads each case's grader files and leaves them out of the score in both arms. `score.py` prints them in their own section with the with-arm pass rate per case, so `reviewer-launched` and `expected-skill-loaded` stay visible.
 

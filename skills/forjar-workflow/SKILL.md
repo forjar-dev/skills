@@ -35,7 +35,7 @@ Without the block, deduce `Stage` and `Architecture` from the code and context, 
 | Schema and event migrations | Reset or direct | Direct, with accepted downtime, no expand-migrate-contract | Expand → migrate → contract, with rollback |
 | Refactors and checks | Only if they block the experiment | High priority: fix bounded violations at once, avoid exemption lists | Incremental; exemption list that only shrinks |
 | Flags, rollout | No | No: reorder, or agree the contract first | Yes, for high-impact changes |
-| Tests and architecture | Minimal | Proportional architecture, tests on key contracts, checks from day one | Full pyramid, concurrency and regression tests |
+| Tests and architecture | Minimal: test only what the experiment must prove | Proportional architecture, tests on key contracts, checks from day one | Full pyramid, concurrency and regression tests |
 | Instrumentation, done | None; done when it runs | One log line or query per scope; done when merged and running | Events per core step, dashboard, guardrail metric; done in production with its signal visible |
 
 ## The skills and when each applies
@@ -45,7 +45,7 @@ Without the block, deduce `Stage` and `Architecture` from the code and context, 
 | Understand a loose request, an unfamiliar area or conflicting terms | `forjar-discovery` |
 | Find the cause of a failure nobody understands | `forjar-diagnose` |
 | What to build, how small, in what order | `forjar-roadmap` |
-| Agree a change that needs an owner's decision, changes a contract others outside it consume, changes code in more than one module or context or takes more than one PR | `forjar-plan` |
+| Agree a change that needs an owner's decision, changes a contract others outside it consume, changes code in more than one context, or in more than one module when the request does not already fix the contracts between them, or takes more than one PR | `forjar-plan` |
 | Implement an approved scope or phase | `forjar-implement` |
 | Judge a finished change, prepare the PR | `forjar-evaluate` |
 | Turn a repeated correction into a check | `forjar-rule` |
@@ -56,7 +56,7 @@ Without the block, deduce `Stage` and `Architecture` from the code and context, 
 | Names, signatures, smells, refactors | `forjar-clean-code` |
 | Components, state, styles, accessibility | `forjar-frontend` |
 
-Who decides, how to ask in each kind of run and what may be published: `resources/decisions.md`.
+Who decides, how to ask in each kind of run, how to explain it to the owner and what may be published: `resources/decisions.md`.
 
 ## Context boundaries
 
@@ -84,8 +84,8 @@ Each piece of knowledge goes in the cheapest layer that enforces it:
 
 - What a check can verify is not written in prose. A behavior only the documentation describes is an aspiration.
 - Onboarding for humans goes in the README. A doc must be minimal, true and stable, and changes in the same commit as the code.
-- Root `AGENTS.md` sections: `# Project profile`, `# Useful commands`, `# Architecture` (copy only the pattern block matching `Architecture:` in `# Project profile` from `AGENTS-snippet.md`, never a higher pattern's block), `# Documentation` (map plus "do not read all docs upfront"), `# Working` (which skill for each step).
-- One file per convention: the rule, the why, and `Checked by:` or `Not checked:` with a compliant and a violating snippet from the same domain (the short format of `forjar-rule`). Reference docs are lists and tables.
+- Root `AGENTS.md` sections: `# Project profile`, `# Useful commands`, `# Architecture` (copy only the pattern block matching `Architecture:` in `# Project profile` from `resources/pattern-blocks.md`, never a higher pattern's block), `# Documentation` (map plus "do not read all docs upfront"), `# Working` (which skill for each step).
+- A convention a check covers exactly needs no file: the check's error message says what to do. Only the rest gets one short file (format: `forjar-rule` step 6). Reference docs are lists and tables.
 
 ## Specs
 

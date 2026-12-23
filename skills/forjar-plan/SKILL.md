@@ -1,6 +1,6 @@
 ---
 name: forjar-plan
-description: "Plan a change needing an owner's decision, changing an external contract, spanning modules or contexts, or taking more than one PR: validate a concept, close open decisions, fix public contracts and split into vertical phases, or say it needs no plan."
+description: "Plan a change needing an owner's decision, changing an external contract, spanning contexts or modules whose contracts are still open, or taking more than one PR: validate a concept, close decisions, fix public contracts and split into vertical phases, or say it needs no plan."
 ---
 
 # Plan
@@ -15,7 +15,7 @@ The project's convention wins: where plans already live, their shape and languag
 
 ## When not to plan
 
-A fix with its test, a rename, or any change whose shape is obvious needs no plan: say so in one line and do it. Neither does a new action, endpoint or use case inside one feature, module or context that copies a neighbor: build it and list its contracts in the report. Plan when at least one holds: it needs a decision an owner has not made, it changes a contract someone outside this change already consumes (a published event, a public endpoint, stored data, approved copy), it changes code in more than one module or context, or it will not land as one PR.
+A fix with its test, a rename, or any change whose shape is obvious needs no plan: say so in one line and do it. Neither does a new action, endpoint or use case inside one feature, module or context that copies a neighbor: build it and list its contracts in the report. Plan when at least one holds: it needs a decision an owner has not made, it changes a contract someone outside this change already consumes (a published event, a public endpoint, stored data, approved copy), it changes code in more than one context, or in more than one module when the request does not already fix the contracts between them, or it will not land as one PR.
 
 ## Steps
 
@@ -90,7 +90,7 @@ Next step   one sentence: which phase comes next
 - **Few tests.** Prove each behavior with as few tests as possible, at the lowest level.
 - **Done when.** Each phase ends with observable checks. When the phase changes behavior at a public entry point, name the check that exercises it there and the result it should produce. A command and its result, a screen and what it shows, or a request and its response can be sufficient. When the scope carries a `Signal` from its roadmap ticket, the phase that ships it emits it.
 - **Fixed ending.** Each phase ends with these two tasks, in order. `forjar-implement` runs them as its own closing steps, so they are the last thing done in the phase:
-  1. Run the project's full verification command (`CI` in the profile) and fix what fails.
+  1. Run the project's full verification command (`CI` in the profile) and fix what fails beyond the recorded baseline.
   2. Evaluate the contracts, review and evidence with `forjar-evaluate` at the level stated in the phase. Record the outcome and the next step.
 
 ### Phases that do not fit the mold
@@ -105,7 +105,7 @@ What the user approves instead of code. Per phase, list only the kinds that chan
 - public operations in the pattern's interface: functions or routes in `plain`/`feature-crud`, module public functions/types in `modular`, use case signatures and ports in `hexagonal` (inputs and outputs, not injected dependencies),
 - endpoints (method, path, shapes, named error to status) and event consumers, subscribers or webhooks (trigger/event, how duplicate delivery is made safe),
 - events by message name, with the attributes they add to entity/aggregate id, `eventId` and `occurredOn`,
-- every test case, as a behavior sentence, grouped by suite. Every business rule in the user's request is one of them or is listed as out of scope,
+- every test case, as a behavior sentence, grouped by suite. Every business rule in the user's request is one of them or is listed as out of scope (or untested, in `prototype`),
 - schema changes,
 - every text a user will read, because wording is a promise too.
 

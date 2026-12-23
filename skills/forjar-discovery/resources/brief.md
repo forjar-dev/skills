@@ -8,7 +8,7 @@ A brief is working state. It links to what is durable and never copies it: terms
 # <slug>
 
 ## Destination
-<who, what changes for them, why now, what is out: 3 to 5 lines>
+<who, what changes for them, why now, the approach, the model in glossary terms, what is out: 4 to 6 lines>
 
 ## Facts
 - <fact> · source: <path:line, url or "asked <who>, <date>"> · verified | inferred

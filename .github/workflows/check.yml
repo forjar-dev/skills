@@ -16,6 +16,12 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Skill guards
         run: bash scripts/check-skills.sh
+      - name: Sandbox for the acceptance checks
+        run: |
+          sudo apt-get update && sudo apt-get install -y bubblewrap
+          # Ubuntu 24.04 blocks the user namespaces bubblewrap needs.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bwrap --unshare-all --ro-bind / / true
       - name: Harness tests
         run: uv run --with pytest pytest evals/
       - name: Plugin manifest

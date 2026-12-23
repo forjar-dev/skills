@@ -9,7 +9,7 @@ TypeScript-like notation is only an illustration. If the project already has tes
 
 ## Testing by architecture pattern
 
-Read `Architecture:` in the Project profile (see `forjar-workflow`). Do not impose the rigor of a higher pattern on a lower one.
+Read `Architecture:` in the Project profile (see `forjar-workflow`). Do not impose the rigor of a higher pattern on a lower one. In `Stage: prototype`, every level and rule here covers only what the experiment must prove (`forjar-implement` step 3).
 
 | Pattern | Unit of test | Doubles | Data | Levels |
 |---|---|---|---|---|

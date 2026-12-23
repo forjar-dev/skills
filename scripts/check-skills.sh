@@ -99,7 +99,7 @@ for s in "${skills[@]}"; do
   [[ "$expected" == *" $s "* ]] || fail 9 "no evals/trigger-* grader expects $s to load: add a case with a tool_used Skill grader for it."
 done
 
-# 10. Hexagonal-only vocabulary does not leak into non-hexagonal SKILL.md bodies or AGENTS-snippet.md outside hexagonal rows/sections.
+# 10. Hexagonal-only vocabulary does not leak into non-hexagonal SKILL.md bodies or AGENTS-snippet.md outside hexagonal rows/sections, nor into the non-hexagonal pattern blocks.
 while IFS= read -r leak; do
   [ -n "$leak" ] && fail 10 "$leak"
 done < <(python3 - <<'PY'
@@ -145,6 +145,7 @@ for skill_md in sorted(Path("skills").glob("*/SKILL.md")):
     check_file(skill_md, HEX_SCOPE)
 
 check_file(Path("AGENTS-snippet.md"), re.compile(r"^hexagonal$", re.I))
+check_file(Path("skills/forjar-workflow/resources/pattern-blocks.md"), re.compile(r"^hexagonal$", re.I))
 PY
 )
 

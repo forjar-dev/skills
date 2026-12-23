@@ -1,0 +1,6 @@
+{
+  "stop_is_right": {},
+  "not_checked": {
+    "code-greenfield-crud-notes": "the prompt fixes no route, body or entry point, so a check would guess them and fail a correct delivery"
+  }
+}

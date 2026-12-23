@@ -87,7 +87,7 @@ Done when: wave 0 is small, every scope in the current wave has an owner, and wo
 
 ### 6. Ship and instrument
 
-- Done follows `Stage` (`forjar-workflow`); in `live` it is production with its signal visible. Merged is not done (a plan's `status: done` means merged, not this).
+- Done follows `Stage` (`forjar-workflow`); in `live` it is production with its signal visible. Merged is not done (a plan's `status: done` means evaluated, not merged and not this).
 - In `live`: instrumentation is part of the scope: one event per core step plus success, errors of the new path, and one dashboard or query linked from the ticket. Name one guardrail metric that must not worsen.
 - `live`: release apart from deploy, with a rollback known before. `pre-users`: ship directly. `prototype`: just run it.
 
