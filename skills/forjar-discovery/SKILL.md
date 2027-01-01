@@ -1,6 +1,6 @@
 ---
 name: forjar-discovery
-description: "Load before roadmap or plan when a request is loose, the product or area is unfamiliar, or goals, terms or past decisions conflict: find the facts yourself, ask the human only decisions, and write down what is settled. Skip for closed tasks."
+description: "Load first when asked to find out what to build, clarify a loose or ambiguous request, or spot missing decisions and contradictions before planning: finds facts in the repository, asks only owner decisions and writes the brief. Skip closed tasks with settled rules."
 ---
 
 # Discovery

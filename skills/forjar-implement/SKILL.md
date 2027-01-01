@@ -1,6 +1,6 @@
 ---
 name: forjar-implement
-description: "Use when asked to implement, continue or resume an approved scope: a phase of a plan or a self-contained ticket. Keep its contracts, run the local loop, delegate with fresh windows, verify and capture evidence, or when it hits a choice the plan left open."
+description: "Load first when asked to build, implement, continue or finish an approved plan phase or self-contained ticket. Keeps contracts, runs the local loop, delegates with fresh windows, verifies and captures evidence, and says what to do with choices the plan left open."
 ---
 
 # Implement
