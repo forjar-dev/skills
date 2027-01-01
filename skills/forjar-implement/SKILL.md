@@ -1,6 +1,6 @@
 ---
 name: forjar-implement
-description: "Load first when asked to build, implement, continue or finish a change with a brief, plan or ticket. Keeps contracts, runs the local loop, delegates with fresh windows, verifies and captures evidence, and says what to do with choices the plan left open."
+description: "Load first when asked to build, implement, continue or finish an approved plan phase or self-contained ticket. Keeps contracts, runs the local loop, delegates with fresh windows, verifies and captures evidence, and says what to do with choices the plan left open."
 ---
 
 # Implement

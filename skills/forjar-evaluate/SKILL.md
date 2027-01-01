@@ -1,6 +1,6 @@
 ---
 name: forjar-evaluate
-description: "Load first when asked to review a pull request, branch or diff, or before you hand over, commit or merge your own change, a rename or docs fix included. Contracts, architecture and standards, adversarial testing, evidence, and a PR readable in 60 seconds."
+description: "Load first when reviewing a pull request, branch or diff, or checking a finished change before commit, handover or merge, a rename or docs fix included: contracts, standards, adversarial proof, evidence and 60-second PR. Writing new tests belongs to forjar-testing."
 ---
 
 # Evaluate

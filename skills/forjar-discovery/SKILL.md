@@ -1,6 +1,6 @@
 ---
 name: forjar-discovery
-description: "Load first when the product owner asks for something to be found out, specified or built and no plan is approved yet, even if the request looks clear. Finds facts in the repository, flags contradictions, asks the owner only decisions and writes the brief."
+description: "Load first when asked to find out what to build, clarify a loose or ambiguous request, or spot missing decisions and contradictions before planning: finds facts in the repository, asks only owner decisions and writes the brief. Skip closed tasks with settled rules."
 ---
 
 # Discovery

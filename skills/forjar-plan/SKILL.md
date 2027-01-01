@@ -1,6 +1,6 @@
 ---
 name: forjar-plan
-description: "Load before writing a plan or design for a change touching several files, an API, a schema or an event, even when requirements are settled. Fixes public contracts, what happens when things fail, needed review and vertical phases, or says it needs no plan."
+description: "Load before writing a plan or design for a change needing an owner decision, changing an API, schema or event, spanning modules, or taking several PRs, even when requirements are settled. Fixes public contracts, failure behavior, review and vertical phases, or says no plan."
 ---
 
 # Plan
